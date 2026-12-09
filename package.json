@@ -1,0 +1,50 @@
+{
+  "name": "alight",
+  "private": true,
+  "version": "1.0.0",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "predev": "node scripts/fetch-piano-samples.mjs --if-missing",
+    "dev": "vite",
+    "helper": "node scripts/local-helper.mjs",
+    "prealight": "node scripts/fetch-piano-samples.mjs --if-missing",
+    "alight": "node scripts/alight.mjs",
+    "fetch:samples": "node scripts/fetch-piano-samples.mjs",
+    "mic:eval:beginner": "node scripts/mic/beginner-eval.ts",
+    "mic:fixtures": "node scripts/mic/fixtures.ts",
+    "voice:manifest": "node scripts/voice-manifest.mjs",
+    "prebuild": "node scripts/fetch-piano-samples.mjs",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "library:sources": "node scripts/library-sources.ts",
+    "test": "node --test src/music/parse.test.ts src/music/lrc.test.ts src/music/timeline.test.ts src/music/transpose.test.ts src/music/voicing.test.ts src/music/hand-ranges.test.ts src/music/chord-pads.test.ts src/music/staff.test.ts src/music/staff-bars.test.ts src/music/spell.test.ts src/music/figure.test.ts src/music/broken.test.ts src/music/accompany.test.ts src/music/melody-form.test.ts src/data/melodies.test.ts src/music/form.test.ts src/music/bars.test.ts src/data/library.test.ts src/data/library-sources.test.ts src/data/song-forms.test.ts src/data/genres.test.ts src/audio/scheduler.test.ts src/audio/sample-layers.test.ts src/play/useChordStrikes.test.ts src/play/useChordScheduler.test.ts src/play/usePlayAlong.test.ts src/landing/theatre.test.ts src/midi/midi.test.ts src/midi/fold.test.ts src/mic/mic.test.ts src/mic/alloc.test.ts src/v2/knob-math.test.ts src/v2/step-grid-model.test.ts src/v2/time.test.ts src/v2/recent.test.ts src/v2/reveal.test.ts src/hero/keys.test.ts src/youtube/title-chords.test.ts src/youtube/useLookupSignal.test.ts src/lessons/voice-lines.test.ts src/lessons/stars.test.ts src/lessons/fade.test.ts src/lessons/beat.test.ts src/theory/content.test.ts src/theory/pages-words.test.ts src/theory/kit/keys-model.test.ts src/theory/kit/staff-model.test.ts src/theory/kit/beats-model.test.ts src/theory/kit/chords-model.test.ts src/theory/kit/hands-model.test.ts src/theory/kit/theory-css.test.ts src/theory/pictures/callout-place.test.ts src/theory/pictures/rhythm-models.test.ts src/theory/pictures/staff-labels.test.ts src/theory/pictures/fingers-model.test.ts src/gate.test.ts api/_lib/gate.test.ts api/_lib/rate.test.ts scripts/helper-cache.test.mjs scripts/accuracy/score.test.mjs scripts/helper-search.test.mjs scripts/helper-local.test.mjs scripts/helper-api.test.mjs src/features.test.ts api/_lib/endpoints.test.ts src/styles/staff-css.test.ts \"release/*.test.mjs\"",
+    "typecheck:api": "tsc --noEmit -p api/tsconfig.json",
+    "release:export": "node release/export.mjs",
+    "check:public-bundle": "node scripts/check-public-bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.2.8",
+    "@fontsource/geist-mono": "^5.2.8",
+    "@fontsource/spectral": "^5.2.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "smplr": "^0.26.0",
+    "three": "^0.181.2",
+    "tonal": "^6.4.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/react-test-renderer": "^18.3.1",
+    "@types/three": "^0.181.0",
+    "@vercel/node": "^5.8.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "react-test-renderer": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.5"
+  }
+}

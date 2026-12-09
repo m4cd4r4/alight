@@ -1,0 +1,15 @@
+# CPU-only torch comes from the PyTorch CPU index (setup.ps1 installs it first).
+# Versions below are the ones the local output was verified against the VPS with
+# (2026-10-20, Python 3.13). Newer releases will probably work; these are known good.
+numpy==2.5.4
+scipy==1.18.1
+librosa==1.0.0
+numba==0.68.0
+soundfile==0.14.0
+scikit-learn==1.9.1
+joblib==1.6.0
+h5py==3.16.0
+pretty_midi==0.2.11.post0
+mir_eval==0.8.2
+pydub==0.25.1
+audioop-lts==0.2.2; python_version >= "3.13"

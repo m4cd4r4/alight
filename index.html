@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Home hero still (src/hero, keys.ts posterFor): the largest paint on Home, found
+         early here instead of after the app script runs. Narrow below a ~640px band. -->
+    <link rel="preload" as="image" type="image/webp" href="/hero/poster-narrow.webp" media="(max-width: 671px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/hero/poster-wide.webp" media="(min-width: 672px)" fetchpriority="high" />
+    <meta name="theme-color" content="#F6F0E6" />
+    <title>Alight - any song, lit up under your hands</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+/* ============================================================
+   The 4-bar grand staff (BarStaff.tsx).
+   Sits above the keyboards; each note carries its hand's colour and
+   the finger number printed on its key. Calm by design: played notes
+   fade, the one to play now is ringed, nothing turns red.
+   ============================================================ */
+.bar-staff {
+  min-width: 0;
+  width: 100%;
+  /* A wide page (a figure song's long bars) scrolls inside its own box. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+/* BarStaff.tsx sets the drawing's width in px (a readable scale, see planPage) and the
+   label sizes as --sn-finger / --sn-acc; a page wider than the box scrolls. */
+.bs-svg {
+  display: block;
+  flex: none;
+  max-width: none;
+  height: auto;
+  margin-inline: auto;
+}
+
+.sn-line,
+.sn-bar,
+.sn-ledger {
+  stroke: var(--hairline-strong);
+  stroke-width: 1;
+}
+
+.sn-brace {
+  stroke: var(--ink-tertiary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.sn-ledger {
+  stroke: var(--ink-tertiary);
+}
+
+/* Hand markers stand in for clefs (square = left, triangle = right), matching
+   the keyboards' hand headers and rendering on every device. */
+.sn-mark-left {
+  fill: var(--hand-left);
+}
+.sn-mark-right {
+  fill: var(--hand-right);
+}
+
+/* A bar is a button: the whole bar (names row to bottom ledger) is the target. */
+.bs-bar {
+  cursor: pointer;
+  outline: none;
+}
+.bs-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
+}
+.bs-bar:hover .bs-hit {
+  fill: var(--v2-bg-hover, rgb(255 255 255 / 0.04));
+  fill-opacity: 0.5;
+}
+/* The bar being played: a quiet wash, so the eye finds it without a shout. */
+.bs-bar.is-current .bs-hit {
+  fill: var(--accent-soft, rgb(242 201 76 / 0.18));
+  fill-opacity: 0.5;
+}
+.bs-bar:focus-visible .bs-hit {
+  stroke: var(--ink-primary);
+}
+
+/* Chord name above its bar. */
+.sn-name {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ink-tertiary);
+}
+.bs-bar.is-current .sn-name {
+  fill: var(--accent, var(--ink-primary));
+  font-weight: 700;
+}
+
+/* Noteheads and finger numbers inherit the hand colours used on the keyboards.
+   The classes are built as `sn-${hand}` in BarStaff.tsx. */
+.sn-head {
+  stroke-width: 1;
+  fill: none;
+}
+.sn-left .sn-head {
+  fill: var(--hand-left);
+  stroke: var(--hand-left);
+}
+.sn-right .sn-head {
+  fill: var(--hand-right);
+  stroke: var(--hand-right);
+}
+.sn-finger {
+  font-family: var(--font-mono);
+  font-size: var(--sn-finger, 8.5px);
+  font-weight: 700;
+}
+.sn-left .sn-finger {
+  fill: var(--hand-left);
+}
+.sn-right .sn-finger {
+  fill: var(--hand-right);
+}
+.sn-acc {
+  font-size: var(--sn-acc, 11px);
+  font-weight: 700;
+}
+.sn-left .sn-acc {
+  fill: var(--hand-left);
+}
+.sn-right .sn-acc {
+  fill: var(--hand-right);
+}
+
+/* Where you are: played = faded, now = ringed, coming up = full colour in the
+   current bar and a touch softer in the bars after it. */
+.sn-ring {
+  fill: none;
+  stroke: var(--accent, var(--ink-primary));
+  stroke-width: 1.8;
+}
+.sn-col.is-done {
+  opacity: 0.32;
+}
+.bs-bar:not(.is-current) .sn-col.is-next {
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sn-col {
+    transition: opacity 0.2s var(--ease-out, ease-out);
+  }
+}
+
+/* The A-B loop: a bracket along the foot of every bar inside it. */
+.bs-loop {
+  stroke: var(--pulse);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.8;
+}

@@ -1,0 +1,776 @@
+/* ============================================================
+   Alight V2 - Home front door
+   Search hero, Continue + Lessons cards, "Your songs", library
+   shelves. Plain greys from v2-tokens.css; the accent only on the
+   Find chords button, the Continue play mark and focus rings.
+   Scoped under .v2-home* / .v2-find* / .v2-song* / .v2-shelf*.
+   Spacing on a 4px grid; radii: controls 12, cards 16, chips 8.
+   ============================================================ */
+
+/* Home has no rail: one centred column. */
+.v2-shell--solo {
+  grid-template-columns: 1fr;
+}
+
+.v2-home {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: var(--font-text);
+}
+
+/* ---- Top bar ------------------------------------------------ */
+
+.v2-home-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  margin-bottom: -8px;
+}
+.v2-home-brand {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.v2-home-mark {
+  width: 24px;
+  height: 40px;
+}
+.v2-home-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+.v2-home-barlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  color: var(--v2-text);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.v2-home-barlink:hover {
+  background: var(--v2-bg-hover);
+}
+
+/* ---- Search hero ------------------------------------------- */
+
+/* Three of the four shelf columns wide, so the button ends on a grid line. */
+.v2-find {
+  display: flex;
+  flex-direction: column;
+  max-width: calc((100% - 36px) * 3 / 4 + 24px);
+}
+.v2-find-heading {
+  margin: 0 0 16px;
+  font-family: var(--font-text);
+  letter-spacing: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--v2-text);
+}
+.v2-find-row {
+  display: flex;
+  gap: 12px;
+}
+.v2-find-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 18px;
+  color: var(--v2-text);
+  background: var(--v2-bg-raise);
+  border: 1px solid var(--v2-stroke);
+  border-radius: 12px;
+}
+.v2-find-input::placeholder {
+  color: var(--v2-text-faint);
+}
+.v2-find-input:focus,
+.v2-find-input:hover:not(:disabled) {
+  border-color: #ffffff2e;
+}
+.v2-find-go {
+  flex: none;
+  min-height: 64px;
+  padding: 0 28px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.v2-find-go:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+}
+/* Disabled reads as inactive grey, not a muddy half-opacity accent. */
+.v2-find-go:disabled {
+  background: var(--v2-bg-inset);
+  color: var(--v2-text-faint);
+  cursor: default;
+}
+.v2-find-status {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.v2-find-status:empty {
+  margin: 0;
+}
+.v2-find-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 12px;
+}
+.v2-find-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.v2-find-recent-label {
+  margin-right: 4px;
+  font-size: 14px;
+  color: var(--v2-text-faint);
+}
+.v2-chip {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--v2-text-dim);
+  background: transparent;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 8px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-chip:hover:not(:disabled) {
+  background: var(--v2-bg-hover);
+  color: var(--v2-text);
+}
+.v2-find-bring {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--v2-text-dim);
+  text-decoration: underline;
+  text-decoration-color: var(--v2-text-faint);
+  text-underline-offset: 4px;
+}
+.v2-find-bring:hover {
+  color: var(--v2-text);
+}
+
+/* ---- Continue + Lessons cards ------------------------------ */
+
+.v2-home-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px; /* same gap as the shelves, so each card spans exactly two song columns */
+}
+.v2-home-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 104px;
+  padding: 20px 24px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 16px;
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.v2-home-card:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-home-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.v2-home-card-label {
+  font-size: 14px;
+  color: var(--v2-text-dim);
+}
+.v2-home-card-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-home-card-sub {
+  font-size: 15px;
+  color: var(--v2-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-home-card-play,
+.v2-home-card-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+.v2-home-card-play {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.v2-home-card-go {
+  background: var(--v2-bg-inset);
+  color: var(--v2-text-dim);
+}
+
+/* ---- Rail nav (used by the Play view's rail, not Home) ----- */
+
+.v2-home-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--v2-touch);
+  padding: 0 14px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 14px;
+  background: var(--v2-bg-inset);
+  color: var(--v2-text);
+  font-size: 15px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.v2-nav-btn:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-nav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Bottom tab bar (mobile; slots into AppShell's tabbar) -- */
+
+.v2-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  color: var(--v2-text-dim);
+  cursor: pointer;
+}
+.v2-tab[data-active] {
+  color: var(--accent);
+}
+.v2-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+.v2-tab-ico {
+  display: grid;
+  place-items: center;
+}
+.v2-tab-label {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+/* ---- Shelves (library + "Your songs") ---------------------- */
+
+.v2-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.v2-shelf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  margin-bottom: 12px;
+}
+.v2-shelf-head {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+.v2-shelf-more {
+  min-height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--v2-text-dim);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.v2-shelf-more:hover {
+  background: var(--v2-bg-hover);
+  color: var(--v2-text);
+}
+.v2-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.v2-song {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--v2-touch);
+  padding: 16px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 16px;
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.v2-song:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-song-title {
+  /* Always two lines tall, so the artist row lines up across a shelf. */
+  min-height: calc(2 * 1.3em);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.v2-song-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.v2-song-artist {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--v2-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-song-key {
+  flex: none;
+  color: var(--v2-text-faint);
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 13px;
+}
+/* "Tunes you already know": every card carries a nod line, so rows share one height. */
+.v2-shelf-grid--nods {
+  grid-auto-rows: 1fr;
+}
+.v2-song-lower {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.v2-song-nod {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--v2-text-dim);
+  overflow-wrap: anywhere;
+}
+.v2-shelf-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--v2-text-faint);
+}
+
+/* ---- Focus: one visible ring everywhere -------------------- */
+
+.v2-home-barlink:focus-visible,
+.v2-find-input:focus-visible,
+.v2-find-go:focus-visible,
+.v2-chip:focus-visible,
+.v2-find-bring:focus-visible,
+.v2-home-card:focus-visible,
+.v2-shelf-more:focus-visible,
+.v2-song:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-home-card,
+  .v2-song {
+    transition: none;
+  }
+}
+
+/* Tablet: three across. */
+@media (max-width: 1080px) {
+  .v2-shelf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Tablet-portrait / phone: the tab bar carries Lessons, cards stack. */
+@media (max-width: 820px) {
+  .v2-home {
+    gap: 32px;
+  }
+  .v2-home-barlink {
+    display: none;
+  }
+  .v2-find {
+    max-width: none;
+  }
+  .v2-home-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .v2-shelves {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .v2-find-heading {
+    font-size: 26px;
+  }
+  .v2-shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .v2-home-card {
+    min-height: 88px;
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .v2-find-row {
+    flex-direction: column;
+  }
+  .v2-find-input,
+  .v2-find-go {
+    min-height: var(--v2-touch);
+  }
+}
+
+/* ============================================================
+   Home - the three doors (Lessons / Theory / Play) and the
+   Continue pill. Scoped under .v2-doors* / .v2-door*.
+   ============================================================ */
+
+/* Inside AppShell (dark background, border-box); fill the viewport less the
+   shell's 16px top / 24px bottom padding so the doors centre and the
+   Continue pill sits in view. */
+.v2-doors-page {
+  display: flex;
+  flex-direction: column;
+  max-width: 1180px;
+  min-height: calc(100vh - 40px);
+  margin: 0 auto;
+  padding: 12px 16px 16px;
+  font-family: var(--font-text);
+  color: var(--v2-text);
+}
+
+.v2-doors {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-content: center;
+  padding: 20px 0 18px;
+}
+/* The hero takes ~40% of the first screen, so the doors size to what is left. */
+.v2-door {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-card);
+  background: var(--v2-bg-raise);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.v2-door:hover,
+.v2-door:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--v2-bg-hover);
+  box-shadow: 0 0 28px var(--accent-soft);
+}
+.v2-door-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: clamp(110px, calc(100vh - 720px), 260px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--v2-bg-inset);
+}
+.v2-door-art svg {
+  width: 82%;
+  max-height: clamp(100px, calc(100vh - 740px), 220px);
+}
+.v2-door-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.v2-door-name {
+  font-size: 30px;
+  font-weight: 700;
+}
+.v2-door-go {
+  display: grid;
+  place-items: center;
+  width: var(--v2-touch);
+  height: var(--v2-touch);
+  border-radius: var(--v2-r-pill);
+  background: var(--v2-bg-inset);
+}
+.v2-door:hover .v2-door-go,
+.v2-door:focus-visible .v2-door-go {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.v2-doors-continue {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  padding: 8px 22px 8px 8px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-pill);
+  background: var(--v2-bg-raise);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-doors-continue:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-doors-continue:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-doors-continue-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--v2-r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.v2-doors-continue-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v2-doors-continue-title {
+  font-size: 17px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-doors-continue-sub {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--v2-text-dim);
+}
+
+/* ---- Hero: frosted glass keys above the doors (src/hero) ---------------- */
+
+.v2-hero {
+  position: relative;
+  flex: none;
+  height: clamp(240px, 40vh, 440px);
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: var(--v2-r-card);
+  background:
+    radial-gradient(60% 70% at 22% 85%, color-mix(in srgb, var(--hand-left) 16%, transparent), transparent 70%),
+    radial-gradient(60% 70% at 78% 85%, color-mix(in srgb, var(--hand-right) 14%, transparent), transparent 70%),
+    #070809;
+  isolation: isolate;
+}
+.v2-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.v2-hero-canvas.is-shown {
+  opacity: 1;
+}
+/* A still render of the scene, shown until the 3D loads on first interaction
+   (the canvas is opaque, so it covers this once faded in). */
+.v2-hero-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+.v2-hero-static {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 760px);
+  height: 50%;
+  transform: translateX(-50%);
+  touch-action: pan-y;
+}
+.v2-hero-static rect {
+  cursor: pointer;
+}
+/* The copy sits over the dark space above the keys; clicks pass through it
+   to the keys except on the words themselves. */
+.v2-hero-copy {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding: clamp(22px, 5vh, 48px) 24px 0;
+  text-align: center;
+  pointer-events: none;
+}
+.v2-hero-h {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: clamp(30px, 4.2vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.v2-shell .v2-hero-line {
+  margin: 10px 0 0;
+  color: #b4b4b4;
+  font-size: clamp(16px, 1.5vw, 19px);
+}
+.v2-hero-h,
+.v2-hero-line {
+  pointer-events: auto;
+  text-shadow: 0 2px 18px #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-door,
+  .v2-hero-canvas {
+    transition: none;
+  }
+}
+
+/* Phone: the doors stack as rows, art on the left. */
+@media (max-width: 760px) {
+  .v2-doors-page {
+    min-height: calc(100vh - 32px);
+    padding: 0;
+  }
+  .v2-hero {
+    height: clamp(190px, 26vh, 260px);
+    margin-top: 8px;
+  }
+  .v2-hero-copy {
+    padding: 20px 16px 0;
+  }
+  .v2-doors {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-content: start;
+    padding: 20px 0 18px;
+  }
+  .v2-door {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 0;
+    padding: 12px 16px 12px 12px;
+  }
+  .v2-door-art {
+    flex: 0 0 132px;
+    height: 112px;
+    min-height: 0;
+  }
+  .v2-door-art svg {
+    width: 86%;
+    max-height: 92px;
+  }
+  .v2-door-foot {
+    flex: 1;
+  }
+  .v2-door-name {
+    font-size: 26px;
+  }
+  .v2-doors-continue {
+    align-self: stretch;
+  }
+}

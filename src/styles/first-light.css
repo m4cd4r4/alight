@@ -1,0 +1,145 @@
+/* ============================================================
+   First Light - the showcase landing.
+   One scrolled, always-warm-dark page: Hero (Beat 1) then the
+   living-demo section (Beat 2). data-theme="dark" on the root so
+   reused components (the keyboards) pick the dark token set, while
+   the scoped --fl-* tokens give the warm "piano lid at dawn" surface
+   the brief mandates (the global dark theme is cool-blue; this is
+   warm graphite-umber). First paint = one SVG key + headline + pill.
+   ============================================================ */
+
+.first-light {
+  /* Warm graphite-umber surface + warm ghost-white ink (never pure white,
+     never pure black). The teal/amber dyad is the only accent. */
+  --fl-base:    oklch(15.5% 0.012 55);
+  --fl-raised:  oklch(19.0% 0.013 55);
+  --fl-ink:     oklch(95.0% 0.010 75);
+  --fl-ink-soft: oklch(72.0% 0.012 70);
+  --fl-amber:   oklch(78.0% 0.125 55);
+  --fl-amber-ink: oklch(18.0% 0.020 55);
+  --fl-hairline: oklch(32.0% 0.012 55);
+
+  position: relative;
+  min-height: 100vh;
+  background: radial-gradient(120% 70% at 50% 0%, var(--fl-raised), var(--fl-base) 60%);
+  color: var(--fl-ink);
+  overflow-x: hidden;
+}
+
+.fl-wordmark {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-6);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: var(--t-text-lg);
+  letter-spacing: -0.01em;
+  color: var(--fl-ink);
+  opacity: 0.85;
+}
+
+.fl-sub {
+  max-width: 30ch;
+  font-size: var(--t-text-lg);
+  line-height: var(--lh-normal);
+  color: var(--fl-ink-soft);
+  margin: 0;
+}
+
+/* The one generous pill - the single primary CTA. Amber = "play". */
+.fl-cta {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--fl-amber);
+  color: var(--fl-amber-ink);
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: var(--t-text-lg);
+  padding: var(--space-3) var(--space-6);
+  cursor: pointer;
+  transition: filter var(--dur-toggle) var(--ease-out), transform var(--dur-toggle) var(--ease-out);
+}
+.fl-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.fl-cta:focus-visible {
+  outline: 2px solid var(--fl-amber);
+  outline-offset: 3px;
+}
+
+.fl-demo-kicker { color: var(--fl-amber); }
+
+/* The transform theatre - real timer, deterministic capped fill, staged lines. */
+.fl-theatre { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: var(--space-3); }
+.fl-theatre-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.fl-theatre-clock {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-ink);
+  letter-spacing: 0.01em;
+}
+.fl-theatre-stage {
+  font-family: var(--font-text);
+  font-size: var(--t-text-md);
+  color: var(--fl-ink-soft);
+  animation: fl-stage-in 360ms var(--ease-out);
+}
+@keyframes fl-stage-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fl-theatre-band { position: relative; width: 100%; height: 72px; }
+.fl-theatre-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fl-theatre-bar-dim { fill: var(--hand-left); opacity: 0.28; }
+.fl-theatre-bar-lit { fill: var(--hand-right); }
+.fl-theatre-svg-lit { transition: clip-path 220ms linear; }
+
+/* ---- Shared song (/s/:videoId cold open) ------------------------------ */
+.fl-wordmark-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.fl-wordmark-btn:focus-visible {
+  outline: 2px solid var(--fl-amber);
+  outline-offset: 4px;
+  border-radius: var(--radius-1);
+}
+.fl-shared {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+.fl-shared-error {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+}
+.fl-theatre-label {
+  margin: 0;
+  color: var(--fl-ink-soft);
+  font-size: var(--t-text-md);
+  text-align: center;
+}
+
+/* Reduced motion: render the meaningful final state, no travel or pulse. */
+@media (prefers-reduced-motion: reduce) {
+
+  .fl-cta,
+  .fl-theatre-svg-lit {
+    transition: none;
+  }
+
+  .fl-theatre-stage { animation: none; }
+}

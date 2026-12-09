@@ -1,0 +1,15 @@
+{
+  "about": "Bars 1-9 of Bach, Prelude in C major BWV 846 (public domain score), for the out-of-sample check on Kimiko Ishizaka's CC0 recording (first 40 s). 'notes' are the five notes each bar arpeggiates, from the score. Bar start/end times are NOT hand-annotated: they come from a chord-recognition pass (ChordMini Chord-CNN-LSTM) over the recording, so each boundary can be off by a fraction of a second; scoring skips the first 0.5 s of every bar. 'symbol' is the chord the app shows for that bar (Beginner voicing simplifies it to a triad).",
+  "seconds": 40,
+  "bars": [
+    { "bar": 1, "from": 1.416, "to": 6.757, "symbol": "C", "score": "C", "notes": ["C4", "E4", "G4", "C5", "E5"] },
+    { "bar": 2, "from": 6.757, "to": 10.217, "symbol": "Dm", "score": "Dm7/C", "notes": ["C4", "D4", "A4", "D5", "F5"] },
+    { "bar": 3, "from": 10.217, "to": 14.489, "symbol": "G", "score": "G7/B", "notes": ["B3", "D4", "G4", "D5", "F5"] },
+    { "bar": 4, "from": 14.489, "to": 20.317, "symbol": "C", "score": "C", "notes": ["C4", "E4", "G4", "C5", "E5"] },
+    { "bar": 5, "from": 20.317, "to": 23.127, "symbol": "Am", "score": "Am/C", "notes": ["C4", "E4", "A4", "E5", "A5"] },
+    { "bar": 6, "from": 23.127, "to": 27.585, "symbol": "D", "score": "D7/C", "notes": ["C4", "D4", "F#4", "A4", "D5"] },
+    { "bar": 7, "from": 27.585, "to": 31.951, "symbol": "G", "score": "G/B", "notes": ["B3", "D4", "G4", "D5", "G5"] },
+    { "bar": 8, "from": 31.951, "to": 35.503, "symbol": "C", "score": "Cmaj7/B", "notes": ["B3", "C4", "E4", "G4", "C5"] },
+    { "bar": 9, "from": 35.503, "to": 40.0, "symbol": "Am", "score": "Am7", "notes": ["A3", "C4", "E4", "G4", "C5"] }
+  ]
+}

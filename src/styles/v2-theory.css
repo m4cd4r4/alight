@@ -1,0 +1,737 @@
+/* ============================================================
+   Alight V2 - Theory (the guide reader, docs/theory/PAGES.md)
+   Dark only. Plain greys from v2-tokens.css; hand colours from
+   colors_and_type.css; the player's --accent only on controls.
+   Scoped under .th-*. Pictures are SVG; kit marks (.th-guide,
+   .th-head, .th-text, .th-quiet, .th-mono) and keys (.th-key*).
+   ============================================================ */
+
+.th-page {
+  max-width: 760px;
+  margin: 0 auto;
+  font-family: var(--font-text);
+  color: var(--v2-text);
+}
+.th-page h1,
+.th-page h2 {
+  font-family: var(--font-text);
+  letter-spacing: 0;
+  color: var(--v2-text);
+}
+
+/* ---- Index -------------------------------------------------- */
+
+.th-h1 {
+  margin: 24px 0 8px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.th-index .th-h1 {
+  margin-bottom: 20px;
+}
+.th-cards {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.th-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 96px;
+  padding: 20px 24px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-card);
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+  text-decoration: none;
+  transition: background 120ms ease;
+}
+.th-card:hover {
+  background: var(--v2-bg-inset);
+}
+.th-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.th-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.th-card-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.th-card-line {
+  color: var(--v2-text-dim);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.th-card-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--v2-text-dim);
+}
+
+/* ---- Reader: title and chips -------------------------------- */
+
+.th-page .th-lead {
+  margin: 0 0 20px;
+  color: var(--v2-text-dim);
+  font-size: 19px;
+  line-height: 1.5;
+}
+.th-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.th-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-pill);
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.th-chip:hover {
+  background: var(--v2-bg-hover);
+}
+.th-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Reader: a section --------------------------------------- */
+
+.th-section {
+  margin-top: 48px;
+  scroll-margin-top: 16px;
+}
+.th-h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  scroll-margin-top: 16px;
+}
+.th-picture {
+  max-width: 720px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-card);
+  background: var(--v2-bg-raise);
+}
+/* The paragraph only: the SVG labels in pictures share the class th-text and must
+   keep their own 14px (a bare .th-page .th-text drew every label at 19px). */
+.th-page p.th-text {
+  margin: 0 0 14px;
+  color: var(--v2-text);
+  font-size: 19px;
+  line-height: 1.65;
+}
+.th-page .th-try {
+  margin: 0 0 12px;
+  color: var(--v2-text);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.th-try-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.th-try-label {
+  font-weight: 700;
+}
+.th-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--v2-text-dim);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.th-more summary::-webkit-details-marker {
+  display: none;
+}
+.th-more summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.th-more[open] summary::before {
+  transform: rotate(45deg);
+}
+.th-more summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.th-page .th-more p {
+  margin: 0 0 4px;
+  color: #9a9a9a;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ---- Reader: the end of a page ------------------------------- */
+
+.th-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 56px 0 16px;
+}
+.th-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--v2-touch);
+  padding: 0 24px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.th-foot-next {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.th-foot-all {
+  border: 1px solid var(--v2-stroke);
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+}
+.th-foot a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- A picture that is not drawn yet ------------------------- */
+
+.th-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  padding: 20px;
+  border: 1.5px dashed #ffffff30;
+  border-radius: 12px;
+  color: var(--v2-text-dim);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ---- Kit K: keys ---------------------------------------------- */
+
+.th-keys {
+  width: 100%;
+}
+.th-keys-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 45vh;
+  font-family: var(--font-text);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.th-key {
+  --th-hand: var(--hand-right);
+  --th-ink: var(--hand-right-ink);
+  --th-soft: var(--hand-right-soft);
+  cursor: pointer;
+  outline: none;
+}
+.th-key[data-hand="left"] {
+  --th-hand: var(--hand-left);
+  --th-ink: var(--hand-left-ink);
+  --th-soft: var(--hand-left-soft);
+}
+.th-key-face {
+  fill: #c9ccce;
+}
+.th-key[data-black] .th-key-face {
+  fill: #1c1f22;
+}
+.th-key[data-state="mark"] .th-key-face {
+  fill: var(--th-hand);
+}
+.th-key[data-state="dim"] {
+  opacity: 0.45;
+}
+.th-key-soft {
+  fill: var(--th-soft);
+  pointer-events: none;
+}
+.th-key[data-outline] .th-key-face {
+  stroke: var(--hand-right);
+  stroke-width: 2;
+}
+.th-key[data-down] .th-key-face {
+  fill: color-mix(in srgb, var(--th-hand) 35%, #fff);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--th-hand) 35%, transparent));
+}
+.th-key:focus-visible .th-key-face {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.th-key-name {
+  fill: #1a1a1a;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  pointer-events: none;
+}
+.th-key[data-black] .th-key-name {
+  fill: #f0f0f0;
+}
+.th-key[data-state="mark"] .th-key-name {
+  fill: var(--th-ink);
+}
+.th-key[data-down] .th-key-name {
+  fill: #1a1a1a;
+}
+.th-key-chip {
+  fill: #121212;
+  pointer-events: none;
+}
+.th-key-chip-n {
+  fill: #f0f0f0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* ---- Kit marks ------------------------------------------------ */
+
+.th-overlay {
+  pointer-events: none;
+}
+.th-guide {
+  fill: none;
+  stroke: #9a9a9a;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.th-guide--dotted {
+  stroke-dasharray: 2 4;
+}
+.th-head {
+  fill: #9a9a9a;
+}
+.th-text {
+  fill: #f0f0f0;
+  font-family: var(--font-text);
+}
+.th-quiet {
+  fill: #9a9a9a;
+  font-family: var(--font-text);
+}
+.th-mono {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* ---- Kit S: staffs, and kit B: beat rows ----------------------- */
+
+.th-canvas,
+.th-staffpic {
+  width: 100%;
+}
+.th-canvas-svg,
+.th-staff-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 45vh;
+  margin-inline: auto;
+  font-family: var(--font-text);
+}
+.th-keys-svg {
+  margin-inline: auto;
+}
+.th-line-bright {
+  stroke: #f0f0f0;
+  stroke-width: 1.5;
+}
+.th-clef {
+  fill: #f0f0f0;
+}
+.th-eq {
+  font-family: var(--font-text);
+}
+/* A note head you can press: the circle under it is the 44px hit area. */
+.th-overlay .th-hit {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+.th-notebtn:focus-visible circle {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.th-pill {
+  fill: var(--hand-right);
+}
+.th-pilltext {
+  fill: var(--hand-right-ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.th-beat {
+  transition: none;
+}
+.th-pair {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+.th-pair > .th-keys {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.th-pair[data-narrow] {
+  flex-direction: column;
+}
+
+/* Play's own staff in a picture, with callouts over it. */
+.th-barpic {
+  position: relative;
+  padding: 36px 0 40px;
+}
+.th-barpic-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.th-barstaff {
+  pointer-events: none;
+}
+.th-frames {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.th-frame {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.th-frames[data-narrow] {
+  flex-direction: column;
+}
+.th-frames[data-narrow] .th-frames-arrow {
+  transform: rotate(90deg);
+}
+.th-frames-arrow {
+  flex: none;
+}
+
+/* The beat button above its row. */
+.th-beatplay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.th-roundbtn {
+  display: grid;
+  place-items: center;
+  width: var(--v2-touch);
+  height: var(--v2-touch);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.th-roundbtn:focus-visible {
+  outline: 2px solid var(--v2-text);
+  outline-offset: 3px;
+}
+
+/* A pill that is sounding now: the hand colour, brightened. */
+.th-pill[data-lit] {
+  fill: color-mix(in srgb, var(--hand-right) 35%, #fff);
+}
+
+/* Two frames of Play's staff must fit their frame: nothing scrolls sideways. */
+.th-barstaff .bar-staff {
+  overflow: hidden;
+}
+
+/* ---- Kit H: hands, and the numbered badges on their fingertips ---- */
+
+.th-hand,
+.th-badge {
+  --th-hc: var(--hand-right);
+  --th-hs: var(--hand-right-soft);
+  --th-ink: var(--hand-right-ink);
+}
+.th-hand[data-hand="left"],
+.th-badge[data-hand="left"] {
+  --th-hc: var(--hand-left);
+  --th-hs: var(--hand-left-soft);
+  --th-ink: var(--hand-left-ink);
+}
+/* One outline: stroked, covered with the card's colour, then filled soft. */
+.th-hand-line rect {
+  fill: var(--th-hc);
+  stroke: var(--th-hc);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.th-hand-cover rect {
+  fill: var(--v2-bg-raise);
+}
+.th-hand-fill rect {
+  fill: var(--th-hs);
+}
+.th-badge-disc {
+  fill: var(--th-hc);
+}
+.th-badge-n {
+  fill: var(--th-ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  pointer-events: none;
+}
+.th-sidehand path,
+.th-sidehand rect {
+  fill: none;
+  stroke: var(--hand-right);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Kit P: pads, and the pictures of Chords ---- */
+
+.th-chordpic {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.th-pads[data-count="1"] .v2-pad {
+  flex: 0 1 160px;
+}
+.th-pads[data-count="6"] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.th-pads .v2-pad {
+  min-width: 0;
+}
+.th-segwrap {
+  display: flex;
+  justify-content: center;
+}
+
+.th-chordcards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.th-chordcards[data-narrow] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.th-chordcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px 12px;
+  border-radius: 12px;
+  background: #232323;
+}
+.th-chordname {
+  font-family: "Spectral", var(--font-display), serif;
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--v2-text);
+}
+
+.th-songbars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.th-songpic[data-narrow] .th-songbars {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.th-songbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  background: #232323;
+}
+.th-songword {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.th-songchord {
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.th-songtext {
+  color: #f0f0f0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+/* fingers.where: Play's keyboard and the staff, side by side. */
+.th-where {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.th-where[data-narrow] {
+  flex-direction: column;
+}
+.th-where-panel {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+}
+.th-where-panel > * {
+  width: 100%;
+}
+.th-where-mid {
+  flex: none;
+  color: #f0f0f0;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.2;
+}
+.th-where-box {
+  padding: 8px 0 40px;
+}
+.th-where-kb {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- The book icon -------------------------------------------- */
+
+.th-book-btn {
+  display: grid;
+  place-items: center;
+  min-width: var(--v2-touch);
+  min-height: var(--v2-touch);
+  padding: 0;
+  border: none;
+  border-radius: var(--v2-r-pill);
+  background: transparent;
+  color: var(--v2-text-dim);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.th-book-btn:hover {
+  background: var(--v2-bg-hover);
+  color: var(--v2-text);
+}
+.th-book-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Play: the book sits first, More keeps its place at the end. */
+.v2-play-head .th-book-btn {
+  margin-left: auto;
+}
+.v2-play-head .th-book-btn + .v2-icon-btn {
+  margin-left: 0;
+}
+/* A lesson: kid-sized, in the lesson's own ink. */
+.kid-runner-head .th-book-btn {
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--kid-ink-soft);
+}
+.kid-runner-head .th-book-btn:hover {
+  color: var(--kid-ink);
+  background: var(--kid-hover);
+}
+
+/* ---- Phone -------------------------------------------------- */
+
+@media (max-width: 639px) {
+  .th-h1 {
+    font-size: 30px;
+  }
+  .th-line {
+    display: block;
+  }
+  /* One row of chips that scrolls, bleeding to the screen edge. */
+  .th-chips {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .th-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .th-picture {
+    padding: 12px;
+  }
+  .th-pads[data-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .th-card {
+    min-height: 88px;
+    padding: 16px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-key[data-down] .th-key-face {
+    filter: none;
+  }
+  .th-card,
+  .th-book-btn,
+  .th-more summary::before {
+    transition: none;
+  }
+}

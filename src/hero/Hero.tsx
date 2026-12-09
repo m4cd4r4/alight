@@ -1,0 +1,291 @@
+// The hero band above Home's three doors: a row of frosted glass piano keys,
+// lit teal on the left and amber on the right, under a real-text headline.
+// Mouse, touch, computer keys (tracker layout) and a MIDI keyboard light a key
+// and play it on the app's own piano.
+//
+// This file stays in the main bundle and is light: the headline and a still
+// render of the scene (public/hero) paint with the doors. The three.js scene
+// (scene.ts, its own chunk) loads on the visitor's first move, touch, scroll or
+// key (ARM_EVENTS) and fades in over the still, so a phone that only looks never
+// pays for it. A tap on the still is replayed on the scene's first frame.
+// Reduced motion gets a still scene; no WebGL, or a scene that fails to start,
+// gets HeroStatic (flat SVG, same palette, still playable). Nothing here may
+// throw into the doors: every failure falls back.
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useMidiInput } from "../midi/useMidiInput.ts";
+import { HOME_COPY } from "../v2/home-copy.ts";
+import { HeroStatic } from "./HeroStatic.tsx";
+import {
+  ARM_EVENTS,
+  chooseHeroMode,
+  isTapFresh,
+  midiForCode,
+  noteName,
+  posterFor,
+  rangeFor,
+  shouldHandleKey,
+  type HeroMode,
+} from "./keys.ts";
+import type { HeroScene } from "./scene.ts";
+import { useHeroSound } from "./useHeroSound.ts";
+
+/** The dark-theme hand colours, used when a CSS colour can't be resolved. */
+const FALLBACK = { left: "#3894a8", right: "#f5a166" };
+
+/** Resolve any CSS colour (the tokens are oklch) to hex through a 1px canvas. */
+function toHex(css: string, fallback: string): string {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx || !css) return fallback;
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  } catch {
+    return fallback;
+  }
+}
+
+function initialMode(): HeroMode {
+  const webgl = typeof window !== "undefined" && "WebGLRenderingContext" in window;
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  return chooseHeroMode({ webgl, reducedMotion });
+}
+
+const isField = (t: EventTarget | null) =>
+  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+export function Hero() {
+  const bandRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<HeroScene | null>(null);
+  const [mode, setMode] = useState<HeroMode>(initialMode);
+  const [armed, setArmed] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [width, setWidth] = useState(() => (typeof window === "undefined" ? 1024 : window.innerWidth));
+  const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
+  const range = rangeFor(width);
+  const { play, warm } = useHeroSound();
+  const midi = useMidiInput();
+  /** A tap on the still while the scene loads; replayed on its first frame. */
+  const pendingTap = useRef<{ x: number; y: number; pointerId: number; at: number; up: boolean } | null>(null);
+  const firstFrameRef = useRef<() => void>(() => {});
+
+  // Arm on the first sign of a visitor; the scene effect below then loads.
+  useEffect(() => {
+    if (armed || mode === "static") return;
+    const arm = () => setArmed(true);
+    const opts = { passive: true, capture: true } as const;
+    ARM_EVENTS.forEach((t) => window.addEventListener(t, arm, opts));
+    return () => ARM_EVENTS.forEach((t) => window.removeEventListener(t, arm, opts));
+  }, [armed, mode]);
+
+  useLayoutEffect(() => {
+    const band = bandRef.current;
+    if (!band) return;
+    setWidth(band.clientWidth);
+    const ro = new ResizeObserver(() => setWidth(band.clientWidth));
+    ro.observe(band);
+    return () => ro.disconnect();
+  }, []);
+
+  // Load and start the scene once armed; rebuild it when the visible range
+  // changes (phone <-> wide).
+  useEffect(() => {
+    if (mode === "static" || !armed) return;
+    const canvas = canvasRef.current;
+    const band = bandRef.current;
+    if (!canvas || !band) return;
+    let cancelled = false;
+    let scene: HeroScene | null = null;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 120));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => {
+      import("./scene.ts")
+        .then(({ createHeroScene }) => {
+          if (cancelled) return;
+          const style = getComputedStyle(band);
+          scene = createHeroScene(canvas, {
+            range,
+            still: mode === "3d-still",
+            left: toHex(style.getPropertyValue("--hand-left").trim(), FALLBACK.left),
+            right: toHex(style.getPropertyValue("--hand-right").trim(), FALLBACK.right),
+            onFirstFrame: () => {
+              if (cancelled) return;
+              setShown(true);
+              firstFrameRef.current();
+            },
+          });
+          sceneRef.current = scene;
+        })
+        .catch(() => {
+          if (!cancelled) setMode("static");
+        });
+    });
+    return () => {
+      cancelled = true;
+      cancelIdle(handle as number);
+      scene?.dispose();
+      sceneRef.current = null;
+      setShown(false);
+    };
+  }, [mode, range, armed]); // rangeFor returns one of two constant objects
+
+  // The scene keeps its own lit keys; React state is only for the SVG band.
+  const isStatic = mode === "static";
+  const press = useCallback(
+    (m: number) => {
+      play(noteName(m));
+      sceneRef.current?.setLit(m, true);
+      if (isStatic) setLit((prev) => (prev.has(m) ? prev : new Set(prev).add(m)));
+    },
+    [play, isStatic],
+  );
+  const release = useCallback(
+    (m: number) => {
+      sceneRef.current?.setLit(m, false);
+      if (!isStatic) return;
+      setLit((prev) => {
+        if (!prev.has(m)) return prev;
+        const next = new Set(prev);
+        next.delete(m);
+        return next;
+      });
+    },
+    [isStatic],
+  );
+
+  // Computer keys. A held code remembers its note, so a release lands even if
+  // the range changed in between; leaving the window releases everything.
+  useEffect(() => {
+    const held = new Map<string, number>();
+    const down = (e: KeyboardEvent) => {
+      if (!shouldHandleKey({ ...e, code: e.code, targetIsField: isField(e.target) })) return;
+      const m = midiForCode(e.code, range);
+      if (m === null || held.has(e.code)) return;
+      held.set(e.code, m);
+      press(m);
+    };
+    const up = (e: KeyboardEvent) => {
+      const m = held.get(e.code);
+      if (m === undefined) return;
+      held.delete(e.code);
+      release(m);
+    };
+    const blur = () => {
+      held.forEach((m) => release(m));
+      held.clear();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      blur();
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, [range, press, release]);
+
+  // MIDI: listen only where the player already allowed it (in Play); Home never
+  // raises the browser's permission prompt on its own.
+  const { connect, onNote } = midi;
+  useEffect(() => {
+    let live = true;
+    navigator.permissions
+      ?.query({ name: "midi" as PermissionName })
+      .then((s) => live && s.state === "granted" && connect())
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [connect]);
+  useEffect(() => onNote((ev) => (ev.type === "on" ? press(ev.midi) : release(ev.midi))), [onNote, press, release]);
+
+  // Pointer on the canvas: press the key under it; a held mouse or pen glides
+  // across keys. Touch keeps vertical scrolling (touch-action: pan-y).
+  const pointerKey = useRef(new Map<number, number>());
+
+  // The scene's first frame: play a tap that landed on the still, if recent.
+  // Held: it stays down until pointerup; already lifted: a short tap.
+  firstFrameRef.current = () => {
+    const tap = pendingTap.current;
+    pendingTap.current = null;
+    if (!tap || !isTapFresh(tap.at, performance.now())) return;
+    const m = sceneRef.current?.pick(tap.x, tap.y) ?? null;
+    if (m === null) return;
+    press(m);
+    if (tap.up) window.setTimeout(() => release(m), 180);
+    else pointerKey.current.set(tap.pointerId, m);
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    if (!sceneRef.current) {
+      warm();
+      pendingTap.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId, at: performance.now(), up: false };
+      return;
+    }
+    const m = sceneRef.current.pick(e.clientX, e.clientY);
+    if (m === null) return;
+    if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId);
+    pointerKey.current.set(e.pointerId, m);
+    press(m);
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const m = sceneRef.current?.pick(e.clientX, e.clientY) ?? null;
+    e.currentTarget.style.cursor = m === null ? "" : "pointer";
+    const was = pointerKey.current.get(e.pointerId);
+    if (was === undefined || e.pointerType === "touch" || m === null || m === was) return;
+    release(was);
+    pointerKey.current.set(e.pointerId, m);
+    press(m);
+  };
+  const onPointerEnd = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pendingTap.current?.pointerId === e.pointerId) pendingTap.current.up = true;
+    const was = pointerKey.current.get(e.pointerId);
+    if (was === undefined) return;
+    pointerKey.current.delete(e.pointerId);
+    release(was);
+  };
+
+  return (
+    <section className="v2-hero" aria-labelledby="v2-hero-h" ref={bandRef}>
+      {mode === "static" ? (
+        <HeroStatic range={range} lit={lit} onPress={press} onRelease={release} />
+      ) : (
+        <img
+          className="v2-hero-poster"
+          src={import.meta.env.BASE_URL + posterFor(range)}
+          alt=""
+          aria-hidden="true"
+          // React 18 only passes the lowercase attribute through without a warning.
+          {...{ fetchpriority: "high" }}
+          draggable={false}
+        />
+      )}
+      {mode !== "static" && (
+        <canvas
+          ref={canvasRef}
+          className={shown ? "v2-hero-canvas is-shown" : "v2-hero-canvas"}
+          aria-hidden="true"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onLostPointerCapture={onPointerEnd}
+        />
+      )}
+      <div className="v2-hero-copy">
+        <h1 className="v2-hero-h" id="v2-hero-h">
+          {HOME_COPY.hero.title}
+        </h1>
+        <p className="v2-hero-line">{HOME_COPY.hero.line}</p>
+      </div>
+    </section>
+  );
+}

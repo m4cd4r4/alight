@@ -1,0 +1,802 @@
+/* ============================================================
+   Alight V2 - Play view (slice 2b). Composed on the AppShell +
+   primitive kit; consumes the token layer (v2-tokens.css). The
+   stage stamps data-theme="dark" so the kept, colors_and_type-
+   themed children (keyboards, chord label, strip, lyrics) render
+   on the dark shell. Primary touch targets are >= var(--v2-touch);
+   dense controls live only inside the `...` panel.
+   ============================================================ */
+
+.v2-play {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.v2-play * {
+  box-sizing: border-box;
+}
+.v2-play kbd {
+  font-family: var(--font-mono, "Geist Mono", monospace);
+  font-size: 12px;
+  padding: 1px 6px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 6px;
+  background: var(--v2-bg-inset);
+  color: var(--v2-text-dim);
+}
+.v2-play-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--v2-text-dim);
+}
+
+/* ---- Stage header ----------------------------------------- */
+
+.v2-play-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.v2-play-song {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v2-play-title {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--v2-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-play-artist {
+  font-size: 13px;
+  color: var(--v2-text-dim);
+}
+.v2-play-head .v2-icon-btn {
+  margin-left: auto;
+}
+
+/* ---- "Not this version?" (title lookups only) -------------- */
+
+.v2-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-versions-toggle {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--v2-text-dim);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.v2-versions-toggle:hover {
+  color: var(--v2-text);
+}
+.v2-versions-toggle:focus-visible,
+.v2-versions-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-versions-list ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-versions-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--v2-touch);
+  padding: 10px 14px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 14px;
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+  text-align: left;
+  cursor: pointer;
+}
+.v2-versions-item:hover:not(:disabled) {
+  background: var(--v2-bg-hover);
+}
+.v2-versions-item:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.v2-versions-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.v2-versions-meta,
+.v2-versions-status {
+  font-size: 13px;
+  color: var(--v2-text-dim);
+}
+.v2-versions-status {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+}
+
+.v2-play-gridhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--v2-text);
+}
+.v2-play-gridtitle {
+  font-size: 17px;
+  font-weight: 650;
+}
+.v2-play-gridhead .t-mono {
+  color: var(--v2-text-dim);
+}
+
+/* ---- Now / next chord ------------------------------------- */
+
+.v2-now {
+  /* The big chord and Next share a row; the 4-bar staff always has the full width
+     under them, so it is never squeezed into a middle column. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label side"
+    "staff staff";
+  align-items: start;
+  gap: 12px 16px;
+}
+.v2-now > .chord-label { grid-area: label; }
+.v2-now > .bar-staff { grid-area: staff; }
+.v2-now > .v2-now-side { grid-area: side; }
+.v2-now-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.v2-capo {
+  font-size: 12px;
+  color: var(--v2-text-dim);
+}
+.v2-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.v2-next-label {
+  font-size: 12px;
+  color: var(--v2-text-faint);
+}
+.v2-next-name {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--v2-text-dim);
+}
+
+/* next-chord "lands in" bar (timed) */
+.v2-lands {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  width: 120px;
+}
+.v2-lands-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--v2-bg-inset);
+  overflow: hidden;
+}
+.v2-lands-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.v2-lands-text {
+  font-size: 12px;
+  color: var(--v2-text-dim);
+}
+
+/* ---- Keyboards -------------------------------------------- */
+
+.v2-keys {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.v2-keys.is-full {
+  justify-content: center;
+}
+.v2-hand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-hand-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--v2-text-dim);
+}
+.v2-hand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+}
+.v2-hand-tag.is-left .v2-hand-mark {
+  color: var(--hand-left, #e0b64d);
+}
+.v2-hand-tag.is-right .v2-hand-mark {
+  color: var(--hand-right, #6db3e8);
+}
+
+/* ---- Smart-Chord pad row ---------------------------------- */
+
+.v2-pads {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.v2-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 72px;
+  min-height: var(--v2-touch);
+  padding: 10px 8px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 14px;
+  background: var(--v2-bg-inset);
+  color: var(--v2-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 90ms ease, background 120ms ease;
+}
+.v2-pad:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-pad:active {
+  transform: translateY(1px) scale(0.98);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.v2-pad:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-pad[data-current] {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.v2-pad-name {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1;
+}
+.v2-pad-degree {
+  font-size: 12px;
+  color: var(--v2-text-dim);
+}
+.v2-pad:active .v2-pad-degree {
+  color: var(--accent-ink);
+}
+
+/* ---- Coach + hint ----------------------------------------- */
+
+.v2-coach {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 12px;
+  background: var(--v2-bg-raise);
+  color: var(--v2-text-dim);
+  font-size: 13px;
+}
+.v2-play-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--v2-text-dim);
+  min-height: 1.2em;
+}
+.v2-play-hint[data-error] {
+  color: var(--accent);
+  font-weight: 550;
+}
+
+/* ---- Stepper (prev / next / restart) ---------------------- */
+
+.v2-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.v2-stepper-pos {
+  min-width: 4ch;
+  font-size: 14px;
+  color: var(--v2-text-dim);
+}
+.v2-stepper-btns {
+  display: flex;
+  gap: 12px;
+}
+.v2-round-btn {
+  display: grid;
+  place-items: center;
+  width: var(--v2-touch);
+  height: var(--v2-touch);
+  border: 1px solid var(--v2-stroke);
+  border-radius: 50%;
+  background: var(--v2-bg-inset);
+  color: var(--v2-text);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.v2-round-btn:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-round-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-stepper-restart {
+  display: flex;
+  gap: 8px;
+}
+
+/* Shared text/step buttons (used on the stage and in the panel). */
+.v2-text-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-pill);
+  background: var(--v2-bg-inset);
+  color: var(--v2-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.v2-text-btn:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-text-btn:disabled {
+  color: var(--v2-text-faint);
+  cursor: default;
+}
+.v2-text-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-step-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 10px;
+  background: var(--v2-bg-inset);
+  color: var(--v2-text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.v2-step-btn:hover {
+  background: var(--v2-bg-hover);
+}
+.v2-step-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Count-in overlay ------------------------------------- */
+
+.v2-countin {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--v2-bg) 72%, transparent);
+  pointer-events: none;
+}
+.v2-countin-num {
+  font-size: 128px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---- Advanced panel (`...`) ------------------------------- */
+
+.v2-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #00000066;
+}
+.v2-panel {
+  position: fixed;
+  z-index: 46;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 92vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--v2-bg-raise);
+  border-left: 1px solid var(--v2-stroke);
+  box-shadow: -12px 0 40px #00000066;
+}
+.v2-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--v2-stroke);
+}
+.v2-panel-title {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--v2-text);
+}
+.v2-panel-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--v2-r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v2-panel-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-panel-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* The bottom tab bar (820px and under) draws over the panel's foot: let the last row scroll clear of it. */
+@media (max-width: 820px) {
+  .v2-panel-body {
+    padding-bottom: calc(72px + 16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.v2-panel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-panel-label {
+  font-size: 12px;
+  color: var(--v2-text-dim);
+}
+.v2-key-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v2-key-readout {
+  font-size: 14px;
+  color: var(--v2-text);
+  min-width: 6ch;
+  text-align: center;
+}
+.v2-panel-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--v2-text-dim);
+}
+
+.v2-panel-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--v2-stroke);
+  padding-top: 12px;
+}
+
+/* ---- Toggle (panel) --------------------------------------- */
+
+.v2-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--v2-text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-toggle:disabled {
+  color: var(--v2-text-faint);
+  cursor: default;
+}
+.v2-toggle-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--v2-bg-inset);
+  border: 1px solid var(--v2-stroke);
+  transition: background 120ms ease;
+}
+.v2-toggle-track[data-on] {
+  background: var(--accent);
+  border-color: transparent;
+}
+.v2-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--v2-text);
+  transition: transform 120ms ease;
+}
+.v2-toggle-track[data-on] .v2-toggle-thumb {
+  transform: translateX(18px);
+  background: var(--accent-ink);
+}
+.v2-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.v2-toggle-label {
+  flex: 1;
+}
+
+/* ---- Completion dialog ------------------------------------ */
+
+.v2-done {
+  position: fixed;
+  inset: 0;
+  z-index: 47;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000000aa;
+}
+.v2-done-card {
+  width: min(420px, 100%);
+  padding: 28px 24px 20px;
+  border-radius: var(--v2-r-card);
+  background: var(--v2-bg-raise);
+  border: 1px solid var(--v2-stroke);
+  text-align: center;
+}
+.v2-done-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+.v2-done-sub {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--v2-text-dim);
+}
+.v2-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.v2-done-primary {
+  min-height: var(--v2-touch);
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--v2-r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.v2-done-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.v2-done-stay {
+  margin-top: 14px;
+  border: none;
+  background: transparent;
+  color: var(--v2-text-dim);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  /* Phones: each hand gets the full width and 44px white keys, wider than the
+     screen, so the hand scrolls sideways and HandScroll keeps the lit keys in
+     the middle. Specificity beats the size class the Keyboard sets (pck-sm). */
+  .v2-keys:not(.is-full) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-x: visible;
+    gap: 16px;
+  }
+  .v2-keys:not(.is-full) .v2-hand {
+    min-width: 0;
+  }
+  .v2-hand-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding-bottom: 6px;
+  }
+  .v2-hand-scroll .pck-keyboard.pck-sm {
+    --pck-white-w: 44px;
+    --pck-white-h: 150px;
+    --pck-black-w: 26px;
+    --pck-black-h: 92px;
+    --pck-marker: 9px;
+  }
+  .v2-hand-scroll .pck-sm .pck-note {
+    font-size: 14px;
+  }
+  .v2-hand-scroll .pck-sm .pck-finger {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-pad,
+  .v2-toggle-track,
+  .v2-toggle-thumb,
+  .v2-round-btn {
+    transition: none;
+  }
+}
+
+/* ---- Intro to the app: reveal (intro row 1) ---------------- */
+
+/* Pared back, the staff is alone in its block: no empty chord-name row above it. */
+.v2-now[data-bare] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "staff";
+}
+
+/* The intro's switch sits apart at the foot of More (no rule when it is alone). */
+.v2-panel-intro {
+  border-top: 1px solid var(--v2-stroke);
+  padding-top: 12px;
+}
+.v2-panel-intro:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.v2-panel-intro .v2-key-ctl {
+  flex-wrap: wrap;
+}
+
+/* Screen-reader line for a newly shown control; never on screen. */
+.v2-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The wordless highlight, once, about 2s. On the stage: an accent ring a little
+   off the control that pulses twice. Stage targets are named by the feature on
+   .v2-play; panel controls carry data-reveal-new and get a tinted fill instead
+   (they sit tight together). The attributes are removed after the glow. */
+@keyframes v2-reveal-ring {
+  0%,
+  100% {
+    outline-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  20%,
+  70% {
+    outline-color: var(--accent);
+    box-shadow: 0 0 24px var(--accent-glow);
+  }
+  45% {
+    outline-color: var(--accent-soft);
+    box-shadow: 0 0 12px var(--accent-soft);
+  }
+}
+@keyframes v2-reveal-fill {
+  0%,
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 4px transparent;
+  }
+  20%,
+  70% {
+    background-color: var(--v2-reveal-fill);
+    box-shadow: 0 0 0 4px var(--v2-reveal-fill);
+  }
+  45% {
+    background-color: var(--v2-reveal-fill-dim);
+    box-shadow: 0 0 0 4px var(--v2-reveal-fill-dim);
+  }
+}
+.v2-play[data-reveal-glow="chord-name"] .v2-now > .chord-label .name,
+.v2-play[data-reveal-glow="chord-name"] .v2-next,
+.v2-play[data-reveal-glow="stepper"] .v2-round-btn,
+.v2-play[data-reveal-glow="pads"] .v2-pad,
+.v2-play[data-reveal-glow="lyrics"] .lyrics-panel,
+.v2-play[data-reveal-glow="more-button"] .v2-play-head .v2-icon-btn {
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  border-radius: 12px;
+  animation: v2-reveal-ring 2s ease-in-out 1;
+}
+.v2-play[data-reveal-glow="stepper"] .v2-round-btn,
+.v2-play[data-reveal-glow="more-button"] .v2-play-head .v2-icon-btn {
+  border-radius: 50%;
+}
+.v2-play[data-reveal-glow="pads"] .v2-pad {
+  outline-offset: 1px;
+}
+.v2-panel [data-reveal-new] {
+  --v2-reveal-fill: color-mix(in srgb, var(--accent) 22%, var(--v2-bg-raise));
+  --v2-reveal-fill-dim: color-mix(in srgb, var(--accent) 10%, var(--v2-bg-raise));
+  border-radius: 12px;
+  animation: v2-reveal-fill 2s ease-in-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-play[data-reveal-glow="chord-name"] .v2-now > .chord-label .name,
+  .v2-play[data-reveal-glow="chord-name"] .v2-next,
+  .v2-play[data-reveal-glow="stepper"] .v2-round-btn,
+  .v2-play[data-reveal-glow="pads"] .v2-pad,
+  .v2-play[data-reveal-glow="lyrics"] .lyrics-panel,
+  .v2-play[data-reveal-glow="more-button"] .v2-play-head .v2-icon-btn,
+  .v2-panel [data-reveal-new] {
+    animation: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

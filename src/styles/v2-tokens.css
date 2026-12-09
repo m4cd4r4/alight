@@ -1,0 +1,33 @@
+/* ============================================================
+   Alight V2 — token layer (docs/v2/DESIGN-LANGUAGE.md)
+   Plain-grey surfaces + one accent (the default "Sun").
+   The accent vars (--accent, --accent-ink, --accent-soft,
+   --accent-glow) are set on <html> by src/theme.ts; the values
+   here are the no-JS fallback (the "Sun" preset).
+   ============================================================ */
+
+:root {
+  --accent: #f2c94c;
+  --accent-ink: #1a1608;
+  --accent-soft: color-mix(in srgb, #f2c94c 18%, transparent);
+  --accent-glow: color-mix(in srgb, #f2c94c 35%, transparent);
+
+  /* V2 surfaces (dark-first identity; V1 views ignore these). */
+  --v2-bg: #121212;
+  --v2-bg-raise: #1b1b1b;
+  --v2-bg-inset: #232323;
+  --v2-bg-hover: #2b2b2b;
+  --v2-stroke: #ffffff14;
+  --v2-text: #f0f0f0;
+  --v2-text-dim: #9a9a9a;
+  --v2-text-faint: #666666;
+
+  /* Shape */
+  --v2-r-cell: 6px;
+  --v2-r-key: 8px;
+  --v2-r-card: 20px;
+  --v2-r-pill: 999px;
+
+  /* Child-first minimum touch target on primary surfaces. */
+  --v2-touch: 56px;
+}

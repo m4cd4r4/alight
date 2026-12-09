@@ -1,0 +1,54 @@
+# Changelog
+
+## 1.0.0
+
+The first public release. A piano chord app that shows the chords of a song and lights up the keys for each hand.
+
+- **Play**: the chord on a four-bar staff (two bars on a phone) above the keys, the left and right hand lit on two keyboards with finger
+  numbers, the next chord and a row of smart chords for the key. Step with Space and the arrow keys, or press Play. Songs
+  with timing follow the real song, with lyrics in time.
+- **Full-length songs**: library songs play all their verses in their own time signature, three or four beats to the bar,
+  with each part labelled, such as Verse 2 of 4 or Chorus 1 of 3.
+- **Real melodies**: Twinkle Twinkle Little Star and Amazing Grace play their real tunes in the right hand, with chords in
+  the left hand under them. A Melody only switch leaves the chords out.
+- **Broken chords**: a switch that plays each chord of a song that steps through chords as single notes, one on each beat.
+- **Practice controls**: three voicings, speed (0.25x, 0.5x, 0.75x, 1x), transpose with an easy-key button, tap tempo, a
+  loop between two chords, a count-in and a metronome.
+- **Play on a new device**: Play opens with only the keys, the staff and Play. Each finished song shows one more feature,
+  and a Show everything switch shows them all at once.
+- **Sound**: a grand piano and six more instruments (E-Piano, Nylon, Steel, Strings, Organ, Marimba), with a volume dial.
+- **Keyboards**: two hand keyboards, or one full keyboard of 25, 32, 37, 49, 61, 76 or 88 keys, and an all-chords grid.
+- **Free song library**: 102 public-domain songs, grouped by genre, with a recorded source for each. 51 have lyrics and 51
+  are chords only. A Tunes you already know shelf holds classical pieces whose tune a later song used.
+- **Paste a chord sheet**: paste chords over words, ChordPro, or lines of chords with bar lines, repeat signs, labels,
+  dashes or brackets, and play it. The box shows the chords it found as you type.
+- **Lessons**: seven short lessons with Robin for young beginners, each but the first ending in a song. Stars are earned
+  by playing. A beat strand covers keeping time, echoing a rhythm and holding a note. Lesson 5 teaches the left hand with
+  the little finger on C and the thumb on G.
+- **Theory**: five short picture pages (the keyboard, the staff, notes and rhythm, chords, finger numbers), with playable
+  pictures. A book icon in Play and in each lesson opens the page that fits.
+- **Real pianos**: mark the keys you play on a MIDI keyboard, or on an acoustic piano through the microphone. A keyboard of
+  25, 32 or 37 keys matches notes by name in any octave; 49 keys and up match the exact key. Lessons work with a keyboard
+  of any size.
+- **Home**: a row of playable glass piano keys over three doors (Lessons, Theory and Play), and a Continue pill that
+  resumes at the chord you reached. The Play door opens the song picker: search, the next lesson, your songs and the
+  shelves.
+- **Chords for any song** (the full app, run with `npm run alight`): look up a song by title, search YouTube, paste a link
+  or upload an audio file, with chord recognition on your own computer.
+- **A hosted build** (`VITE_PUBLIC_ONLY=1`) with the free library, paste, Play, Theory and Lessons only, and an optional
+  password screen for deployments that want one.
+
+## Before 1.0.0
+
+- May 2026: the first Play view, with both hands lit on the keys, a chord-sheet paste box and a play-along clock.
+- May 2026: the free song library, with 67 songs by the end of the month.
+- June 2026: a sampled piano sound, the grand staff, and lyrics for the library songs.
+- June 2026: songs written as single notes, and the hosted-build switch.
+- June 2026: more instruments, a metronome and a count-in; MIDI keyboard input and the full keyboard.
+- June 2026: the first Lessons, for young beginners.
+- July 2026: the password check moved to the server, and the new Home and Play views begun.
+- October 2026: chord recognition that runs on your own computer, and a Home built around search.
+- November 2026: microphone mode; Lessons with stars, a fading light and beat steps; the AGPL-3.0 licence.
+- December 2026: a recorded public-domain source for every library song, and the hosted build.
+- December 2026: full-length songs, the four-bar staff, Broken chords, a Home of three doors, the Theory guide, Play that
+  shows one feature at a time, and small MIDI keyboards.

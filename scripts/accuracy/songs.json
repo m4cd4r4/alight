@@ -1,0 +1,15 @@
+[
+  { "query": "Let It Be Beatles", "truth": ["C", "G", "Am", "F"], "verified": true, "source": "recalled + chordify.net official recording, advanced view, 2026-10-16" },
+  { "query": "Someone Like You Adele", "truth": ["A", "E", "F#m", "D"], "verified": true, "source": "recalled + chordify.net", "note": "Chordify reads the second chord as C#m; its own chord list also carries E/G#, and E/G# shares two notes with C#m. Triad scoring will count a C#m answer as wrong." },
+  { "query": "Wonderwall Oasis", "truth": ["F#m", "A", "E", "B"], "verified": true, "source": "recalled + chordify.net (F#m7 A Esus4 B7sus4)", "note": "sounding pitch; guitar shapes are Em G D A7sus4 with capo 2" },
+  { "query": "Clocks Coldplay", "truth": ["D#", "A#m", "Fm"], "verified": true, "source": "recalled + chordify.net (D# A#m Fm)", "note": "Eb, Bbm, Fm; sharps used for normalisation" },
+  { "query": "Hey Jude Beatles", "truth": ["F", "C", "C7", "F", "Bb"], "verified": true, "source": "recalled + chordify.net (F C C7 Csus4 F Bb)", "note": "recalled version lacked the Bb" },
+  { "query": "Imagine John Lennon", "truth": ["C", "Cmaj7", "F"], "verified": true, "source": "recalled + chordify.net (C Cmaj7 F)", "note": "Chordify shows a stray F# before the first C; treated as a lead-in artifact" },
+  { "query": "Stand By Me Ben E King", "truth": ["A", "F#m", "D", "E"], "verified": true, "source": "recalled + chordify.net" },
+  { "query": "Perfect Ed Sheeran", "truth": ["G#", "Fm", "C#", "D#"], "verified": true, "source": "recalled + chordify.net (Ab Fm7 Db Eb)", "note": "Ab Fm Db Eb" },
+  { "query": "Yesterday Beatles", "truth": ["F", "Em", "A", "Dm"], "verified": true, "source": "recalled + chordify.net", "note": "F Em7 A7 Dm" },
+  { "query": "Hotel California Eagles", "truth": ["Bm", "F#7", "A", "E"], "verified": true, "source": "recalled + chordify.net INTRO line (Bm F#7 A E G D Em F#7)", "note": "Chordify's strip shows a stray F# before the Bm; treated as a lead-in artifact" },
+  { "query": "Dont Stop Believin Journey", "truth": ["E", "B", "C#m", "A"], "verified": true, "source": "recalled + chordify.net (E B C#m7 A)" },
+  { "query": "With or Without You U2", "truth": ["D", "A", "Bm", "G"], "verified": true, "source": "recalled + chordify.net (D Asus4 Bm7 G)" },
+  { "query": "Riptide Vance Joy", "truth": ["Bbm", "Ab", "Db"], "verified": true, "source": "chordify.net (Bbm Ab Db); recalled Am G C were the capo-1 shapes", "note": "sounding pitch; guitar shapes Am G C with capo 1" }
+]

@@ -1,0 +1,367 @@
+/* ============================================================
+   Lessons - the learning area, inside the V2 AppShell. Uses the
+   V2 surfaces and the player's accent like Home and Play
+   (docs/v2/DESIGN-LANGUAGE.md); children get big targets and the
+   small Robin guide. Scoped under .lessons-kids.
+   ============================================================ */
+
+/* ---- Lessons tokens: V2 surfaces + the player's accent ------ */
+.lessons-kids {
+  --kid-card:       var(--v2-bg-raise);
+  --kid-inset:      var(--v2-bg-inset);
+  --kid-hover:      var(--v2-bg-hover);
+  --kid-ink:        var(--v2-text);
+  --kid-ink-soft:   var(--v2-text-dim);
+  --kid-line:       var(--v2-stroke);
+  --kid-accent:     var(--accent);
+  --kid-accent-ink: var(--accent-ink);
+  --kid-ok:         oklch(72% 0.15 150);
+  --kid-warn:       oklch(70% 0.17 35);
+}
+
+.lessons-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: var(--font-text);
+  color: var(--kid-ink);
+}
+.lessons-brand { text-decoration: none; }
+
+.lessons-kids h1,
+.lessons-kids h2 {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--kid-ink);
+}
+
+/* ============================================================
+   Home - the unit list
+   ============================================================ */
+.kid-home { width: 100%; max-width: 760px; }
+
+.kid-home-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kid-home-head .kid-buddy { flex: 0 0 auto; width: 64px; height: 64px; }
+.kid-home-intro h1 { font-size: 32px; margin-bottom: 8px; }
+.kid-home-sub { margin: 0; color: var(--kid-ink-soft); font-size: 16px; line-height: 1.5; max-width: 52ch; }
+.lessons-kids .kid-home-tally {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 12px 0 0;
+  color: var(--kid-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.kid-home-tally .kid-star { width: 18px; height: 18px; }
+
+.kid-path { list-style: none; margin: 0; padding: 0; position: relative; }
+/* the connecting trail behind the number circles */
+.kid-path::before {
+  content: "";
+  position: absolute;
+  left: 41px; top: 40px; bottom: 40px;
+  width: 2px;
+  background: var(--kid-inset);
+}
+
+.kid-node { position: relative; margin: 0 0 12px; }
+.kid-node-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--kid-card);
+  border: 1px solid var(--kid-line);
+  border-radius: 16px;
+  color: var(--kid-ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease;
+}
+.kid-node-btn:hover { background: var(--kid-hover); }
+.kid-node-btn:focus-visible { outline: 2px solid var(--kid-accent); outline-offset: 2px; }
+
+.kid-node-num {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--kid-inset);
+  color: var(--kid-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 18px; font-weight: 600;
+}
+.kid-node-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kid-node-title { font-size: 19px; font-weight: 600; color: var(--kid-ink); }
+.kid-node-teaches { font-size: 14px; color: var(--kid-ink-soft); }
+.kid-node-body .kid-stars { margin-top: 4px; }
+.kid-node-body .kid-star { width: 15px; height: 15px; }
+.kid-node-cta {
+  flex: 0 0 auto;
+  font-size: 15px; font-weight: 600;
+  color: var(--kid-ink);
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--kid-inset);
+}
+
+.kid-node.is-next .kid-node-btn { border-color: transparent; box-shadow: inset 0 0 0 2px var(--kid-accent); }
+.kid-node.is-next .kid-node-num,
+.kid-node.is-next .kid-node-cta { background: var(--kid-accent); color: var(--kid-accent-ink); }
+.kid-node.is-done .kid-node-num { background: var(--kid-ok); color: var(--v2-bg); }
+
+/* ============================================================
+   Runner
+   ============================================================ */
+.kid-runner { width: 100%; max-width: 860px; margin: 0 auto; }
+
+.kid-runner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+.kid-back {
+  display: inline-flex; align-items: center;
+  min-height: 48px; padding: 0 12px; margin-left: -12px;
+  border-radius: 12px;
+  color: var(--kid-ink-soft); text-decoration: none; font-size: 16px; font-weight: 500; white-space: nowrap;
+}
+.kid-back:hover { color: var(--kid-ink); background: var(--kid-hover); }
+.kid-unit-name { font-weight: 600; color: var(--kid-ink); font-size: 16px; }
+
+.kid-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 24px;
+  min-height: 176px;
+}
+.kid-stage .kid-buddy { width: 72px; height: 72px; }
+
+.kid-bubble {
+  position: relative;
+  max-width: 32ch;
+  margin: 0;
+  text-align: center;
+  background: var(--kid-card);
+  border: 1px solid var(--kid-line);
+  border-radius: 16px;
+  padding: 16px 24px;
+  font-size: clamp(19px, 2.4vw, 24px);
+  font-weight: 600;
+  color: var(--kid-ink);
+  line-height: 1.3;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+/* little tail pointing up at Robin */
+.kid-bubble::before {
+  content: "";
+  position: absolute;
+  top: -8px; left: 50%; transform: translateX(-50%) rotate(45deg);
+  width: 14px; height: 14px;
+  background: var(--kid-card);
+  border-left: 1px solid var(--kid-line);
+  border-top: 1px solid var(--kid-line);
+}
+/* .lessons-kids prefix: outranks the shell's dim `.v2-shell p` colour. */
+.lessons-kids .kid-bubble { color: var(--kid-ink); }
+.lessons-kids .kid-bubble.is-correct { border-color: var(--kid-ok); color: var(--kid-ok); }
+.kid-bubble.is-correct::before { border-color: var(--kid-ok); }
+.lessons-kids .kid-bubble.is-wrong { border-color: var(--kid-warn); color: var(--kid-warn); }
+.kid-bubble.is-wrong::before { border-color: var(--kid-warn); }
+.lessons-kids .kid-bubble-sub { margin: 0; max-width: 40ch; text-align: center; color: var(--kid-ink-soft); font-size: 17px; line-height: 1.5; }
+
+.kid-keyboard { display: flex; justify-content: center; overflow-x: auto; padding: 8px 0 4px; }
+
+.kid-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  min-height: 56px;
+}
+
+.kid-dots { display: flex; gap: 12px; }
+.kid-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--kid-inset);
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.kid-dot.is-on { background: var(--kid-accent); transform: scale(1.15); }
+
+/* ---- the beat (timed steps) ----
+   The light flashes on every beat; a lit key brightens with it. Two identical
+   animations swap on alternate beats so each beat restarts the flash. No
+   movement, so it stays on under reduced motion: the beat is the instruction. */
+.kid-beat { display: flex; align-items: center; gap: 16px; }
+.kid-beat-light {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--kid-inset);
+  border: 1px solid var(--kid-line);
+}
+.kid-beat.beat-a .kid-beat-light { animation: kid-beat-a 420ms ease-out; }
+.kid-beat.beat-b .kid-beat-light { animation: kid-beat-b 420ms ease-out; }
+.kid-keyboard.beat-a .pck-key.is-now { animation: kid-key-beat-a 420ms ease-out; }
+.kid-keyboard.beat-b .pck-key.is-now { animation: kid-key-beat-b 420ms ease-out; }
+@keyframes kid-beat-a {
+  0% { background: var(--kid-accent); box-shadow: 0 0 24px color-mix(in srgb, var(--kid-accent) 35%, transparent); }
+  100% { background: var(--kid-inset); box-shadow: none; }
+}
+@keyframes kid-beat-b {
+  0% { background: var(--kid-accent); box-shadow: 0 0 24px color-mix(in srgb, var(--kid-accent) 35%, transparent); }
+  100% { background: var(--kid-inset); box-shadow: none; }
+}
+@keyframes kid-key-beat-a { 0% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
+@keyframes kid-key-beat-b { 0% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
+
+/* ---- buttons ---- */
+.kid-btn {
+  appearance: none;
+  font-family: var(--font-text);
+  font-size: 17px; font-weight: 600;
+  color: var(--kid-ink);
+  background: var(--kid-inset);
+  border: 1px solid var(--kid-line);
+  border-radius: 12px;
+  padding: 0 24px;
+  min-height: var(--v2-touch);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.kid-btn:hover { background: var(--kid-hover); }
+.kid-btn:focus-visible { outline: 2px solid var(--kid-accent); outline-offset: 2px; }
+.kid-btn:disabled { background: var(--kid-inset); color: var(--v2-text-faint); cursor: default; }
+.kid-primary {
+  background: var(--kid-accent);
+  border-color: transparent;
+  color: var(--kid-accent-ink);
+}
+.kid-primary:hover { background: color-mix(in srgb, var(--kid-accent) 88%, #000); }
+.kid-go { font-size: 19px; min-height: 64px; padding: 0 40px; }
+.kid-hear { display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; }
+.kid-link {
+  min-height: 44px; padding: 0 8px;
+  background: none; border: 0;
+  color: var(--kid-ink-soft); font: inherit; font-size: 15px; font-weight: 500;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.kid-link:hover { color: var(--kid-ink); }
+.kid-link:disabled { color: var(--v2-text-faint); cursor: default; }
+.lessons-kids .kid-mic-note { margin: 0; max-width: 44ch; text-align: center; color: var(--kid-ink-soft); font-size: 15px; line-height: 1.5; }
+
+.kid-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* ============================================================
+   Done card + badge
+   ============================================================ */
+.kid-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 8px;
+  text-align: center;
+}
+.kid-done .kid-buddy { width: 96px; height: 96px; }
+.kid-badge {
+  width: 72px; height: 72px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--kid-accent);
+  color: var(--kid-accent-ink);
+  font-family: var(--font-mono);
+  font-size: 32px; font-weight: 700;
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+.kid-done-title { font-size: clamp(26px, 4vw, 32px); }
+.lessons-kids .kid-done-sub { margin: 0; color: var(--kid-ink-soft); font-size: 17px; max-width: 40ch; text-wrap: balance; }
+.kid-done .kid-actions { margin-top: 12px; }
+
+/* ============================================================
+   Companion - Robin
+   ============================================================ */
+.kid-buddy { width: 72px; height: 72px; display: inline-block; }
+.kid-buddy-svg { width: 100%; height: 100%; overflow: visible; }
+.kb-body  { fill: var(--kid-accent); }
+.kb-belly { fill: oklch(97% 0.03 85); }
+.kb-wing  { fill: color-mix(in oklch, var(--kid-accent) 80%, black 12%); transform-origin: center; }
+.kb-feather { fill: color-mix(in oklch, var(--kid-accent) 80%, black 12%); }
+.kb-eye   { fill: oklch(22% 0.02 60); }
+.kb-cheek { fill: oklch(78% 0.10 25 / 0.55); }
+.kb-beak  { fill: oklch(72% 0.16 55); }
+.kb-mouth { stroke: oklch(30% 0.05 40); stroke-width: 2; stroke-linecap: round; transition: d var(--dur-toggle) var(--ease-out); }
+.kb-feet  { stroke: oklch(72% 0.16 55); stroke-width: 2.4; stroke-linecap: round; }
+
+.kid-buddy { transition: transform var(--dur-toggle) var(--ease-out); }
+.kid-buddy.is-happy { animation: kid-bounce 0.5s var(--ease-out); }
+.kid-buddy.is-cheer { animation: kid-cheer 0.7s var(--ease-out) infinite; }
+.kid-buddy.is-oops  { transform: rotate(-7deg); }
+.kid-buddy.is-cheer .kb-wing-l { transform: rotate(-28deg); }
+.kid-buddy.is-cheer .kb-wing-r { transform: rotate(28deg); }
+.kid-buddy.is-idle .kb-eye { animation: kid-blink 4.2s steps(1) infinite; transform-origin: center; }
+
+@keyframes kid-bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-12px); } }
+@keyframes kid-cheer  { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+@keyframes kid-blink  { 0%,92%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+/* ============================================================
+   Stars
+   ============================================================ */
+.kid-stars { display: inline-flex; gap: 4px; }
+.kid-star { width: 22px; height: 22px; fill: var(--v2-text-faint); transition: fill 120ms ease; }
+.kid-star.is-on { fill: var(--kid-accent); animation: kid-star-pop 0.42s var(--ease-out); }
+@keyframes kid-star-pop { 0% { transform: scale(0.4) rotate(-20deg); } 60% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-buddy, .kid-buddy .kb-eye, .kid-star.is-on { animation: none; }
+  .kid-node-btn, .kid-btn, .kid-dot { transition: none; }
+}
+
+/* ============================================================
+   Small screens (the AppShell tab bar takes over below 820px)
+   ============================================================ */
+@media (max-width: 640px) {
+  .kid-home-head { gap: 12px; }
+  .kid-home-head .kid-buddy { width: 56px; height: 56px; }
+  .kid-home-intro h1 { font-size: 26px; }
+  .kid-path::before { left: 35px; }
+  .kid-node-btn { padding: 14px 14px; gap: 12px; }
+  .kid-node-num { width: 40px; height: 40px; font-size: 17px; }
+  .kid-node-title { font-size: 18px; }
+  .kid-node-cta { padding: 8px 12px; font-size: 14px; }
+  .kid-bubble { font-size: 20px; padding: 14px 18px; }
+  /* Stars drop to their own row so the unit name stays on one line. */
+  .kid-runner-head { flex-wrap: wrap; row-gap: 4px; }
+  .kid-runner-head .kid-stars { flex-basis: 100%; justify-content: center; }
+  .kid-runner-head .kid-star { width: 20px; height: 20px; }
+  /* A unit spans at most 8 white keys: at 44px they fit a 390px screen,
+     so the lit key is never scrolled out of view. */
+  .lessons-kids .pck-keyboard.pck-xl {
+    --pck-white-w: 44px;
+    --pck-white-h: 200px;
+    --pck-black-w: 26px;
+    --pck-black-h: 124px;
+  }
+  .lessons-kids .pck-xl .pck-note   { font-size: 15px; }
+  .lessons-kids .pck-xl .pck-finger { font-size: 14px; }
+}

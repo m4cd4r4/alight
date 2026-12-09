@@ -1,0 +1,349 @@
+/* ============================================================
+   Piano keyboard primitives.
+   The keyboard diagram is the brand. Highlighted = "press this".
+   Hands are distinguished by colour AND shape marker.
+   ============================================================ */
+
+.pck-keyboard {
+  --pck-white-w: 44px;
+  --pck-white-h: 200px;
+  --pck-black-w: 26px;
+  --pck-black-h: 124px;
+  --pck-marker:  10px;
+
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  background: transparent;
+  user-select: none;
+}
+
+.pck-keyboard.pck-xs {
+  --pck-white-w: 12px;
+  --pck-white-h: 48px;
+  --pck-black-w: 8px;
+  --pck-black-h: 30px;
+  --pck-marker:  4px;
+}
+
+.pck-keyboard.pck-sm {
+  --pck-white-w: 26px;
+  --pck-white-h: 110px;
+  --pck-black-w: 16px;
+  --pck-black-h: 70px;
+  --pck-marker:  7px;
+}
+
+/* At thumbnail size the colored key fill IS the signal; labels would be noise. */
+.pck-xs .pck-note,
+.pck-xs .pck-finger,
+.pck-xs .pck-marker { display: none; }
+
+.pck-keyboard.pck-md {
+  --pck-white-w: 34px;
+  --pck-white-h: 160px;
+  --pck-black-w: 20px;
+  --pck-black-h: 96px;
+  --pck-marker:  8px;
+}
+
+/* Extra-large: the beginner lessons keyboard. Big, friendly targets for a
+   young child tapping on screen. */
+.pck-keyboard.pck-xl {
+  --pck-white-w: 60px;
+  --pck-white-h: 264px;
+  --pck-black-w: 38px;
+  --pck-black-h: 160px;
+  --pck-marker:  13px;
+}
+.pck-xl .pck-note   { font-size: 19px; }
+.pck-xl .pck-finger { font-size: 17px; }
+
+/* The row of white keys. Black keys are positioned absolutely
+   over the whites by .pck-black with --offset. */
+.pck-whites {
+  display: flex;
+  position: relative;
+  z-index: 1;
+}
+
+.pck-key {
+  box-sizing: border-box;
+  position: relative;
+  font-family: var(--font-text);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-chord) var(--ease-out),
+              color var(--dur-chord) var(--ease-out),
+              border-color var(--dur-chord) var(--ease-out),
+              box-shadow var(--dur-chord) var(--ease-out);
+}
+
+.pck-white {
+  width: var(--pck-white-w);
+  height: var(--pck-white-h);
+  background: var(--surface-key-white);
+  border: 1px solid var(--hairline-strong);
+  border-right-width: 0;
+  box-shadow: var(--shadow-key);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 10px;
+  color: var(--ink-tertiary);
+}
+.pck-white:last-child { border-right-width: 1px; }
+
+.pck-black {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: var(--pck-black-w);
+  height: var(--pck-black-h);
+  background: var(--surface-key-black);
+  border: 1px solid var(--surface-key-black);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  color: var(--ink-on-dark);
+  left: var(--offset);
+  transform: translateX(-50%);
+}
+
+/* Note label and finger number, shown only when key is lit. */
+.pck-note   { font-size: 15px; font-weight: 700; opacity: 0; transition: opacity var(--dur-chord) var(--ease-out); }
+.pck-finger { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 13px; opacity: 0; margin-top: 2px; transition: opacity var(--dur-chord) var(--ease-out); }
+.pck-sm .pck-note   { font-size: 12px; }
+.pck-sm .pck-finger { font-size: 11px; }
+.pck-md .pck-note   { font-size: 14px; }
+.pck-md .pck-finger { font-size: 12px; }
+
+/* Hand marker (square = left, triangle = right). */
+.pck-marker {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--pck-marker);
+  height: var(--pck-marker);
+  opacity: 0;
+  transition: opacity var(--dur-chord) var(--ease-out);
+}
+.pck-marker svg { width: 100%; height: 100%; display: block; }
+
+/* Tappable keys (Sound on): show they respond to a press. */
+.pck-key.is-playable { cursor: pointer; }
+.pck-white.is-playable:hover { background: var(--surface-sunken); }
+.pck-black.is-playable:active,
+.pck-white.is-playable:active { filter: brightness(0.97); }
+
+/* ---- Lit states --------------------------------------------- */
+
+/* Left hand, now */
+.pck-key.is-left.is-now {
+  background: var(--hand-left);
+  border-color: var(--hand-left);
+  color: var(--hand-left-ink);
+}
+.pck-key.is-left.is-now.pck-black { border-color: var(--hand-left); }
+.pck-key.is-left.is-now .pck-marker { opacity: 1; color: var(--hand-left-ink); }
+.pck-key.is-left.is-now .pck-note,
+.pck-key.is-left.is-now .pck-finger { opacity: 1; }
+
+/* Right hand, now */
+.pck-key.is-right.is-now {
+  background: var(--hand-right);
+  border-color: var(--hand-right);
+  color: var(--hand-right-ink);
+}
+.pck-key.is-right.is-now.pck-black { border-color: var(--hand-right); }
+.pck-key.is-right.is-now .pck-marker { opacity: 1; color: var(--hand-right-ink); }
+.pck-key.is-right.is-now .pck-note,
+.pck-key.is-right.is-now .pck-finger { opacity: 1; }
+
+/* The lit key glows in its hand colour - the app is named for this moment.
+   The halo rides the same crossfade as the fill (box-shadow is transitioned). */
+.pck-key.is-now {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--glow-color) 55%, transparent),
+    0 0 14px 1px color-mix(in oklch, var(--glow-color) 50%, transparent),
+    inset 0 3px 0 color-mix(in oklch, white 24%, transparent);
+}
+.pck-key.is-left.is-now  { --glow-color: var(--hand-left); }
+.pck-key.is-right.is-now { --glow-color: var(--hand-right); }
+/* Lift a lit white key above its un-lit white neighbours so the halo isn't
+   clipped - but stay below black keys (z-index 2) so they still overlap. */
+.pck-white.is-now { position: relative; z-index: 1; }
+/* Lifted hand colours on the dark canvas carry a stronger halo. */
+[data-theme="dark"] .pck-key.is-now {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--glow-color) 70%, transparent),
+    0 0 20px 3px color-mix(in oklch, var(--glow-color) 60%, transparent),
+    inset 0 3px 0 color-mix(in oklch, white 20%, transparent);
+}
+
+/* Left, next preview — soft fill, marker outline only */
+.pck-key.is-left.is-next {
+  background: var(--hand-left-soft);
+  border-color: color-mix(in oklch, var(--hand-left) 40%, transparent);
+  color: var(--hand-left);
+}
+.pck-key.is-left.is-next .pck-marker { opacity: 0.65; color: var(--hand-left); }
+
+.pck-key.is-left.is-next .pck-note   { opacity: 0.7; }
+.pck-key.is-left.is-next .pck-finger { opacity: 0.5; }
+
+/* Right, next preview */
+.pck-key.is-right.is-next {
+  background: var(--hand-right-soft);
+  border-color: color-mix(in oklch, var(--hand-right) 40%, transparent);
+  color: var(--hand-right);
+}
+.pck-key.is-right.is-next .pck-marker { opacity: 0.7; color: var(--hand-right); }
+
+.pck-key.is-right.is-next .pck-note   { opacity: 0.75; }
+.pck-key.is-right.is-next .pck-finger { opacity: 0.55; }
+
+/* Held: still ringing under a rolling arpeggio (figure songs), not struck this
+   step. A translucent hand-colour fill with a faint steady halo - clearly "on"
+   but reading as sustained, between the soft "next" preview and the bright "now". */
+.pck-key.is-left.is-held {
+  background: color-mix(in oklch, var(--hand-left) 52%, transparent);
+  border-color: color-mix(in oklch, var(--hand-left) 70%, transparent);
+  color: var(--hand-left-ink);
+}
+.pck-key.is-right.is-held {
+  background: color-mix(in oklch, var(--hand-right) 52%, transparent);
+  border-color: color-mix(in oklch, var(--hand-right) 70%, transparent);
+  color: var(--hand-right-ink);
+}
+.pck-key.is-held .pck-marker { opacity: 0.85; }
+
+.pck-key.is-held .pck-note   { opacity: 0.85; }
+.pck-key.is-held .pck-finger { opacity: 0.6; }
+.pck-white.is-held { position: relative; z-index: 1; }
+.pck-key.is-held {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--glow-color) 30%, transparent),
+    0 0 8px 0 color-mix(in oklch, var(--glow-color) 26%, transparent);
+}
+.pck-key.is-left.is-held  { --glow-color: var(--hand-left); }
+.pck-key.is-right.is-held { --glow-color: var(--hand-right); }
+[data-theme="dark"] .pck-key.is-held {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--glow-color) 42%, transparent),
+    0 0 12px 1px color-mix(in oklch, var(--glow-color) 34%, transparent);
+}
+
+/* Dim: a target whose light has faded (the lessons' reward song). A faint
+   hand-colour tint, no glow and no label: still the key to play, found from
+   memory. Distinct from "next", which keeps its marker and note name.
+   Mixed in oklab: an oklch mix walks the hue toward the key's own cool hue
+   (255 in light theme) and turns amber lavender. */
+.pck-white.is-left.is-dim {
+  background: color-mix(in oklab, var(--hand-left) 26%, var(--surface-key-white));
+  border-color: color-mix(in oklab, var(--hand-left) 36%, var(--hairline-strong));
+}
+.pck-white.is-right.is-dim {
+  background: color-mix(in oklab, var(--hand-right) 26%, var(--surface-key-white));
+  border-color: color-mix(in oklab, var(--hand-right) 36%, var(--hairline-strong));
+}
+.pck-black.is-left.is-dim  { background: color-mix(in oklab, var(--hand-left) 32%, var(--surface-key-black)); }
+.pck-black.is-right.is-dim { background: color-mix(in oklab, var(--hand-right) 32%, var(--surface-key-black)); }
+
+/* ---- Played overlay (live MIDI / pointer) ------------------ */
+/* Orthogonal to the target: a key the player physically holds. "Correct" rings
+   a lit target key in green, "wrong" rings a non-target key in red, both on top
+   of whatever target state the key already has. Scoped to .pck-keyboard so the
+   ring (specificity 0,3,0) beats the theme-qualified is-now glow (0,2,1). */
+.pck-keyboard .pck-key.is-played { filter: brightness(0.9); }
+.pck-keyboard .pck-key.is-correct,
+.pck-keyboard .pck-key.is-wrong {
+  z-index: 3;
+  transition: box-shadow var(--dur-instant) var(--ease-out);
+}
+.pck-keyboard .pck-key.is-correct {
+  border-color: var(--ok);
+  box-shadow:
+    0 0 0 2px var(--ok),
+    0 0 12px 1px color-mix(in oklch, var(--ok) 55%, transparent);
+}
+.pck-keyboard .pck-key.is-wrong {
+  border-color: var(--warn);
+  box-shadow:
+    0 0 0 2px var(--warn),
+    0 0 12px 1px color-mix(in oklch, var(--warn) 55%, transparent);
+}
+
+/* Only WHITE keys need a positioning context for the ring's z-index; black
+   keys are already position:absolute, and forcing them relative dropped a
+   played black key out of place (it rendered past the last white key). */
+.pck-keyboard .pck-white.is-correct,
+.pck-keyboard .pck-white.is-wrong { position: relative; }
+
+/* Colour-blind cue: green and red-orange read alike for many players, so a
+   played key also carries a tiny neutral mark at its bottom edge - a tick for
+   a correct key, a cross for a wrong one. Same for MIDI and mic input. */
+.pck-keyboard .pck-key.is-correct::after,
+.pck-keyboard .pck-key.is-wrong::after {
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: currentColor;
+  pointer-events: none;
+}
+.pck-keyboard .pck-key.is-correct::after { content: "\2713"; }
+.pck-keyboard .pck-key.is-wrong::after { content: "\00D7"; font-size: 11px; }
+
+/* Ghost keys (full keyboard): outside both hand ranges - dimmed so the hand
+   zones read as the place to put your hands, but still lightable when played. */
+.pck-keyboard .pck-key.is-ghost { opacity: 0.4; }
+.pck-keyboard .pck-key.is-ghost.is-played { opacity: 1; }
+
+/* ============================================================
+   Chord label (now + next)
+   ============================================================ */
+.pck-chord-now {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pck-chord-now .name {
+  font-family: var(--font-display);
+  font-size: var(--t-display-xl);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1;
+  color: var(--ink-primary);
+}
+.pck-chord-now .inversion {
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--ink-tertiary);
+}
+
+/* ============================================================
+   Song row (used in songbook + load alternates)
+   ============================================================ */
+.pck-song-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hairline);
+  cursor: pointer;
+  transition: background-color var(--dur-toggle) var(--ease-out);
+}
+.pck-song-row:hover { background: var(--surface-sunken); }
+.pck-song-row .title { font-family: var(--font-text); font-size: 17px; color: var(--ink-primary); }
+.pck-song-row .artist { font-family: var(--font-text); font-size: 13px; color: var(--ink-tertiary); }
+.pck-song-row .key { font-family: var(--font-display); font-size: 18px; color: var(--ink-secondary); }
+.pck-song-row .nod { grid-column: 1 / -1; font-family: var(--font-text); font-size: 12px; color: var(--ink-tertiary); margin-top: -8px; }
