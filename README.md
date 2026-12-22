@@ -1,5 +1,8 @@
 # Alight
 
+[![Play in the browser](docs/img/button-play.svg)](https://alightpiano.com)
+[![Download and install locally](docs/img/button-install.svg)](#run-it)
+
 Alight shows the chords of a song one at a time and lights up the piano keys for each hand, so you can play along. It
 comes with a free library of public-domain songs, a chord-sheet paste box, a short picture guide to music and seven
 beginner Lessons for children. It runs in a web browser, on your own computer.
@@ -37,8 +40,8 @@ How each part works: [Home in the user guide](docs/user-guide.md#home).
 
 The chord on the screen, written on a four-bar staff, with both hands lit on the keyboards and a row of one-tap chords
 for the key. Songs play all their verses, labelled such as Verse 2 of 4. Step through with Space and the arrow keys, or
-press Play and let the song move on by itself. Twinkle Twinkle Little Star and Amazing Grace play their real melodies, and
-a Broken chords switch plays each chord one note at a time.
+press Play and let the song move on by itself. Twinkle Twinkle Little Star, Amazing Grace and Ode to Joy play their real
+melodies, and a Broken chords switch plays each chord one note at a time.
 
 On a new device Play starts with only the keys, the staff and one button. Each song you finish shows one more feature,
 until the whole screen is there. A Show everything switch shows it all at once.
@@ -109,10 +112,16 @@ A build made with `VITE_PUBLIC_ONLY=1` is the hosted version. It shows the free 
 Theory and Lessons. It leaves out title search, YouTube search and import, audio upload, shared links and the version picker, and
 it shows no password screen. See [the developer guide](docs/developer-guide.md#the-hosted-build).
 
+### What alightpiano.com counts
+
+The hosted site counts visits, without cookies. It records which section was opened (such as Songs or Theory, never which
+song or lesson), the site you came from, and your browser, device type, screen size, language and approximate location,
+such as the country. Browsers that send Do Not Track are not counted. A copy you run yourself counts nothing.
+
 ## Saved in your browser
 
 Lesson progress, the song you played last, your recent searches, your Play settings and which Play features you have
-been shown are saved in the browser on that device. Nothing is sent anywhere by the free library, Lessons or paste. The full list of what is saved:
+been shown are saved in the browser on that device. None of it is sent to a server. The full list of what is saved:
 [Saved in your browser](docs/user-guide.md#saved-in-your-browser).
 
 ## Contributing and security

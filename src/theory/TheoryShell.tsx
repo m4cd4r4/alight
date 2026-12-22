@@ -13,10 +13,17 @@ const go = (to: string) => (e: React.MouseEvent) => {
   navigate(to);
 };
 
-export function TheoryShell({ children, back }: { children: ReactNode; back?: { label: string; to: string } }) {
+interface TheoryShellProps {
+  children: ReactNode;
+  back?: { label: string; to: string };
+  /** Drop the phone tab bar, so the keys and buttons get its room; the back link shows on phones instead. */
+  focused?: boolean;
+}
+
+export function TheoryShell({ children, back, focused }: TheoryShellProps) {
   return (
-    <AppShell tabbar={<NavTabs />}>
-      <div className="th-page" data-theme="dark">
+    <AppShell tabbar={focused ? undefined : <NavTabs />}>
+      <div className={focused ? "th-page is-focused" : "th-page"} data-theme="dark">
         <header className="v2-home-bar">
           <a className="v2-home-brand" href="/" aria-label="Alight - home" onClick={go("/")}>
             <BrandMark className="v2-home-mark" />

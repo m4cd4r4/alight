@@ -20,6 +20,10 @@ const SUNG: Record<string, number> = {
   prayer: 1,
   nightingale: 3,
   traveller: 2,
+  flowers: 1,
+  flowery: 2,
+  opening: 2,
+  triumph: 2,
 };
 
 /** True when the word's last vowel group is silent: the e of "grace", "saved", "snares". */

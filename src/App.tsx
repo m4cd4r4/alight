@@ -30,6 +30,7 @@ const loadSongs = () => import("./v2/Home.tsx");
 const loadTheory = () => import("./theory/TheoryRoute.tsx");
 const loadLessonsHome = () => import("./components/LessonsHome.tsx");
 const loadLessonView = () => import("./components/LessonView.tsx");
+const loadTrial = () => import("./lessons/trial/TrialRoute.tsx");
 const loadFreePlay = () => import("./freeplay/FreePlay.tsx");
 const PlayView = lazy(() => loadPlayView().then((m) => ({ default: m.PlayView })));
 const LoadView = lazy(() => loadLoadView().then((m) => ({ default: m.LoadView })));
@@ -37,6 +38,7 @@ const Home = lazy(() => loadSongs().then((m) => ({ default: m.Home })));
 const TheoryRoute = lazy(() => loadTheory().then((m) => ({ default: m.TheoryRoute })));
 const LessonsHome = lazy(() => loadLessonsHome().then((m) => ({ default: m.LessonsHome })));
 const LessonView = lazy(() => loadLessonView().then((m) => ({ default: m.LessonView })));
+const TrialRoute = lazy(() => loadTrial().then((m) => ({ default: m.TrialRoute })));
 const FreePlay = lazy(() => loadFreePlay().then((m) => ({ default: m.FreePlay })));
 // Gated like Gallery: the public build has no analysis backend, and a top-level
 // lazy() import would still emit this chunk (check:public-bundle catches it).
@@ -84,6 +86,7 @@ function shareUrlFor(pathname: string): string | undefined {
 //   /free-play    the Free play door: no song, whatever is played lights up
 //   /theory       the Theory door: the five guide pages (index)
 //   /theory/:page one guide page; a section by hash, /theory/keyboard#middle-c
+//   /lessons/trial, /lessons/trial/:id  two lessons in the new format; no menu links here
 //   /find         bring a song (library / search / paste)
 //   /song/:slug   a library song - deep-linkable + shareable
 //   /s/:videoId   a shared analysed YouTube song - re-analyses on a cold open
@@ -153,6 +156,10 @@ export default function App() {
       return <TheoryRoute path={path} />;
     }
 
+    // Before /lessons/:id, which would take "trial" for a lesson.
+    if (path === "/lessons/trial" || path.startsWith("/lessons/trial/")) {
+      return <TrialRoute path={path} />;
+    }
     if (path === "/lessons") {
       return <LessonsHome />;
     }

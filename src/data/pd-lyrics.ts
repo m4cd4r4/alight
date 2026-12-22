@@ -111,6 +111,22 @@ export const PD_LYRICS: Record<string, { text: string; at: number }[]> = {
     {
       "text": "Opening to the sun above",
       "at": 6
+    },
+    {
+      "text": "Melt the clouds of sin and sadness",
+      "at": 8
+    },
+    {
+      "text": "Drive the dark of doubt away",
+      "at": 10
+    },
+    {
+      "text": "Giver of immortal gladness",
+      "at": 12
+    },
+    {
+      "text": "Fill us with the light of day",
+      "at": 14
     }
   ],
   "swing-low": [

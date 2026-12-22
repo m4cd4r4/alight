@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- **Ode to Joy plays its real melody**: the whole 16-bar tune in the right hand, with chords in the left hand under it,
+  for all four verses.
+- **Visit counts on the hosted site**: alightpiano.com counts which section is opened, without cookies, and never which
+  song, lesson or pasted sheet. A copy you run yourself counts nothing.
+- **README**: buttons at the top to play in the browser or install Alight on your own computer.
+
 ## 1.1.0
 
 - **Free play**: a fourth door on Home. Play anything on a MIDI keyboard, the on-screen keys or your computer keys, and

@@ -44,7 +44,7 @@ export const LIBRARY_SOURCES: SourceRecord[] = [
   { id: "mary-had-a-little-lamb", music: "Traditional; tune published 1830s (Lowell Mason, d. 1872)", words: "Sarah Josepha Hale (d. 1879)", year: "1830",
     basis: "AU: author d. 1879. US: published before 1930.", musicUrl: W + "Mary_Had_a_Little_Lamb", lyricsUrl: W + "Mary_Had_a_Little_Lamb" },
   { id: "ode-to-joy", music: "Ludwig van Beethoven (d. 1827), 1824", words: "Henry van Dyke (d. 1933), 'Joyful, Joyful, We Adore Thee'", year: "Music 1824; text written 1907, published 1911",
-    basis: "AU: composer d. 1827, lyricist d. 1933. US: published before 1930.", musicUrl: W + "Ode_to_Joy", lyricsUrl: W + "Joyful,_Joyful,_We_Adore_Thee" },
+    basis: "AU: composer d. 1827, lyricist d. 1933. US: published before 1930.", musicUrl: "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528", lyricsUrl: W + "Joyful,_Joyful,_We_Adore_Thee" },
   { id: "when-the-saints", music: "Traditional spiritual", words: "Traditional", year: "First recording 1923; no printing before 1930 found",
     basis: "Traditional; later copyright claims on arrangements (1930s onward).", musicUrl: W + "When_the_Saints_Go_Marching_In", lyricsUrl: null,
     why: "No printing of this text before 1930 found; arrangement credits from 1937." },

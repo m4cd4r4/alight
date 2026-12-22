@@ -112,7 +112,7 @@ export const PD_LIBRARY: LibraryEntry[] = [
   pd("mary-had-a-little-lamb", "Mary Had a Little Lamb", "Traditional", "C",
     ["C", "G", "C", "C", "G", "C"]),
   pd("ode-to-joy", "Ode to Joy", "Beethoven", "C",
-    ["C", "C", "G", "C", "C", "G", "C", "C"]),
+    ["C", "Am", "C", "G", "C", "Am", "G", "C", "G", "C", "G", "Am", "C", "Am", "G", "C"]),
   pd("when-the-saints", "When the Saints Go Marching In", "Traditional", "C",
     ["C", "C", "C7", "F", "C", "G", "C", "C"]),
   pd("auld-lang-syne", "Auld Lang Syne", "Traditional", "G",

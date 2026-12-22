@@ -120,6 +120,7 @@ settings. Never put a password in a `VITE_` variable: Vite copies it into the pu
 | `VITE_ALIGHT_GATE` | the browser build | `1` shows a password screen before the app. Unset means no screen |
 | `VITE_ALIGHT_LOCAL` | the browser build | `1` is local mode and hides the password screen. Set by `npm run alight` |
 | `VITE_PUBLIC_ONLY` | the browser build | `1` is the hosted build: library, paste, Play, Theory and Lessons only |
+| `VITE_STATS_SRC`, `VITE_STATS_HOST`, `VITE_STATS_ID`, `VITE_STATS_DOMAIN` | the browser build | Visit counts for a hosted build (see [Visit counts](#visit-counts)). Not in `.env.example` |
 | `ALIGHT_LOCAL_CHORDS` | helper, Vite | `1` recognises chords on this machine. Set by `npm run alight` |
 | `ALIGHT_LOCAL_PYTHON` | helper | A Python to use instead of `chord-service/.venv` (not in `.env.example`) |
 | `ALIGHT_HELPER_PORT` | helper, Vite | The helper's port, 8474 by default |
@@ -153,6 +154,19 @@ public bundle. An object or a function call would not be removed, so keep new sw
 `src/features.test.ts` keeps the constants in step with `featuresFor()`. `npm run check:public-bundle` builds the hosted
 build into a temporary folder and fails if any built file still holds `/api/analyze`, `/api/youtube-search`,
 `/api/gate-verify`, `127.0.0.1:8474` or `x-alight-gate`.
+
+### Visit counts
+
+`src/stats.ts` can count visits with an [Umami](https://umami.is) server. It adds the script only when `VITE_PUBLIC_ONLY=1`
+and all four settings are present at build time:
+
+- `VITE_STATS_SRC`: the address of the Umami script.
+- `VITE_STATS_HOST`: the address the script sends to, without `/api/send`.
+- `VITE_STATS_ID`: the website id in Umami.
+- `VITE_STATS_DOMAIN`: the one hostname to count, so previews and localhost are left out.
+
+Only page opens are sent. Addresses are cut down to the section first, so `/song/amazing-grace` is counted as `/song`, and
+the site a visitor came from is cut down to its origin. The script honours Do Not Track.
 
 `vercel.json` rewrites every path except `/api/` to `index.html`, so deep links such as `/song/amazing-grace` work.
 

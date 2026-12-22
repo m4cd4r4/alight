@@ -78,18 +78,10 @@ export const PD_VERSES: Record<string, string[][]> = {
   ],
   "ode-to-joy": [
     [
-      "Melt the clouds of sin and sadness",
-      "Drive the dark of doubt away",
-      "Giver of immortal gladness",
-      "Fill us with the light of day"
-    ],
-    [
       "All Thy works with joy surround Thee",
       "Earth and heaven reflect Thy rays",
       "Stars and angels sing around Thee",
-      "Center of unbroken praise"
-    ],
-    [
+      "Center of unbroken praise",
       "Field and forest, vale and mountain",
       "Flowery meadow, flashing sea",
       "Chanting bird and flowing fountain",
@@ -99,9 +91,7 @@ export const PD_VERSES: Record<string, string[][]> = {
       "Thou art giving and forgiving",
       "Ever blessing, ever blest",
       "Well-spring of the joy of living",
-      "Ocean-depth of happy rest"
-    ],
-    [
+      "Ocean-depth of happy rest",
       "Thou the Father, Christ our Brother",
       "All who live in love are Thine",
       "Teach us how to love each other",
@@ -111,9 +101,7 @@ export const PD_VERSES: Record<string, string[][]> = {
       "Mortals join the mighty chorus",
       "Which the morning stars began",
       "Father-love is reigning o'er us",
-      "Brother-love binds man to man."
-    ],
-    [
+      "Brother-love binds man to man.",
       "Ever singing, march we onward",
       "Victors in the midst of strife",
       "Joyful music lifts us sunward",

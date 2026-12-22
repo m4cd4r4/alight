@@ -28,7 +28,7 @@ export interface SongForm {
 export const SONG_FORMS: Record<string, SongForm> = {
   "twinkle-twinkle": {metre: "4/4", beatsPerBar: 4, passes: 5, versesUrl: "https://en.wikipedia.org/wiki/Twinkle,_Twinkle,_Little_Star"},
   "mary-had-a-little-lamb": {metre: "2/4", beatsPerBar: 4, passes: 12, passesPerVerse: 4, versesUrl: "https://en.wikipedia.org/wiki/Mary_Had_a_Little_Lamb"},
-  "ode-to-joy": {metre: "4/4", beatsPerBar: 4, passes: 8, passesPerVerse: 2, versesUrl: "https://en.wikipedia.org/wiki/The_Hymn_of_Joy"},
+  "ode-to-joy": {metre: "4/4", beatsPerBar: 4, passes: 4, versesUrl: "https://en.wikipedia.org/wiki/The_Hymn_of_Joy"},
   "when-the-saints": {metre: "2/4", beatsPerBar: 4, passes: 9, versesUrl: "https://en.wikipedia.org/wiki/When_the_Saints_Go_Marching_In"},
   "auld-lang-syne": {metre: "4/4", beatsPerBar: 4, passes: 5, versesUrl: "https://en.wikisource.org/wiki/Page:The_poetical_works_of_Robert_Burns.djvu/315"},
   "swing-low": {metre: "4/4", beatsPerBar: 4, passes: 7, sections: ["Chorus","Verse","Chorus","Verse","Chorus","Verse","Chorus"], versesUrl: "https://en.wikipedia.org/wiki/Swing_Low,_Sweet_Chariot"},

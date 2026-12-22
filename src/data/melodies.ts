@@ -61,6 +61,14 @@ export interface MelodySpec {
 //    the melody is identical in both. A one-beat pick-up, then 14 bars of 3/4; bar 14 is two
 //    beats because the next stanza's pick-up takes the third. Harmony, line starts and
 //    stanzas come from AMAZING_GRACE_CHART, whose slash chords carry the score's bass.
+//  - ode-to-joy: HYMN TO JOY, four voices (Mutopia id 528,
+//    https://www.mutopiaproject.org/ftp/BeethovenLv/ode/ode.ly), moved from G to C and
+//    checked against the cello theme of the symphony's finale, bars 92-115, in Wikipedia's
+//    score block (https://en.wikipedia.org/w/index.php?title=Symphony_No._9_(Beethoven)&action=raw).
+//    The notes are the same in both except bars 12-13, where the symphony ties the E over
+//    the bar line and the hymn starts it on the beat; the hymn's rhythm is used. The harmony is
+//    the hymn's chord on beats 1 and 3, without sevenths; the last line keeps the second line's
+//    chords, as its tune does (the hymn varies them). Sixteen bars, two printed lines to four.
 export const MELODIES: Record<string, MelodySpec> = {
   "twinkle-twinkle": {
     bars: [
@@ -82,6 +90,31 @@ export const MELODIES: Record<string, MelodySpec> = {
     // The four printed lines, then the first two again for the tune's last two phrases.
     lineText: [0, 1, 2, 3, 0, 1],
     longLines: [[3, 3], [4, 2], [4, 6]],
+  },
+  "ode-to-joy": {
+    bars: [
+      "@C E4:1:3 E4:1:3 F4:1:4 G4:1:5",
+      "@Am G4:1:5 F4:1:4 @C E4:1:3 D4:1:2",
+      "@C C4:1:1 C4:1:1 @G D4:1:2 E4:1:3",
+      "@C E4:1.5:3 D4:0.5:2 @G D4:2:2",
+      "@C E4:1:3 E4:1:3 F4:1:4 G4:1:5",
+      "@Am G4:1:5 F4:1:4 @C E4:1:3 D4:1:2",
+      "@C C4:1:1 C4:1:1 @G D4:1:2 E4:1:3",
+      "@G D4:1.5:2 C4:0.5:1 @C C4:2:1",
+      "@G D4:1:2 D4:1:2 @C E4:1:3 C4:1:1",
+      "@G D4:1:2 E4:0.5:3 F4:0.5:4 @C E4:1:3 C4:1:1",
+      "@G D4:1:2 E4:0.5:3 F4:0.5:4 @E E4:1:3 D4:1:2",
+      "@Am C4:1:1 D4:1:2 @G G3:2:1",
+      "@C E4:1:3 E4:1:3 F4:1:4 G4:1:5",
+      "@Am G4:1:5 F4:1:4 @C E4:1:3 D4:1:2",
+      "@C C4:1:1 C4:1:1 @G D4:1:2 E4:1:3",
+      "@G D4:1.5:2 C4:0.5:1 @C C4:2:1",
+    ],
+    bpm: 100,
+    lineNotes: [8, 7, 8, 7, 9, 8, 8, 7],
+    // "clouds~ of", "dark~ of": the two eighth notes in bars 10 and 11 carry one syllable.
+    melisma: [0, 0, 0, 0, 1, 1, 0, 0],
+    longLines: [[2, 2]], // "heaven" on one note
   },
   "amazing-grace": {
     bars: [

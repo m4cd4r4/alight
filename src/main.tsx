@@ -16,10 +16,12 @@ import "./styles/v2-home.css";
 import "./styles/v2-play.css";
 import "./styles/v2-theory.css";
 import { loadReveal } from "./v2/reveal.ts";
+import { startStats } from "./stats.ts";
 
 // The Intro to the app decides once per device whether Play starts pared back: read
 // the song history now, before opening a song records one (intro row 1).
 loadReveal();
+startStats();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element #root not found");

@@ -154,14 +154,23 @@ export function playChord(notes: string[], opts?: { manual?: boolean }): void {
   );
 }
 
+export interface PlayNoteOptions {
+  /** Softer, for a melody the app plays. */
+  melody?: boolean;
+  /** Absolute AudioContext time, for a look-ahead scheduler; omit for "now". */
+  time?: number;
+  /** Seconds the note lasts; omit to let it ring. */
+  duration?: number;
+}
+
 /** Strike a single note, ringing alongside anything already sounding (a real
  *  piano). Used for figure melody notes and for keys the user taps. */
-export function playNote(note: string, opts?: { melody?: boolean }): void {
+export function playNote(note: string, opts?: PlayNoteOptions): void {
   const inst = loaded.get(current);
   if (!inst) return;
   unlock();
-  const t = getGraph().ctx.currentTime + LOOKAHEAD;
-  inst.start({ note, velocity: opts?.melody ? MELODY_VELOCITY : NOTE_VELOCITY, time: t });
+  const t = opts?.time ?? getGraph().ctx.currentTime + LOOKAHEAD;
+  inst.start({ note, velocity: opts?.melody ? MELODY_VELOCITY : NOTE_VELOCITY, time: t, duration: opts?.duration });
 }
 
 /**

@@ -401,8 +401,8 @@ of 25, 32 or 37 keys shows only its own span, so a lit note that falls outside i
 Most songs light a chord at a time. A note-sequence song is written as single notes, one after another. Each step is one
 note struck.
 
-- **Twinkle Twinkle Little Star** and **Amazing Grace** play their real melodies: the tune in the right hand, with the
-  chords in the left hand under it. A song with verses plays the tune once for each verse, with the words on its notes.
+- **Twinkle Twinkle Little Star**, **Amazing Grace** and **Ode to Joy** play their real melodies: the tune in the right
+  hand, with the chords in the left hand under it. A song with verses plays the tune once for each verse, with the words on its notes.
 - Some classical pieces play their opening melody the same way, for example Fur Elise.
 - The opening of the Moonlight Sonata is one too: each step is one note struck, with the bass note still ringing, shown
   fainter.
@@ -526,6 +526,9 @@ them.
 - Which Play features this device has been shown, and whether Show everything is on (see
   [Play on a new device](#play-on-a-new-device)).
 - In a copy that has a password screen, the password you typed, so it does not ask again on that device.
+
+The site at alightpiano.com also counts visits, without cookies: see
+[What alightpiano.com counts](../README.md#what-alightpianocom-counts).
 
 Clearing the site's data in the browser removes all of it. Each way of running Alight (the hosted build, `npm run dev`, `npm
 run alight`) keeps its own, because the browser keeps data by address.

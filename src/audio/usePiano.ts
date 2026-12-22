@@ -13,6 +13,7 @@ import {
   setInstrument as engineSetInstrument,
   setVolume,
   stopAll,
+  type PlayNoteOptions,
 } from "./engine.ts";
 import { DEFAULT_INSTRUMENT, INSTRUMENTS, type InstrumentId } from "./instruments.ts";
 
@@ -41,8 +42,8 @@ export interface Piano {
   loadError: boolean;
   /** Strike a chord; `manual` gives a fixed release, else legato to the next chord. */
   playChord: (notes: string[], opts?: { manual?: boolean }) => void;
-  /** Strike a single note (rings alongside); `melody` softens it for figure notes. */
-  playNote: (note: string, opts?: { melody?: boolean }) => void;
+  /** Strike a single note (rings alongside); `melody` softens it, `time` and `duration` schedule it. */
+  playNote: (note: string, opts?: PlayNoteOptions) => void;
   /** A metronome / count-in click; `accent` marks the downbeat, `time` an absolute ctx time. */
   click: (accent?: boolean, time?: number) => void;
   /** Create + resume the AudioContext without loading samples - for the metronome / count-in when Sound is off. */
