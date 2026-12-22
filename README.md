@@ -7,6 +7,16 @@ Alight shows the chords of a song one at a time and lights up the piano keys for
 comes with a free library of public-domain songs, a chord-sheet paste box, a short picture guide to music and seven
 beginner Lessons for children. It runs in a web browser, on your own computer.
 
+<a href="https://youtu.be/OhmdCwgV__c">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/film.jpg">
+    <img src="docs/img/film.webp" width="100%" alt="A glass piano keyboard seen from above, blue keys on the left and orange on the right. Keys light up as they sound, and ribbons of light rise from them into a slow spiral.">
+  </picture>
+</a>
+
+**[Watch the film](https://youtu.be/OhmdCwgV__c)** (45 seconds, with sound):
+Ode to Joy on the glass keys, with parts of the app at work as they pass.
+
 In development since May 2026. It is free software under the AGPL-3.0 licence.
 
 **[Download the latest release](https://github.com/m4cd4r4/alight/releases/latest)**, or clone the repository, and
