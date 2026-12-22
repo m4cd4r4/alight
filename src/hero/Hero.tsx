@@ -1,4 +1,4 @@
-// The hero band above Home's three doors: a row of frosted glass piano keys,
+// The hero band above Home's four doors: a row of frosted glass piano keys,
 // lit teal on the left and amber on the right, under a real-text headline.
 // Mouse, touch, computer keys (tracker layout) and a MIDI keyboard light a key
 // and play it on the app's own piano.
@@ -13,7 +13,7 @@
 // throw into the doors: every failure falls back.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useMidiInput } from "../midi/useMidiInput.ts";
+import { useMidiConnect } from "../midi/useMidiConnect.ts";
 import { HOME_COPY } from "../v2/home-copy.ts";
 import { HeroStatic } from "./HeroStatic.tsx";
 import {
@@ -56,6 +56,22 @@ function initialMode(): HeroMode {
   return chooseHeroMode({ webgl, reducedMotion });
 }
 
+/** Matches the phone layout in v2-home.css, where the band is too short for the button over the keys. */
+const PHONE_QUERY = "(max-width: 760px)";
+
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && window.matchMedia?.(PHONE_QUERY).matches === true);
+  useEffect(() => {
+    const mq = window.matchMedia?.(PHONE_QUERY);
+    if (!mq) return;
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return phone;
+}
+
 const isField = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
@@ -70,7 +86,9 @@ export function Hero() {
   const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
   const range = rangeFor(width);
   const { play, warm } = useHeroSound();
-  const midi = useMidiInput();
+  const midiConnect = useMidiConnect();
+  const midi = midiConnect.midi;
+  const phone = usePhone();
   /** A tap on the still while the scene loads; replayed on its first frame. */
   const pendingTap = useRef<{ x: number; y: number; pointerId: number; at: number; up: boolean } | null>(null);
   const firstFrameRef = useRef<() => void>(() => {});
@@ -191,20 +209,28 @@ export function Hero() {
     };
   }, [range, press, release]);
 
-  // MIDI: listen only where the player already allowed it (in Play); Home never
-  // raises the browser's permission prompt on its own.
-  const { connect, onNote } = midi;
-  useEffect(() => {
-    let live = true;
-    navigator.permissions
-      ?.query({ name: "midi" as PermissionName })
-      .then((s) => live && s.state === "granted" && connect())
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [connect]);
-  useEffect(() => onNote((ev) => (ev.type === "on" ? press(ev.midi) : release(ev.midi))), [onNote, press, release]);
+  // MIDI: connect on load only where the player already allowed it; Home never
+  // raises the browser's permission prompt on its own. First-timers press the
+  // Connect keyboard button, which is the user gesture the prompt needs. The
+  // flow itself lives in useMidiConnect, shared with the Free play screen.
+  const { onNote } = midi;
+  const midiView = midiConnect.view;
+  const onConnectKeyboard = () => {
+    setArmed(true);
+    warm();
+    midiConnect.connectClick();
+  };
+  // A MIDI note also wakes the scene: a returning player may play without touching the page.
+  useEffect(
+    () =>
+      onNote((ev) => {
+        if (ev.type === "on") {
+          setArmed(true);
+          press(ev.midi);
+        } else release(ev.midi);
+      }),
+    [onNote, press, release],
+  );
 
   // Pointer on the canvas: press the key under it; a held mouse or pen glides
   // across keys. Touch keeps vertical scrolling (touch-action: pan-y).
@@ -253,7 +279,23 @@ export function Hero() {
     release(was);
   };
 
-  return (
+  const midiControls =
+    midiView.showButton || midiView.note ? (
+      <>
+        {midiView.showButton && (
+          <button type="button" className="v2-hero-midi" onClick={onConnectKeyboard} disabled={midiView.busy}>
+            {midiView.busy ? HOME_COPY.hero.connecting : HOME_COPY.hero.connect}
+          </button>
+        )}
+        {midiView.note && (
+          <p className="v2-hero-note" role="status">
+            {midiView.note === "blocked" ? HOME_COPY.hero.blocked : HOME_COPY.hero.noKeyboard}
+          </p>
+        )}
+      </>
+    ) : null;
+
+  const band = (
     <section className="v2-hero" aria-labelledby="v2-hero-h" ref={bandRef}>
       {mode === "static" ? (
         <HeroStatic range={range} lit={lit} onPress={press} onRelease={release} />
@@ -284,8 +326,18 @@ export function Hero() {
         <h1 className="v2-hero-h" id="v2-hero-h">
           {HOME_COPY.hero.title}
         </h1>
-        <p className="v2-hero-line">{HOME_COPY.hero.line}</p>
+        <p className="v2-hero-line" aria-live="polite">
+          {midiView.line === "connected" ? HOME_COPY.hero.connected : HOME_COPY.hero.line}
+        </p>
+        {!phone && midiControls}
       </div>
     </section>
+  );
+  if (!phone || !midiControls) return band;
+  return (
+    <>
+      {band}
+      <div className="v2-hero-midi-row">{midiControls}</div>
+    </>
   );
 }

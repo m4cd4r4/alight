@@ -5,12 +5,13 @@
 // and still light up when you play them (live MIDI / pointer), so a note pressed
 // anywhere on the controller shows.
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Note } from "tonal";
 import { LEFT_HAND, RIGHT_HAND } from "../music/hand-ranges.ts";
 import { pitchClassOf, prettify } from "../music/notes.ts";
 import type { Hand, KeyState, VoicedNote } from "../music/types.ts";
 import { HandMarker } from "./HandMarker.tsx";
+import { spokenNote } from "./Keyboard.tsx";
 import { blackKeysFor, type KeyboardSize, WHITE_WIDTH, whiteKeysInRange } from "./keyboard-geometry.ts";
 
 type StyleWithVars = CSSProperties & Record<`--${string}`, string>;
@@ -39,6 +40,20 @@ interface FullKeyboardProps {
   playedNotes?: ReadonlySet<string>;
   size?: KeyboardSize;
   showFingering?: boolean;
+  /** When set, every key is tappable and calls back with its note (e.g. "C#4"). */
+  onPressNote?: (note: string) => void;
+  /** A tapped key came up (pointer up, cancelled or slid off; Enter/Space released). */
+  onReleaseNote?: (note: string) => void;
+  /**
+   * Fade the keys outside both hand ranges (default true). Free play has no
+   * hands to place, so it turns this off and every key reads the same.
+   */
+  ghostOutsideHands?: boolean;
+  /**
+   * Label text per lit key, keyed by the key's note name ("D#4" -> "E♭"). A lit key
+   * with no entry gets its sharp-spelled pitch class, as before.
+   */
+  keyLabels?: ReadonlyMap<string, string>;
 }
 
 /** Whether a key sits inside a hand range; null means outside both (a ghost key). */
@@ -66,7 +81,39 @@ export function FullKeyboard({
   playedNotes,
   size = "sm",
   showFingering = false,
+  onPressNote,
+  onReleaseNote,
+  ghostOutsideHands = true,
+  keyLabels,
 }: FullKeyboardProps) {
+  // A playable key is a real button, as on the per-hand Keyboard: focusable,
+  // Enter/Space-activated, named for a screen reader.
+  const playableProps = (name: string) =>
+    onPressNote
+      ? {
+          role: "button",
+          tabIndex: 0,
+          "aria-label": `Play ${spokenNote(name)}`,
+          onKeyDown: (e: ReactKeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!e.repeat) onPressNote(name); // a key held down is one press
+            }
+          },
+          onKeyUp: (e: ReactKeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") onReleaseNote?.(name);
+          },
+          onPointerDown: () => onPressNote(name),
+          ...(onReleaseNote
+            ? {
+                onPointerUp: () => onReleaseNote(name),
+                onPointerCancel: () => onReleaseNote(name),
+                onPointerLeave: () => onReleaseNote(name),
+              }
+            : {}),
+        }
+      : {};
+
   const whites = whiteKeysInRange(startNote, endNote);
   const blacks = blackKeysFor(whites);
   const whiteW = WHITE_WIDTH[size];
@@ -88,7 +135,8 @@ export function FullKeyboard({
   function classNames(name: string, base: string, lit: { state: KeyState; lit: Lit } | null): string {
     const cls = ["pck-key", base];
     if (lit) cls.push(`is-${lit.lit.hand}`, `is-${lit.state}`);
-    else if (!inHandRange(name)) cls.push("is-ghost");
+    else if (ghostOutsideHands && !inHandRange(name)) cls.push("is-ghost");
+    if (onPressNote) cls.push("is-playable");
     if (playedNotes?.has(name)) cls.push("is-played", lit?.state === "now" ? "is-correct" : "is-wrong");
     return cls.join(" ");
   }
@@ -99,7 +147,7 @@ export function FullKeyboard({
         <span className="pck-marker">
           <HandMarker hand={lit.hand} filled={state === "now"} />
         </span>
-        <span className="pck-note t-mono">{prettify(pitchClassOf(name))}</span>
+        <span className="pck-note t-mono">{keyLabels?.get(name) ?? prettify(pitchClassOf(name))}</span>
         {showFingering && <span className="pck-finger">{lit.data.finger}</span>}
       </>
     );
@@ -111,7 +159,7 @@ export function FullKeyboard({
         {whites.map((name) => {
           const lit = litFor(name);
           return (
-            <div key={name} className={classNames(name, "pck-white", lit)}>
+            <div key={name} className={classNames(name, "pck-white", lit)} {...playableProps(name)}>
               {lit && label(name, lit.lit, lit.state)}
             </div>
           );
@@ -121,7 +169,7 @@ export function FullKeyboard({
         const lit = litFor(name);
         const style = { "--offset": `${offsetIndex * whiteW}px` } as StyleWithVars;
         return (
-          <div key={name} className={classNames(name, "pck-black", lit)} style={style}>
+          <div key={name} className={classNames(name, "pck-black", lit)} style={style} {...playableProps(name)}>
             {lit && label(name, lit.lit, lit.state)}
           </div>
         );

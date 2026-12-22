@@ -82,6 +82,46 @@
   font-weight: 700;
 }
 
+/* Guide links (BarStaff.tsx, intro ruling 24): the hand marks and the chord names are
+   small links to the Theory page. The rectangle is an invisible tap target of at least
+   24 px; the look is the same as before, with an underline on hover and a ring on
+   keyboard focus. No new colours. */
+.bs-guide {
+  cursor: pointer;
+  outline: none;
+}
+.bs-guide-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
+}
+.bs-guide:focus-visible .bs-guide-hit {
+  stroke: var(--ink-primary);
+}
+.bs-guide.is-current .sn-name {
+  fill: var(--accent, var(--ink-primary));
+  font-weight: 700;
+}
+.bs-guide-ul {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  color: var(--ink-secondary, var(--ink-primary));
+  opacity: 0;
+}
+.bs-guide:focus-visible .bs-guide-ul {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .bs-guide:hover .sn-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bs-guide:hover .bs-guide-ul {
+    opacity: 1;
+  }
+}
+
 /* Noteheads and finger numbers inherit the hand colours used on the keyboards.
    The classes are built as `sn-${hand}` in BarStaff.tsx. */
 .sn-head {
@@ -95,6 +135,12 @@
 .sn-right .sn-head {
   fill: var(--hand-right);
   stroke: var(--hand-right);
+}
+/* An open head: Free play's whole notes, and Play's long notes (half and up). */
+.sn-left .sn-head.sn-open,
+.sn-right .sn-head.sn-open {
+  fill: none;
+  stroke-width: 2;
 }
 .sn-finger {
   font-family: var(--font-mono);

@@ -360,7 +360,7 @@ export function PlayAdvancedPanel(props: PlayAdvancedPanelProps) {
             </div>
           ) : null}
 
-          {props.midiReadout ? <p className="v2-panel-note t-mono" aria-live="polite">{props.midiReadout}</p> : null}
+          {props.midiReadout && shows("sound-input") ? <p className="v2-panel-note t-mono" aria-live="polite">{props.midiReadout}</p> : null}
           {props.micReadout ? <p className="v2-panel-note t-mono" aria-live="polite">{props.micReadout}</p> : null}
           {props.micOn ? <p className="v2-panel-note">{MIC_COPY.soundOff}</p> : null}
           {props.canBroken && shows("broken") && props.brokenBlockedReason ? <p className="v2-panel-note">{props.brokenBlockedReason}</p> : null}

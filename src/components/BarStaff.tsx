@@ -9,13 +9,20 @@
 // On a phone the four bars wrap into two lines (systems) of two, like printed music,
 // which roughly doubles the scale. The staff is drawn at a readable scale (line gap
 // 9 px, 7 px on a phone) and scrolls sideways, keeping the current bar in view, when
-// a page cannot fit at that scale.
+// a page cannot fit at that scale. Songs that carry note lengths get open heads for
+// long notes and space that follows the length (music/staff-bars.ts).
+//
+// Guide links (intro ruling 24): when `onGuide` is given, the hand marks open the
+// Theory page "The staff" and each chord name opens "Chords" (music/guide-links.ts).
+// They are real links, drawn after the bars (never inside a bar's button), so a tap
+// on one does not also jump to the bar.
 //
 // Every number (which chords share a page, where each note sits, the scale, how tall
 // the drawing must be so nothing is cut off) comes from music/staff-bars.ts, which is
 // unit-tested; this file only measures its box and draws.
 
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { guideLabel, guidePath, markHit, nameHit, type GuideTarget } from "../music/guide-links.ts";
 import { prettify } from "../music/notes.ts";
 import {
   barIndexOfStep,
@@ -88,9 +95,14 @@ interface BarStaffProps {
    * Play leaves it unset: the screen decides.
    */
   phone?: boolean;
+  /**
+   * Make the hand marks and chord names links to the guide; called with where the
+   * link goes. Unset (Theory's pictures): they stay plain drawing.
+   */
+  onGuide?: (target: GuideTarget) => void;
 }
 
-export const BarStaff = memo(function BarStaff({ steps, perChord, grouped, activeStep, fingering, onSelect, loop, phone: phoneProp }: BarStaffProps) {
+export const BarStaff = memo(function BarStaff({ steps, perChord, grouped, activeStep, fingering, onSelect, loop, phone: phoneProp, onGuide }: BarStaffProps) {
   const ranges = useMemo(() => barRanges(steps, perChord, grouped), [steps, perChord, grouped]);
   // Height for the whole song, so the drawing does not jump when the page turns.
   const extent = useMemo(() => verticalExtent(stepYs(steps)), [steps]);
@@ -107,7 +119,10 @@ export const BarStaff = memo(function BarStaff({ steps, perChord, grouped, activ
   const plan = useMemo(() => planPage(steps, ranges, first, extent, avail, phone, perPage), [steps, ranges, first, extent, avail, phone, perPage]);
   const page = plan.layout;
 
-  // A wide page scrolls; keep the current bar in view.
+  // A wide page scrolls; keep the current bar in view. A bar wider than the box
+  // (Moonlight's first bar on a phone) would lose its start, the hand marks and the
+  // first note if centred, so it follows the current note instead, a quarter of the
+  // way in from the left.
   useEffect(() => {
     const wrap = wrapRef.current;
     const el = wrap?.querySelector(".bs-bar.is-current");
@@ -115,8 +130,13 @@ export const BarStaff = memo(function BarStaff({ steps, perChord, grouped, activ
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const w = wrap.getBoundingClientRect();
     const b = el.getBoundingClientRect();
-    wrap.scrollTo({ left: wrap.scrollLeft + b.left - w.left - (w.width - b.width) / 2, behavior: reduce ? "auto" : "smooth" });
-  }, [barIdx, first, plan.widthPx]);
+    let target = b.left - w.left - (w.width - b.width) / 2;
+    if (b.width > w.width) {
+      const note = el.querySelector(".sn-col.is-now")?.getBoundingClientRect();
+      target = note ? note.left - w.left - w.width / 4 : b.left - w.left;
+    }
+    wrap.scrollTo({ left: Math.max(0, wrap.scrollLeft + target), behavior: reduce ? "auto" : "smooth" });
+  }, [barIdx, first, plan.widthPx, activeStep]);
 
   const last = page.bars[page.bars.length - 1];
   const nowName = steps[Math.min(activeStep, steps.length - 1)]?.name ?? "";
@@ -149,6 +169,7 @@ export const BarStaff = memo(function BarStaff({ steps, perChord, grouped, activ
               onSelect={onSelect}
               loop={loop ?? null}
               perChord={perChord}
+              onGuide={onGuide}
             />
           ))}
         </svg>
@@ -171,6 +192,7 @@ function SystemView({
   onSelect,
   loop,
   perChord,
+  onGuide,
 }: {
   sys: System;
   top: number;
@@ -185,8 +207,17 @@ function SystemView({
   onSelect: (step: number) => void;
   loop: { start: number; end: number } | null;
   perChord: number;
+  onGuide?: (target: GuideTarget) => void;
 }) {
   const right = sys.bars[sys.bars.length - 1].x1;
+  const markPath = (
+    <path
+      className="sn-mark-right"
+      d={`M${MARK_X - 6} ${TREBLE_MID_Y + 5} L${MARK_X + 6} ${TREBLE_MID_Y + 5} L${MARK_X} ${TREBLE_MID_Y - 6} Z`}
+      aria-hidden="true"
+    />
+  );
+  const markRect = <rect className="sn-mark-left" x={MARK_X - 5} y={BASS_MID_Y - 5} width={10} height={10} aria-hidden="true" />;
   return (
     <g transform={`translate(0 ${sys.offsetY})`}>
       <line className="sn-brace" x1={4} x2={4} y1={TREBLE_TOP_Y} y2={BASS_BOTTOM_Y} />
@@ -195,12 +226,23 @@ function SystemView({
       )}
       <line className="sn-bar" x1={STAFF_X0} x2={STAFF_X0} y1={TREBLE_TOP_Y} y2={BASS_BOTTOM_Y} />
       {/* Hand markers stand in for clefs: triangle = right hand, square = left. */}
-      <path
-        className="sn-mark-right"
-        d={`M${MARK_X - 6} ${TREBLE_MID_Y + 5} L${MARK_X + 6} ${TREBLE_MID_Y + 5} L${MARK_X} ${TREBLE_MID_Y - 6} Z`}
-        aria-hidden="true"
-      />
-      <rect className="sn-mark-left" x={MARK_X - 5} y={BASS_MID_Y - 5} width={10} height={10} aria-hidden="true" />
+      {onGuide ? (
+        <>
+          <GuideLink target={STAFF_TARGET} label={guideLabel(STAFF_TARGET)} hit={markHit(TREBLE_MID_Y)} kind="mark" onGuide={onGuide}>
+            {markPath}
+            <line className="bs-guide-ul" x1={MARK_X - 7} x2={MARK_X + 7} y1={TREBLE_MID_Y + 9} y2={TREBLE_MID_Y + 9} />
+          </GuideLink>
+          <GuideLink target={STAFF_TARGET} label={guideLabel(STAFF_TARGET)} hit={markHit(BASS_MID_Y)} kind="mark" onGuide={onGuide}>
+            {markRect}
+            <line className="bs-guide-ul" x1={MARK_X - 7} x2={MARK_X + 7} y1={BASS_MID_Y + 9} y2={BASS_MID_Y + 9} />
+          </GuideLink>
+        </>
+      ) : (
+        <>
+          {markPath}
+          {markRect}
+        </>
+      )}
 
       {sys.bars.map((bar) => {
         const isCurrent = bar.index === barIdx;
@@ -234,11 +276,13 @@ function SystemView({
             <rect className="bs-hit" x={bar.x0} y={top} width={bar.x1 - bar.x0} height={height} rx={4} />
             {inLoop ? <line className="bs-loop" x1={bar.x0 + 3} x2={bar.x1 - 3} y1={top + height - 2} y2={top + height - 2} /> : null}
             <line className="sn-bar" x1={bar.x1} x2={bar.x1} y1={TREBLE_TOP_Y} y2={BASS_BOTTOM_Y} />
-            {bar.names.map((n) => (
-              <text key={n.x} className="sn-name" x={n.x} y={nameY} textAnchor="middle">
-                {prettify(n.text)}
-              </text>
-            ))}
+            {onGuide
+              ? null
+              : bar.names.map((n) => (
+                  <text key={n.x} className="sn-name" x={n.x} y={nameY} textAnchor="middle">
+                    {prettify(n.text)}
+                  </text>
+                ))}
             {bar.columns.map((col) => {
               const state = col.step < activeStep ? "done" : col.step === activeStep ? "now" : "next";
               const stacked = new Set(col.outlines.map((o) => o.hand));
@@ -266,7 +310,66 @@ function SystemView({
           </g>
         );
       })}
+      {/* Chord names as links, after every bar so they sit on top of the bar's own target. */}
+      {onGuide
+        ? sys.bars.flatMap((bar) =>
+            bar.names.map((n, i) => {
+              const name = prettify(n.text);
+              const target: GuideTarget = { kind: "chord", name };
+              const hit = nameHit(name, n.x, nameY, bar.x0, bar.x1, bar.names[i - 1]?.x, bar.names[i + 1]?.x);
+              return (
+                <GuideLink key={`${bar.index}-${n.x}`} target={target} label={guideLabel(target)} hit={hit} kind="name" current={bar.index === barIdx} onGuide={onGuide}>
+                  <text className="sn-name" x={n.x} y={nameY} textAnchor="middle">
+                    {name}
+                  </text>
+                </GuideLink>
+              );
+            }),
+          )
+        : null}
     </g>
+  );
+}
+
+const STAFF_TARGET: GuideTarget = { kind: "staff" };
+
+// One guide link: a real anchor (keyboard focusable, Enter opens it, a modified click
+// opens a new tab) whose invisible rectangle is the tap target. The click is stopped
+// here so it can never reach a bar's own jump.
+function GuideLink({
+  target,
+  label,
+  hit,
+  kind,
+  current,
+  onGuide,
+  children,
+}: {
+  target: GuideTarget;
+  label: string;
+  hit: { x: number; y: number; width: number; height: number };
+  kind: "mark" | "name";
+  current?: boolean;
+  onGuide: (target: GuideTarget) => void;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      className={`bs-guide bs-guide-${kind}${current ? " is-current" : ""}`}
+      href={guidePath(target)}
+      aria-label={label}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onGuide(target);
+        // As on a bar: a pointer tap must not leave a link focused over Space.
+        if (e.detail > 0) e.currentTarget.blur();
+      }}
+    >
+      <rect className="bs-guide-hit" x={hit.x} y={hit.y} width={hit.width} height={hit.height} rx={4} />
+      {children}
+    </a>
   );
 }
 
@@ -302,7 +405,7 @@ function Note({
           {n.accidental}
         </text>
       ) : null}
-      <ellipse className="sn-head" cx={cx} cy={n.y} rx={HEAD_RX} ry={HEAD_RY} transform={`rotate(-18 ${cx} ${n.y})`} />
+      <ellipse className={n.open ? "sn-head sn-open" : "sn-head"} cx={cx} cy={n.y} rx={HEAD_RX} ry={HEAD_RY} transform={`rotate(-18 ${cx} ${n.y})`} />
       {fingering && n.finger >= 1 ? (
         <text
           className="sn-finger"

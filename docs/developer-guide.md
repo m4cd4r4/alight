@@ -141,7 +141,7 @@ the one place that says what the build keeps:
 
 | Feature | In the hosted build |
 |---|---|
-| Title search in the song picker (`TITLE_SEARCH`) | Left out. The picker (`/songs`) shows "Pick a song and play it" and a link to Find a song. The three doors on `/` are the same in both builds |
+| Title search in the song picker (`TITLE_SEARCH`) | Left out. The picker (`/songs`) shows "Pick a song and play it" and a link to Find a song. The four doors on `/` are the same in both builds |
 | YouTube search (`YOUTUBE_SEARCH`) | Left out |
 | YouTube link and audio upload (`MEDIA_IMPORT`) | Left out |
 | "Not this version?" (`VERSION_PICKER`) | Left out |
@@ -233,7 +233,7 @@ npm test
 `npm test` runs Node's built-in test runner (`node --test`) over the unit tests listed in the `test` script. There is no
 test framework to install. The tests cover the chord parser, voicing, transposition, the staff and four-bar staff geometry, broken chords and left-hand chords under a
 melody, song forms (verses, parts and time signatures), the song library and its source table, the audio scheduler,
-play-along timing, the Home hero's keys, the Play feature reveal, the Theory pages and pictures, Lessons (stars, the fading
+play-along timing, the Home hero's keys, chord naming, the Free play held notes and staff spelling, the note-name display, the Play feature reveal, the Theory pages and pictures, Lessons (stars, the fading
 light, the beat strand and the voice lines), the microphone and MIDI scoring including small keyboards, the helper and its
 cache, the api functions, the gate and the build switches.
 
@@ -241,6 +241,7 @@ Other checks:
 
 - `npm run build` type-checks the app and builds it.
 - `npm run typecheck:api` type-checks `api/`.
+- `node scripts/free-play-check.mjs <base URL> <CDP endpoint>` checks the Free play screen in a real browser, see [Free play](#free-play).
 - `npm run check:public-bundle` checks the hosted build, see [The hosted build](#the-hosted-build).
 - `node scripts/accuracy/run.mjs` scores the chord recognition on a list of songs against recorded chords. It needs the same
   tools as the helper.
@@ -254,19 +255,20 @@ Other checks:
 | Path | What is in it |
 |---|---|
 | `src/App.tsx`, `src/router.ts` | The routes and a small History-API router with no dependency |
-| `src/v2/` | Home's three doors (`Doors.tsx`), the song picker (`Home.tsx`), the Play view, the shell, and the small controls (knob, segmented control, pill select, transport pill). `reveal.ts` holds the order in which a new device is shown Play's features, and `useIntroReveal.ts` is Play's side of it |
+| `src/v2/` | Home's four doors (`Doors.tsx`, with the routes and labels in `doors-list.ts`), the song picker (`Home.tsx`), the Play view, the shell, and the small controls (knob, segmented control, pill select, transport pill). `reveal.ts` holds the order in which a new device is shown Play's features, and `useIntroReveal.ts` is Play's side of it |
 | `src/hero/` | The glass piano keys above Home's doors. A still picture paints first and the three.js scene (`scene.ts`) loads on the visitor's first move, touch or key. `HeroStatic.tsx` draws a flat version without WebGL, and `keys.ts` maps computer keys to notes |
+| `src/freeplay/` | The Free play screen. `FreePlay.tsx` is the screen and `FreePlayStaff.tsx` draws its staff. `held.ts` is the pure state of the notes held (per source: MIDI, pointer, computer keys), the chord kept on screen and the left and right hand split. `staff-notes.ts` turns the held notes into grand-staff notes and spells them by the chord name, and `keyLabels` spells the lit key labels the same way. `copy.ts` holds every string on the screen |
 | `src/theory/` | The Theory guide: the route and reader, the five pages as data (`content/`), the pictures and the models they draw from (`pictures/`, `kit/`), and the book icon |
 | `src/components/` | The keyboards, the chord label, the four-bar staff (`BarStaff.tsx`) and the All chords grid (`ChordStrip.tsx`), the Find a song screen, the Lessons screens and the password screen |
 | `src/lessons/` | The Lessons logic: stars, the fading light, the beat strand, Robin's lines and voice recordings, progress |
 | `src/data/` | The song library, its lyrics, verses and sources, the genre shelves and the Tunes you already know list, and the seven Lessons units |
-| `src/music/` | Chord parsing, voicing, transposition, staff and four-bar staff geometry, chord pads, note sequences, broken chords, left-hand chords under a melody, song forms, and the hand and keyboard ranges |
+| `src/music/` | Chord parsing, voicing, transposition, staff and four-bar staff geometry, chord pads, chord naming (`chord-name.ts`), note sequences, broken chords, left-hand chords under a melody, song forms, and the hand and keyboard ranges |
 | `src/audio/`, `src/play/` | The sound engine, the instruments, the metronome, and the play-along clock |
-| `src/midi/`, `src/mic/` | Web MIDI input, and microphone input with its pitch analysis and matching. `src/midi/fold.ts` matches notes by name for keyboards of 25, 32 and 37 keys, and moves a lit note into a small keyboard's span |
+| `src/midi/`, `src/mic/` | Web MIDI input (`useMidiConnect.ts` is the connect flow Home's hero, Free play and songs share), and microphone input with its pitch analysis and matching. `src/midi/fold.ts` matches notes by name for keyboards of 25, 32 and 37 keys, and moves a lit note into a small keyboard's span |
 | `src/youtube/` | The client for the helper and the hosted analysis, and title cleaning |
 | `src/styles/` | The stylesheets and the self-hosted fonts |
 | `api/` | The three Vercel functions and their shared code |
-| `scripts/` | The helper, `npm run alight`, the sound download, and the evaluation scripts |
+| `scripts/` | The helper, `npm run alight`, the sound download, the evaluation scripts, and `free-play-check.mjs` (a browser check of the Free play screen) |
 | `chord-service/` | The local chord recognition |
 | `deploy/chordmini/` | The hosted chord server |
 | `public/` | Icons, the web manifest and the hero stills (`public/hero/`, made by `scripts/hero-poster.mjs`). `public/samples/` holds the downloaded sounds |
@@ -276,12 +278,39 @@ Lessons recordings go in `src/lessons/voice/`. A recording's file name is `<line
 line stops using its old recording until it is recorded again. `npm run voice:manifest` lists what is still to record.
 
 The app is React 18 with TypeScript and Vite. Chords are read and voiced with `tonal`, and sounds are played with `smplr`.
-Routes are `/` (Home: the three doors), `/songs` (the song picker the Play door opens), `/theory` (the five pages) and
+Routes are `/` (Home: the four doors), `/songs` (the song picker the Songs door opens), `/free-play` (Free play), `/theory` (the five pages) and
 `/theory/:page` (one page, with a section by hash such as `/theory/keyboard#middle-c`), `/find` (Find a song),
 `/song/:slug` (a library song), `/s/:videoId` (a shared analysed song, full app only), `/play` (a pasted or looked-up
 song held in memory), `/lessons` and `/lessons/:id`. The Play view in
 `src/v2/PlayView.tsx` keeps a fixed order for the first sound: gesture, then prime or arm the audio, then wait for the
 piano if it is still loading. Do not reorder it, because browsers start audio only from a gesture.
+
+### Chord names
+
+`nameChord(notes, opts?)` in `src/music/chord-name.ts` names whatever is held. `notes` are sharp-spelled scientific pitch
+(`C#4`, as `src/midi/decode.ts` gives) in any order, and octave doublings collapse to pitch classes. `opts.bass` is
+`"lowest"` (the default: the lowest note is the bass, so a non-root bass gives a slash chord such as `C/E`) or `"none"`
+(no bass, so C-E-G-A names Am7, not C6). It returns `null` when nothing is held, otherwise one of:
+
+| `kind` | Fields | Example |
+|---|---|---|
+| `chord` | `symbol`, `name`, `root`, optional `bass` | `Am7`, "A minor 7" |
+| `interval` | `notes`, `name` | C and G: "a fifth" |
+| `note` | `note` | one pitch class |
+| `notes` | `notes` | a cluster with no name |
+
+`symbol` is in the app's own form, so `spellChord` and `prettify` read it. Roots are spelled by the chord-pads table
+(C Db D Eb E F F# G Ab A Bb B), with C#m, F#m and G#m as the usual minor sharp roots. The names come from `tonal`'s
+`Chord.detect`, with the readings ranked in `chord-name.ts`. `src/music/chord-name.test.ts` covers every triad and seventh in
+all 12 keys, inversions, doubled octaves and the no-bass mode.
+
+### Free play
+
+`/free-play` is its own lazy chunk (`loadFreePlay` in `src/App.tsx`) and uses no `/api` route, so it is in both builds.
+`scripts/free-play-check.mjs <base URL> <CDP endpoint>` drives the screen in a browser started with remote debugging, with
+`navigator.requestMIDIAccess` and `navigator.permissions.query` stubbed. It plays chords through the stub and checks the lit
+keys, the chord name, the staff heads and the dimmed last chord. It also checks that no MIDI request is made while
+permission is still "prompt".
 
 ## How a release export works
 

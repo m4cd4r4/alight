@@ -10,6 +10,7 @@ Back to [the Alight README](../README.md).
 
 - [Two ways to run Alight](#two-ways-to-run-alight)
 - [Home](#home)
+- [Free play](#free-play)
 - [Find a song](#find-a-song)
 - [Paste a chord sheet](#paste-a-chord-sheet)
 - [Bring a song from YouTube or a file](#bring-a-song-from-youtube-or-a-file)
@@ -32,44 +33,47 @@ Back to [the Alight README](../README.md).
   [the developer guide](developer-guide.md#chords-for-any-song)). It has everything in this guide, including
   chords for any song from its title, a YouTube link or an audio file.
 - **The hosted build**, made with `VITE_PUBLIC_ONLY=1`. It has the free song library, the chord-sheet paste box, Play,
-  Theory and Lessons. It has no title search, no YouTube search or import, no audio upload and no password screen.
+  Free play, Theory and Lessons. It has no title search, no YouTube search or import, no audio upload and no password screen.
 
 Where a part of this guide is only in the full app, it says so. Running `npm run dev` shows those screens, but they
 need the full app behind them to work (see [If something does not work](#if-something-does-not-work)).
 
 ## Home
 
-Home is the front door. It has a row of glass piano keys, and under it three doors: **Lessons**, **Theory** and **Play**.
+Home is the front door. It has a row of glass piano keys, and under it four doors: **Lessons**, **Theory**, **Songs** and **Free play**.
 
-![Home: the glass piano keys, the three doors and the Continue pill](img/home.jpg)
+![Home: the glass piano keys, the four doors and the Continue pill](img/home.jpg)
 
 From the top:
 
 - **The top bar** has the Alight name.
-- **The glass keys** sit under the headline **Light up the keys** and the line "Press a key to hear it. Then pick a
-  door." They are frosted glass, teal on the left and amber on the right. Press a key with the mouse or a finger, or use
+- **The glass keys** sit under the headline **Light up the keys** and the line "Plug in a MIDI keyboard and play, or tap the keys. Then
+  pick a door." They are frosted glass, teal on the left and amber on the right. Press a key with the mouse or a finger, or use
   the computer keyboard: the bottom row of letters (Z, X, C and on) plays the lower octave and the top row (Q, W, E and on)
-  plays the octave above. A MIDI keyboard plays them too, once you have allowed MIDI in this browser from Play. A wide
+  plays the octave above. A MIDI keyboard plays them too: press **Connect keyboard** under the headline (it shows in browsers that support MIDI),
+  allow MIDI when the browser asks, and the line changes to "Keyboard connected. Play!". A wide
   screen shows two octaves and a phone shows one. If the browser cannot draw the 3D keys, a flat drawing of the same keys
   takes their place and plays the same way.
-- **The three doors** are big cards, each with a drawing and one word. **Lessons** opens [the lessons map](#lessons).
-  **Theory** opens [the Theory guide](#theory). **Play** opens [the song picker](#the-song-picker).
+- **The four doors** are big cards, each with a drawing and a short name. **Lessons** opens [the lessons map](#lessons).
+  **Theory** opens [the Theory guide](#theory). **Songs** opens [the song picker](#the-song-picker). **Free play** opens
+  [Free play](#free-play).
 - **The Continue pill** sits under the doors once you have played a song. It has a round play button, the song's title and,
   under it, the artist and how far you got, for example "Traditional · Chord 5 of 9". Press it to carry on from that
   chord.
+- **The Source code link** sits at the foot of Home and opens Alight's public repository on GitHub in a new tab.
 
 On a phone the doors stack as rows, each with its drawing on the left.
 
-![Home on a phone: the glass keys with the three doors stacked under them](img/home-phone.jpg)
+![Home on a phone: the glass keys, the Connect keyboard button and the doors stacked under them](img/home-phone.jpg)
 
 ### The song picker
 
-The **Play** door opens the song picker. On a phone, a bar along the bottom has **Home**, **Play**, **Bring a song** and
+The **Songs** door opens the song picker. On a phone, a bar along the bottom has **Home**, **Songs**, **Bring a song** and
 **Lessons**. It stays on the screens that follow.
 
 From the top:
 
-- **The top bar** has the Alight name, which takes you back to the three doors, and a **Lessons** link.
+- **The top bar** has the Alight name, which takes you back to the four doors, and a **Lessons** link.
 - **Find chords for any song** (full app). Type a song and artist, for example `Let It Be Beatles`, and press **Find
   chords**. Alight finds the song, listens to it on your computer and opens Play with the chords it heard. It takes
   roughly 15 to 60 seconds, and a song you have looked up before comes back at once. The last few searches show as
@@ -88,6 +92,36 @@ From the top:
 
 In the hosted build the search is replaced by a heading, **Pick a song and play it**, and a link,
 **Find a song, or paste a chord sheet**.
+
+## Free play
+
+Free play is a screen with no song. Play any notes and Alight shows them three ways at once: the keys light up, the notes
+appear on a staff, and the chord gets a name. Open it from the **Free play** door on Home.
+
+From the top:
+
+- **The heading** says Free play. Under it a line says "Play any notes. They light up, show on the staff, and get a name."
+- **The name** shows above the staff once you play: a chord such as **C**, **Am7** or **C/E**, with a plain line under it,
+  such as "C major". Two notes show as a pair with their interval, one note shows as "One note", and a cluster of notes
+  with no chord name shows the note names and says "These notes have no chord name."
+- **The staff** is a grand staff. The notes you hold sit on it as open heads, with sharps or flats written the way the chord
+  name spells them. A note a second apart from its neighbour sits a little to the side so the heads do not overlap.
+- **The keys** light in the hand colours, teal on the left and amber on the right, and each lit key shows its note name. A wide
+  screen shows C2 to C7 and a phone shows C3 to C5. A note outside the drawn keys still shows on the staff and in the name.
+
+Ways to play:
+
+- **A MIDI keyboard.** Press **Connect keyboard** (it shows in browsers that support MIDI), allow MIDI when the browser asks,
+  and the line changes to "Keyboard connected. Play!". If the browser has already given permission, it connects on its own.
+  If there is no keyboard, the screen says "No keyboard found. Plug one in and try again." If MIDI is blocked, it says
+  "MIDI was blocked. Allow it in the site settings."
+- **The on-screen keys.** Press a key with the mouse or a finger. It stays down until you let go.
+- **The computer keys.** They play C3 to C5, the same notes as Home's glass keys on a wide screen: the bottom row of letters
+  (Z, X, C and on) plays the lower octave and the top row (Q, W, E and on) plays the octave above.
+
+When you let go of the keys, the last chord stays on screen, dimmed, with the words "Last played". Play again and it
+clears and starts over. Lifting your fingers one at a time keeps the whole chord shown. Nothing in Free play is marked
+right or wrong.
 
 ## Find a song
 
@@ -179,8 +213,8 @@ Play is where you learn a song. Open any song and you land here. Most library so
 
 From the top left:
 
-- **The menu** (a column on a wide screen, the bottom tab bar on a phone) goes to Home, Play, Bring a song and Lessons.
-  Play there is the song picker.
+- **The menu** (a column on a wide screen, the bottom tab bar on a phone) goes to Home, Songs, Bring a song and Lessons.
+  Songs there is the song picker.
 - **The Play pill** has a round **Play / Pause** button, a clock and the song name.
 - **The song title and artist**, and at the right the **Theory** book icon, which opens [Theory](#theory), and the **More
   options** button (three dots), which opens [the More panel](#the-more-panel).
@@ -213,6 +247,8 @@ the same markers as on the keyboards.
 - On a phone (a screen 600 pixels wide or less) the staff shows two bars on one line and turns over every two bars, so
   the keys stay on the first screen.
 - A bar is a button: press it to jump to that chord.
+- The triangle and the square are links: press one to open the Theory page The staff. The chord name over a bar is a link
+  too: press it to open the Theory page Chords. Use the browser's Back button to return to the song at the chord you were on.
 - With **Broken chords** on, a bar shows that chord's notes one after another, in the order they play. A note-sequence
   song shows one bar of its music at a time.
 
@@ -329,8 +365,8 @@ The switches, in the order they appear:
 - **Broken chords** plays each chord as single notes, one on each beat, instead of all together: three notes a chord in a
   song with three beats to the bar and four in a song with four. The notes are the notes of the chord. It is for songs
   that step through chords, such as the library songs with chords and a pasted sheet. It is not shown for note-sequence
-  songs or songs that follow a recording. It switches off while MIDI or Mic is on, with a note saying so, because they
-  check the whole chord. With it on, Space and the arrow keys step one note at a time, and the stepper still counts chords.
+  songs or songs that follow a recording. It switches off while a MIDI keyboard is connected or Mic is on, with a note saying so,
+  because they check the whole chord. To use it with a keyboard plugged in, turn **MIDI** off. With it on, Space and the arrow keys step one note at a time, and the stepper still counts chords.
 - **MIDI** and **Mic** are described in [Playing a real piano](#playing-a-real-piano).
 
 Under the switches:
@@ -349,7 +385,7 @@ keyboards, with your place at the top right. Press a chord to jump to it. The fi
 
 ![All chords on a phone: every chord of the song in one column](img/play-all-chords-phone.jpg)
 
-On a phone the whole of Play stacks in one column, and the bottom bar takes you to Home, Play, Bring a song and Lessons.
+On a phone the whole of Play stacks in one column, and the bottom bar takes you to Home, Songs, Bring a song and Lessons.
 The staff shows two bars, and with **Lyrics** on the words sit under the keys, so the keys stay on the first screen.
 
 ![Play on a phone: the chord, the next chord, the two-bar staff and both hands' keys, with the bottom bar](img/play-phone.jpg)
@@ -378,10 +414,10 @@ Where the left-hand chords were added under a tune, **Melody only** in the More 
 
 ## Playing a real piano
 
-Alight can mark the keys you play, in two ways. Turn them on in the More panel. Only one works at a time.
+Alight can mark the keys you play, in two ways. Both have a switch in the More panel. Only one works at a time.
 
-- **MIDI** is for a keyboard connected by USB or Bluetooth, in a browser that supports Web MIDI. Press the **MIDI** switch
-  and allow access. The panel says if no device is found. Each key you play rings
+- **MIDI** is for a keyboard connected by USB or Bluetooth, in a browser that supports Web MIDI. The first time,
+  press the **MIDI** switch and allow access. After that, songs connect to your keyboard by themselves. The panel says if no device is found. Each key you play rings
   green if it is in the chord and red if it is not, and the panel counts them, for example "2/3 notes". With Sound on,
   Alight also plays your notes through the piano sound.
 - **Mic** is for an ordinary piano or keyboard. Press the **Mic** switch and allow the microphone. Alight listens to the

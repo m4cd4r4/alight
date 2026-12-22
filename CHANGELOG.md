@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- **Free play**: a fourth door on Home. Play anything on a MIDI keyboard, the on-screen keys or your computer keys, and
+  Free play lights the keys, shows the notes on a staff and names the chord, such as C major or A minor 7. The last
+  chord stays shown, dimmed, after you let go. Nothing is marked right or wrong.
+- **Songs**: the song picker door is now called Songs (it was Play), on Home and in the phone tab bar.
+- **Home says MIDI**: the glass keys tell you to plug in a MIDI keyboard and play, with a Connect keyboard button.
+- **Songs find your keyboard**: once you have allowed MIDI in the browser, a song connects to your MIDI keyboard by itself.
+  Broken chords is unavailable only while a keyboard is connected, not whenever the MIDI switch is on.
+- **Note lengths on the staff**: long notes (two beats or more) have open heads, and notes are spaced by how long they
+  last. Moonlight Sonata's two bars now fit the staff on a laptop screen without scrolling. On a phone, a bar wider
+  than the screen follows the current note, so the first note is no longer cut off at the left edge.
+- **Guide links**: in Play, the hand marks at the start of the staff open the Theory page on the staff, and the chord
+  name over a bar opens the page on chords.
+- **Flat signs**: chord names such as Ebm and Bbm show a proper flat sign.
+- **Source code**: a Source code link on Home opens the public repository.
+
 ## 1.0.0
 
 The first public release. A piano chord app that shows the chords of a song and lights up the keys for each hand.

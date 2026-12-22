@@ -1,7 +1,7 @@
-// The song picker behind Home's Play door (/songs). Search is the hero: name a
+// The song picker behind Home's Songs door (/songs). Search is the hero: name a
 // song and get its chords. Under it, the song played last (Continue) beside the
 // next lesson, the songs this player looked up before, then the built-in library
-// shelves. A slim top bar carries the brand (back to the three doors) and a
+// shelves. A slim top bar carries the brand (back to the four doors) and a
 // Lessons link; phones keep the bottom tab bar. Every string added by this layout
 // lives in home-copy.ts.
 

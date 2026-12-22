@@ -1,5 +1,5 @@
 // The phone/tablet-portrait bottom tab bar shared by the song picker, Find and
-// the Lessons pages: Home (the three doors), Play (the song picker), Bring a
+// the Lessons pages: Home (the four doors), Songs (the song picker), Bring a
 // song, Lessons. Rendered into AppShell's `tabbar` slot, hidden on wide screens.
 
 import { navigate } from "../router.ts";
@@ -46,7 +46,7 @@ type Tab = "home" | "play" | "bring" | "lessons";
 
 const TABS: { id: Tab; label: string; Icon: () => React.ReactElement; to: string }[] = [
   { id: "home", label: "Home", Icon: HomeIcon, to: "/" },
-  { id: "play", label: "Play", Icon: KeysIcon, to: "/songs" },
+  { id: "play", label: "Songs", Icon: KeysIcon, to: "/songs" },
   { id: "bring", label: "Bring a song", Icon: BringIcon, to: "/find" },
   { id: "lessons", label: "Lessons", Icon: LessonsIcon, to: "/lessons" },
 ];

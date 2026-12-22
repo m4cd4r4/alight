@@ -24,6 +24,7 @@ import { lyricSliceAt, timelineSymbols, type Timeline } from "../music/timeline.
 import { easiestShift, keyLabel, transposeSymbols } from "../music/transpose.ts";
 import type { Song, VoicedNote, Voicing } from "../music/types.ts";
 import { voiceSong } from "../music/voicing.ts";
+import { useMidiAutoConnect } from "../midi/useMidiConnect.ts";
 import { useMidiInput } from "../midi/useMidiInput.ts";
 import { useMicInput } from "../mic/useMicInput.ts";
 import { MIC_COPY } from "../mic/copy.ts";
@@ -47,6 +48,8 @@ import { TransportPill } from "./TransportPill.tsx";
 import { VersionPicker } from "./VersionPicker.tsx";
 import { VERSION_PICKER } from "../features.ts";
 import { TheoryButton } from "../theory/TheoryButton.tsx";
+import { consumeGuideReturn, openGuide } from "../theory/open-guide.ts";
+import type { GuideTarget } from "../music/guide-links.ts";
 import { theoryPath } from "../theory/content/index.ts";
 import {
   INSTRUMENT_OPTIONS,
@@ -212,6 +215,10 @@ export function PlayView({
   const cur = steps[idx];
   // Where the player is in chords: equal to idx unless broken chords splits each chord.
   const chordIdx = chordOfStep(idx, perChord);
+  // A stable handler, so the memoised staff does not redraw on every render; it reads the chord at tap time.
+  const chordIdxRef = useRef(chordIdx);
+  chordIdxRef.current = chordIdx;
+  const onGuide = useCallback((target: GuideTarget) => openGuide(target, chordIdxRef.current), []);
 
   // A finished song reveals the next feature and plays its highlight.
   const intro = useIntroReveal({ state: reveal, setState: setReveal, idx, count, ended: pa.ended, playing: pa.isPlaying || pa.countingIn, panelOpen });
@@ -225,6 +232,13 @@ export function PlayView({
   // Declared before the save below so the stored position is read before idx 0 overwrites it.
   const resumeTo = pa.goTo;
   useEffect(() => {
+    // Back from a guide page opened off the staff's marks or chord names: pick up where the player left.
+    // The chord rides in the history entry, so this works for a song opened from a link too.
+    const back = consumeGuideReturn();
+    if (back !== null) {
+      if (back > 0 && back < chordCount) resumeTo(stepOfChord(back, perChord));
+      return;
+    }
     // The saved position is in chords, so it holds whether broken chords was on or off.
     const at = takeResume(song, undefined, undefined, chordCount);
     if (at > 0) resumeTo(stepOfChord(at, perChord));
@@ -250,8 +264,10 @@ export function PlayView({
     [cur],
   );
 
-  // Live input: a MIDI keyboard or the mic (acoustic piano), never both.
+  // Live input: a MIDI keyboard or the mic (acoustic piano), never both. The
+  // keyboard connects by itself where MIDI is already allowed.
   const midi = useMidiInput();
+  useMidiAutoConnect(midi);
   // A note-sequence song shows its melody where it is written, so each hand's
   // keyboard widens to cover that hand's notes; chord songs keep the fixed windows.
   const [leftRange, rightRange] = useMemo((): [HandRange, HandRange] => {
@@ -285,7 +301,9 @@ export function PlayView({
   const micOn = mic.status === "ready" || mic.status === "requesting";
   const sound = (has("sound-input") ? soundPref : true) && !micOn;
   const midiOn = midi.status === "ready";
-  useEffect(() => { setJudging(micOn || midiOn); }, [micOn, midiOn]);
+  // MIDI can be on with no keyboard plugged in; only a keyboard checks chords.
+  const keyboardOn = midi.activeId !== null;
+  useEffect(() => { setJudging(micOn || keyboardOn); }, [micOn, keyboardOn]);
   // A small MIDI keyboard (25/32/37 keys) cannot reach both hand windows at once,
   // so a played note counts as the lit key of the same name, in any octave.
   const smallKeys = isSmallKeyboard(keyCount);
@@ -331,8 +349,7 @@ export function PlayView({
     paSetCountIn(false);
     paClearLoop();
     mic.disconnect();
-    midi.disconnect();
-  }, [introRestart, song.lockVoicing, paSetSpeed, paSetCountIn, paClearLoop, mic.disconnect, midi.disconnect]);
+  }, [introRestart, song.lockVoicing, paSetSpeed, paSetCountIn, paClearLoop, mic.disconnect]);
 
   // Broken chords: the grid keeps one card per CHORD (the block steps), so two
   // bars of the same chord stay two cards and a tap jumps to that chord's first note.
@@ -737,7 +754,7 @@ export function PlayView({
               {has("chord-name") ? (
                 <ChordLabel now={shown} index={chordIdx} count={chordCount} part={partAt(song.parts, chordIdx)} showInversion={!figure && !brokenOn && voicing !== "beginner"} />
               ) : null}
-              <BarStaff steps={steps} perChord={perChord} grouped={!!figure} activeStep={idx} fingering={fingering} onSelect={goTo} loop={pa.loop} />
+              <BarStaff steps={steps} perChord={perChord} grouped={!!figure} activeStep={idx} fingering={fingering} onSelect={goTo} loop={pa.loop} onGuide={onGuide} />
               {has("chord-name") ? (
                 <div className="v2-now-side">
                   {song.capoNote ? <span className="v2-capo">{song.capoNote}</span> : null}

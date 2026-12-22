@@ -23,10 +23,24 @@ export const HOME_COPY = {
   seeAll: "See all",
   showFewer: "Show fewer",
   /** The glass-keys hero above the doors. "Press" covers mouse, touch and computer keys. Keep the title to one line on a phone (~17 characters). */
-  hero: { title: "Light up the keys", line: "Press a key to hear it. Then pick a door." },
-  /** The three doors on Home. */
-  doors: { lessons: "Lessons", theory: "Theory", play: "Play" },
+  hero: {
+    title: "Light up the keys",
+    line: "Plug in a MIDI keyboard and play, or tap the keys. Then pick a door.",
+    /** Replaces the line once a MIDI keyboard is connected. */
+    connected: "Keyboard connected. Play!",
+    /** The quiet button that asks the browser for MIDI (only where Web MIDI exists). */
+    connect: "Connect keyboard",
+    connecting: "Connecting",
+    /** Muted notes under the line, after the player tried to connect. */
+    noKeyboard: "No keyboard found. Plug one in and try again.",
+    blocked: "MIDI was blocked. Allow it in the site settings.",
+  },
+  /** The four doors on Home. */
+  doors: { lessons: "Lessons", theory: "Theory", songs: "Songs", freePlay: "Free play" },
   doorsLabel: "Choose where to go",
+  /** Quiet footer link on Home to the public repository (AGPL-3.0 section 13: a hosted copy offers its source). */
+  sourceCode: "Source code",
+  sourceUrl: "https://github.com/m4cd4r4/alight",
   /** Lessons card position, e.g. "Lesson 3 of 7". */
   chordOf: (n: number, total: number) => `Chord ${n} of ${total}`,
   lessonOf: (n: number, total: number) => `Lesson ${n} of ${total}`,

@@ -6,6 +6,7 @@
 // look is Play's. Heights are measured from the upper staff's top line (y = 0).
 
 import type { ReactNode } from "react";
+import { accidentalGlyph } from "../../music/spell.ts";
 import {
   HEAD_RX_G,
   HEAD_RY_G,
@@ -33,6 +34,14 @@ export interface StaffNote {
   scale?: number;
   /** Make the head a button with a hit area at least 44px across. */
   button?: { label: string; onPress: () => void };
+  /** A sharp, flat or natural before the head: -2 double flat .. 2 double sharp. Unset draws none. */
+  accidental?: number;
+  /** An open (whole-note) head: hollow, no fill. */
+  open?: boolean;
+  /** Px the head (and its ledger lines) sits right of `x`: a second's head nudged aside. */
+  dx?: number;
+  /** Which column left of the head the accidental sits in (0 nearest), so stacked sharps do not overlap. */
+  accCol?: number;
 }
 
 export interface StaffSpec {
@@ -52,6 +61,8 @@ export interface StaffSpec {
 }
 
 const MARK_X_G = 1.6;
+/** Font size of a sharp or flat, in g. */
+const ACC_FONT_G = 2.2;
 
 /** The y of a gap value, px. */
 export const yPx = (g: number, gap: number) => gap * g;
@@ -75,7 +86,7 @@ function lines(g: number, x0: number, x1: number, top: number, bright: ReadonlyS
 }
 
 function drawNote(n: StaffNote, g: number): ReactNode {
-  const cx = n.x;
+  const cx = n.x + (n.dx ?? 0);
   const cy = noteG(n.note, n.clef) * g;
   const s = n.scale ?? 1;
   const body = (
@@ -84,7 +95,19 @@ function drawNote(n: StaffNote, g: number): ReactNode {
         <line key={ly} className="sn-ledger" x1={cx - LEDGER_G * g} x2={cx + LEDGER_G * g} y1={ly * g} y2={ly * g} />
       ))}
       {n.ring ? <circle className="sn-ring" cx={cx} cy={cy} r={RING_G * g} /> : null}
-      <ellipse className="sn-head" cx={cx} cy={cy} rx={HEAD_RX_G * g} ry={HEAD_RY_G * g} transform={`rotate(-18 ${cx} ${cy})`} />
+      <ellipse className={n.open ? "sn-head sn-open" : "sn-head"} cx={cx} cy={cy} rx={HEAD_RX_G * g} ry={HEAD_RY_G * g} transform={`rotate(-18 ${cx} ${cy})`} />
+      {n.accidental ? (
+        <text
+          className="sn-acc"
+          x={n.x - (1.2 + (n.accCol ?? 0) * 1.5) * g}
+          y={cy + 0.36 * ACC_FONT_G * g}
+          textAnchor="end"
+          style={{ fontSize: ACC_FONT_G * g }}
+          aria-hidden="true"
+        >
+          {accidentalGlyph(n.accidental)}
+        </text>
+      ) : null}
       {n.finger !== undefined ? (
         <text className="sn-finger" x={cx + 1.4 * g} y={cy + 0.37 * g} style={{ fontSize: 1.06 * g }}>
           {n.finger}

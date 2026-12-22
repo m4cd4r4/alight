@@ -1,0 +1,144 @@
+/* ============================================================
+   Alight V2 - Free play (src/freeplay/FreePlay.tsx)
+   No song: whatever is played lights up on the keys, shows on a
+   staff and gets a name. Dark only, plain greys from v2-tokens.css,
+   hand colours from colors_and_type.css (teal left, amber right).
+   Scoped under .fp-*. Loaded with the Free play chunk.
+   ============================================================ */
+
+.fp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  font-family: var(--font-text);
+  color: var(--v2-text);
+}
+
+/* ---- Heading, the one invite line, the Connect button ------- */
+
+.fp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.fp-title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.fp-line {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: 17px;
+}
+.fp-connect {
+  margin-top: 0;
+}
+.fp-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---- The stage: the name beside the staff -------------------- */
+
+.fp-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 340px;
+  padding: 20px 24px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-card);
+  background: var(--v2-bg-raise);
+}
+/* Reserve the name's height so the staff does not jump on the first note. */
+.fp-name {
+  min-height: 150px;
+}
+.fp-name-line {
+  margin: 10px 0 0;
+  font-size: 20px;
+  color: var(--v2-text);
+}
+.fp-last {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.fp-staff-wrap {
+  display: grid;
+  place-items: center;
+}
+.fp-staff {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  overflow: visible;
+}
+/* All keys up: the chord stays, quieter, until the next note starts a new one. */
+.fp-name,
+.fp-staff .sn-note {
+  transition: opacity 0.2s;
+}
+.fp-stage.is-dimmed .fp-name,
+.fp-stage.is-dimmed .fp-staff .sn-note {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-name,
+  .fp-staff .sn-note {
+    transition: none;
+  }
+}
+
+/* ---- The keys ----------------------------------------------- */
+
+.fp-keys {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+/* auto margins centre the keys when they fit and fall away (so they scroll) when they do not. */
+.fp-keys > .pck-keyboard {
+  flex: none;
+  margin-inline: auto;
+}
+.fp-keys .pck-key {
+  touch-action: manipulation;
+}
+.fp-ways {
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}
+
+/* ---- Phone: stacked, the keys edge to edge ------------------ */
+
+@media (max-width: 760px) {
+  .fp-title {
+    font-size: 28px;
+  }
+  .fp-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    padding: 12px 16px;
+  }
+  .fp-name {
+    min-height: 120px;
+    text-align: center;
+  }
+  .fp-staff {
+    max-width: 260px;
+  }
+  .fp-keys {
+    margin-inline: -16px;
+  }
+}

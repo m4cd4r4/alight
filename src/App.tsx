@@ -30,12 +30,14 @@ const loadSongs = () => import("./v2/Home.tsx");
 const loadTheory = () => import("./theory/TheoryRoute.tsx");
 const loadLessonsHome = () => import("./components/LessonsHome.tsx");
 const loadLessonView = () => import("./components/LessonView.tsx");
+const loadFreePlay = () => import("./freeplay/FreePlay.tsx");
 const PlayView = lazy(() => loadPlayView().then((m) => ({ default: m.PlayView })));
 const LoadView = lazy(() => loadLoadView().then((m) => ({ default: m.LoadView })));
 const Home = lazy(() => loadSongs().then((m) => ({ default: m.Home })));
 const TheoryRoute = lazy(() => loadTheory().then((m) => ({ default: m.TheoryRoute })));
 const LessonsHome = lazy(() => loadLessonsHome().then((m) => ({ default: m.LessonsHome })));
 const LessonView = lazy(() => loadLessonView().then((m) => ({ default: m.LessonView })));
+const FreePlay = lazy(() => loadFreePlay().then((m) => ({ default: m.FreePlay })));
 // Gated like Gallery: the public build has no analysis backend, and a top-level
 // lazy() import would still emit this chunk (check:public-bundle catches it).
 const SharedSong = SHARED_SONGS
@@ -48,7 +50,7 @@ const SharedSong = SHARED_SONGS
  */
 function prefetchScreens() {
   const all = () => {
-    for (const load of [loadLibrary, loadPlayView, loadSongs, loadLessonsHome, loadTheory, loadLoadView, loadLessonView]) {
+    for (const load of [loadLibrary, loadPlayView, loadSongs, loadLessonsHome, loadTheory, loadLoadView, loadLessonView, loadFreePlay]) {
       load().catch(() => {}); // a failed prefetch retries on first use
     }
   };
@@ -76,9 +78,10 @@ function shareUrlFor(pathname: string): string | undefined {
 }
 
 // Routes:
-//   /             Home: three doors (Lessons, Theory, Play) + a Continue pill
+//   /             Home: four doors (Lessons, Theory, Songs, Free play) + a Continue pill
 //                 (the single front door for every player)
-//   /songs        the Play door's song picker - title search, continue, shelves
+//   /songs        the Songs door's song picker - title search, continue, shelves
+//   /free-play    the Free play door: no song, whatever is played lights up
 //   /theory       the Theory door: the five guide pages (index)
 //   /theory/:page one guide page; a section by hash, /theory/keyboard#middle-c
 //   /find         bring a song (library / search / paste)
@@ -145,6 +148,7 @@ export default function App() {
     if (path === "/songs") {
       return <Home onLoad={onLoad} />;
     }
+    if (path === "/free-play") return <FreePlay />;
     if (isTheoryPath(path)) {
       return <TheoryRoute path={path} />;
     }

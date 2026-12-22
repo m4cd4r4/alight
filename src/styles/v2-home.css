@@ -507,7 +507,7 @@
 }
 
 /* ============================================================
-   Home - the three doors (Lessons / Theory / Play) and the
+   Home - the four doors (Lessons / Theory / Songs / Free play) and the
    Continue pill. Scoped under .v2-doors* / .v2-door*.
    ============================================================ */
 
@@ -528,10 +528,18 @@
 .v2-doors {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 24px;
   align-content: center;
   padding: 20px 0 18px;
+}
+/* Four across from 1024px so every door stays on the first screen at 1440x900; two
+   across below that (iPad portrait would leave about 128px a door at four). */
+@media (min-width: 1024px) {
+  .v2-doors {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
 }
 /* The hero takes ~40% of the first screen, so the doors size to what is left. */
 .v2-door {
@@ -640,6 +648,31 @@
   color: var(--v2-text-dim);
 }
 
+/* Quiet footer link to the public repository (AGPL-3.0). */
+.v2-doors-foot {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 0;
+}
+.v2-source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--v2-text-dim);
+  font-size: 13px;
+  text-decoration: none;
+}
+.v2-source-link:hover {
+  color: var(--v2-text);
+  text-decoration: underline;
+}
+.v2-source-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ---- Hero: frosted glass keys above the doors (src/hero) ---------------- */
 
 .v2-hero {
@@ -721,6 +754,41 @@
   pointer-events: auto;
   text-shadow: 0 2px 18px #000;
 }
+/* Connect keyboard: a quiet outlined pill under the line (Web MIDI browsers only). */
+.v2-hero-midi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: var(--v2-r-pill);
+  background: color-mix(in srgb, var(--v2-bg-raise) 70%, transparent);
+  color: var(--v2-text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.v2-hero-midi:hover:not(:disabled) {
+  background: var(--v2-bg-hover);
+}
+.v2-hero-midi:disabled {
+  color: var(--v2-text-dim);
+  cursor: default;
+}
+.v2-hero-midi:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.v2-shell .v2-hero-note {
+  margin: 6px 0 0;
+  color: var(--v2-text-dim);
+  font-size: 14px;
+  pointer-events: auto;
+  text-shadow: 0 2px 18px #000;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .v2-door,
@@ -741,6 +809,20 @@
   }
   .v2-hero-copy {
     padding: 20px 16px 0;
+  }
+  /* The phone band is too short for the button over the keys: it sits just under the band. */
+  .v2-hero-midi-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .v2-hero-midi-row .v2-hero-midi {
+    margin-top: 0;
+  }
+  .v2-shell .v2-hero-midi-row .v2-hero-note {
+    text-shadow: none;
   }
   .v2-doors {
     grid-template-columns: 1fr;

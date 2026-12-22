@@ -7,8 +7,18 @@
 // changes and the name fits. A PAGE is four bars; the page turns when the playhead
 // moves past bar four. Inside a bar, every column is one step of the song (a block
 // chord is one column of stacked notes; a broken chord or a figure card is one
-// column per struck step). Columns sit evenly between two margins, so no note
-// touches a bar line, and a bar with many notes is made wider instead of crowded.
+// column per struck step). A bar with many notes is made wider instead of crowded,
+// and no note touches a bar line.
+//
+// Rhythm. Block chords carry no lengths, so their columns sit evenly between two
+// margins. Every other song carries a length in beats per step (`VoicedStep.beats`),
+// and there a column's space follows it: the gap after a note is BEAT_SPACE times the
+// square root of its beats (the usual engraving rule: twice as long is about 1.4 times
+// as wide), shrunk as one page needs, but never below what keeps the note's drawing
+// (ring, sharp, finger number) clear of the next note's. That floor looks at heights:
+// a sharp may tuck under the finger number of the note before it when the two are on
+// different staff positions. A note that sounds for two beats or more, counting the
+// steps it stays in `held`, is drawn with an open head.
 //
 // All sizes are in SVG user units, on top of staff.ts's vertical geometry.
 
@@ -62,6 +72,12 @@ export const PITCH_SPREAD = 6;
 export const MIN_BAR = 92;
 /** Width the four bars share; past this the columns tighten to their tightest. */
 export const PAGE_BUDGET = 440;
+/** Room after a one-beat note when the page has space to spare; other lengths scale by sqrt(beats). */
+export const BEAT_SPACE = 44;
+/** A note sounding this many beats or more (a half note and up) is drawn with an open head. */
+export const OPEN_FROM_BEATS = 2;
+/** Centre-to-centre floor between two columns of a timed bar: one ring beside the next. */
+export const MIN_PITCH = 2 * RING_R;
 
 // ---- Which chords are on a page ----------------------------------------------
 
@@ -173,6 +189,8 @@ export interface PlacedNote {
   /** Which side of the head the finger number sits on. */
   fingerSide: "left" | "right";
   ledgers: number[];
+  /** A long note (OPEN_FROM_BEATS or more): drawn with a hollow head. Only songs that carry lengths set it. */
+  open?: boolean;
 }
 
 export interface PlacedColumn {
@@ -255,7 +273,7 @@ export interface PageLayout {
   accW: number;
 }
 
-interface RawColumn {
+export interface RawColumn {
   step: number;
   notes: { note: VoicedNote; hand: "left" | "right" }[];
 }
@@ -274,8 +292,53 @@ function rawColumns(steps: VoicedStep[], range: BarRange): RawColumn[] {
   return cols;
 }
 
-/** Place one column's notes: spelling, a second's head nudged aside, ledgers. */
-function placeColumn(raw: RawColumn, spelled: Map<VoicedNote, { note: string; accidental: number }>): PlacedNote[] {
+/** A step's length in beats, or undefined when the song carries none (block chords). */
+function stepBeats(s: VoicedStep | undefined): number | undefined {
+  return s && typeof s.beats === "number" && Number.isFinite(s.beats) && s.beats > 0 ? s.beats : undefined;
+}
+
+/**
+ * How long a note struck on step `i` sounds, in beats: its own step, plus every step after
+ * it that lists the same pitch as still ringing (`heldLeft` / `heldRight`), so a bass struck
+ * once and held under a roll counts for the whole bar. Undefined when the song carries no
+ * lengths.
+ */
+export function noteBeats(steps: VoicedStep[], i: number, hand: "left" | "right", pitch: string): number | undefined {
+  const own = stepBeats(steps[i]);
+  if (own === undefined) return undefined;
+  let total = own;
+  for (let j = i + 1; j < steps.length; j++) {
+    const held = hand === "right" ? steps[j].heldRight : steps[j].heldLeft;
+    const b = stepBeats(steps[j]);
+    if (b === undefined || !held?.some((n) => n.note === pitch)) break;
+    total += b;
+  }
+  return total;
+}
+
+/**
+ * Beats from each column's step to the next column's (or the bar's end), so a skipped
+ * step (a rest) adds to the note before it. Undefined unless every column's step has a length.
+ */
+function columnBeats(steps: VoicedStep[], raws: RawColumn[], range: BarRange): number[] | undefined {
+  if (!raws.length) return undefined;
+  const out: number[] = [];
+  for (let k = 0; k < raws.length; k++) {
+    const to = k + 1 < raws.length ? raws[k + 1].step : range.end + 1;
+    let sum = 0;
+    for (let i = raws[k].step; i < to; i++) sum += stepBeats(steps[i]) ?? 0;
+    if (stepBeats(steps[raws[k].step]) === undefined || sum <= 0) return undefined;
+    out.push(sum);
+  }
+  return out;
+}
+
+/**
+ * Place one column's notes: spelling, a second's head nudged aside, ledgers.
+ * Shared with Free play's staff (src/freeplay/staff-notes.ts), so one rule places
+ * a chord on both screens.
+ */
+export function placeColumn(raw: RawColumn, spelled: Map<VoicedNote, { note: string; accidental: number }>): PlacedNote[] {
   const out: PlacedNote[] = [];
   for (const hand of ["right", "left"] as const) {
     const clef = clefOf(hand);
@@ -320,10 +383,35 @@ interface DraftColumn {
   fingerLeftOff: number;
   relLeft: number;
   relRight: number;
+  /** Everything the column can draw, as boxes (x relative to the column centre, y absolute): see clearance. */
+  boxes: Box[];
+}
+
+interface Box {
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+}
+
+/**
+ * The least centre-to-centre distance at which column `b` (further right) draws clear of
+ * column `a`: for every pair of boxes that share some height, a's right edge must sit
+ * COL_GAP left of b's left edge. Boxes at different heights may overlap sideways, so a
+ * sharp tucks under the finger number of a note on another staff position.
+ */
+function clearance(a: DraftColumn, b: DraftColumn): number {
+  let need = MIN_PITCH;
+  for (const p of a.boxes) {
+    for (const q of b.boxes) {
+      if (p.t < q.b && q.t < p.b) need = Math.max(need, p.r - q.l + COL_GAP);
+    }
+  }
+  return need;
 }
 
 /** The column's own drawing, relative to its centre x: where each label column sits and how far it reaches. */
-function measureColumn(step: number, notes: PlacedNote[], fingerW: number, accW: number): DraftColumn {
+function measureColumn(step: number, notes: PlacedNote[], fingerW: number, accW: number, fingerFont: number, accFont: number): DraftColumn {
   const maxDx = Math.max(0, ...notes.map((n) => n.dx));
   const hasLeftLabel = notes.some((n) => n.fingerSide === "left");
   const hasRightLabel = notes.some((n) => n.fingerSide === "right");
@@ -333,7 +421,36 @@ function measureColumn(step: number, notes: PlacedNote[], fingerW: number, accW:
   const fingerRightOff = maxDx + RING_R + LABEL_GAP;
   const relLeft = Math.max(RING_R, hasAcc ? -accOff + accW : 0, hasLeftLabel ? -fingerLeftOff + fingerW : 0);
   const relRight = Math.max(maxDx + RING_R, hasRightLabel ? fingerRightOff + fingerW : 0);
-  return { step, notes, accOff, fingerRightOff, fingerLeftOff, relLeft, relRight };
+  const boxes: Box[] = [];
+  const yHalfFinger = fingerFont / 2;
+  const yHalfAcc = accFont / 2;
+  for (const n of notes) {
+    boxes.push({ l: n.dx - RING_R, r: n.dx + RING_R, t: n.y - RING_R, b: n.y + RING_R });
+    if (n.accidental !== "") boxes.push({ l: accOff - accW, r: accOff, t: n.y - yHalfAcc, b: n.y + yHalfAcc });
+    boxes.push(
+      n.fingerSide === "right"
+        ? { l: fingerRightOff, r: fingerRightOff + fingerW, t: n.y - yHalfFinger, b: n.y + yHalfFinger }
+        : { l: fingerLeftOff - fingerW, r: fingerLeftOff, t: n.y - yHalfFinger, b: n.y + yHalfFinger },
+    );
+  }
+  for (const hand of ["right", "left"] as const) {
+    const h = notes.filter((n) => n.hand === hand);
+    if (h.length < 2) continue; // a stack is outlined by one capsule (outlinesFor)
+    boxes.push({
+      l: Math.min(...h.map((n) => n.dx)) - RING_R,
+      r: Math.max(...h.map((n) => n.dx)) + RING_R,
+      t: Math.min(...h.map((n) => n.y)) - RING_R,
+      b: Math.max(...h.map((n) => n.y)) + RING_R,
+    });
+  }
+  return { step, notes, accOff, fingerRightOff, fingerLeftOff, relLeft, relRight, boxes };
+}
+
+/** `dist` of centre-to-centre room is needed from column `from` to column `to`. */
+interface Span {
+  from: number;
+  to: number;
+  dist: number;
 }
 
 interface Draft {
@@ -343,25 +460,54 @@ interface Draft {
   /** The chord name of each column's step, in column order. */
   labels: string[];
   columns: DraftColumn[];
-  /** Tightest column spacing that keeps every column's drawing clear of the next. */
+  /**
+   * Even bars (block chords, no lengths): every gap between columns is this, the tightest
+   * spacing that keeps every column's drawing clear of the next.
+   */
   pitchMin: number;
+  /**
+   * Timed bars (the song carries lengths): per gap, the least centre-to-centre distance to
+   * the next column (clearance, widened for chord names), and per column the room its
+   * length asks for when the page has space.
+   */
+  timed: { minGaps: number[]; ideal: number[] } | null;
+}
+
+/** The gaps between a bar's columns when the page is loosened to `t` (0 = tightest, 1 = loosest). */
+function gapsAt(d: Draft, t: number): number[] {
+  const n = Math.max(0, d.columns.length - 1);
+  if (!d.timed) return Array.from({ length: n }, () => d.pitchMin + t * PITCH_SPREAD);
+  const { minGaps, ideal } = d.timed;
+  return minGaps.map((m, k) => Math.max(m, t * ideal[k]));
 }
 
 /** Visible width of the bar's notes: first column's left edge to last column's right edge. */
-const spanAt = (d: Draft, pitch: number): number =>
-  d.columns.length ? (d.columns.length - 1) * pitch + d.columns[0].relLeft + d.columns[d.columns.length - 1].relRight : 0;
-const pitchAt = (d: Draft, t: number): number => d.pitchMin + t * PITCH_SPREAD;
-const widthAt = (d: Draft, t: number): number => Math.max(MIN_BAR, spanAt(d, pitchAt(d, t)) + 2 * CLEAR);
+const spanAt = (d: Draft, gaps: number[]): number =>
+  d.columns.length ? gaps.reduce((a, g) => a + g, 0) + d.columns[0].relLeft + d.columns[d.columns.length - 1].relRight : 0;
 
 /**
- * The column spacing a bar needs so every chord change has room for its name (placeNames
- * drops a name that does not fit, and a bar of the score can hold several chords). The
- * last column's name is not counted: spacing cannot move it off the bar line.
+ * Extra bar width so the last note of a timed bar gets the room its length asks for before
+ * the next bar's first note (split evenly over both margins, which keeps the notes centred).
  */
-function namePitch(labels: string[], columns: DraftColumn[]): number {
+function trailAt(d: Draft, t: number): number {
+  if (!d.timed || !d.columns.length) return 0;
+  const last = d.columns[d.columns.length - 1];
+  const base = last.relRight + d.columns[0].relLeft + 2 * CLEAR; // last centre to next bar's first centre, at least
+  return Math.max(0, t * d.timed.ideal[d.columns.length - 1] - base);
+}
+
+const widthAt = (d: Draft, t: number): number => Math.max(MIN_BAR, spanAt(d, gapsAt(d, t)) + 2 * CLEAR + trailAt(d, t));
+
+/**
+ * Where every chord change needs room for its name (placeNames drops a name that does not
+ * fit, and a bar of the score can hold several chords): the span from the column a name
+ * starts on to the column of the next one, and from that one to the bar's end. The last
+ * column's name is not counted: spacing cannot move it off the bar line.
+ */
+function nameSpans(labels: string[], columns: DraftColumn[]): Span[] {
   const half = (text: string) => (Math.max(1, text.length) * NAME_CHAR_W) / 2;
   const n = labels.length;
-  let need = 0;
+  const out: Span[] = [];
   let prevAt = 0;
   for (let k = 1; k < n; k++) {
     if (!labels[k] || labels[k] === labels[k - 1]) continue;
@@ -369,11 +515,44 @@ function namePitch(labels: string[], columns: DraftColumn[]): number {
     // The first name is pushed right off the bar line when it is wider than its column.
     const shift = prevAt === 0 ? Math.max(0, NAME_EDGE + half(prev) - CLEAR - columns[0].relLeft) : 0;
     // +1: a px of slack, so float rounding never tips a name that just fits into a drop.
-    need = Math.max(need, (half(prev) + half(labels[k]) + NAME_GAP + shift + 1) / (k - prevAt));
-    if (k < n - 1) need = Math.max(need, (half(labels[k]) + NAME_EDGE - CLEAR - columns[n - 1].relRight + 1) / (n - 1 - k));
+    out.push({ from: prevAt, to: k, dist: half(prev) + half(labels[k]) + NAME_GAP + shift + 1 });
+    if (k < n - 1) out.push({ from: k, to: n - 1, dist: half(labels[k]) + NAME_EDGE - CLEAR - columns[n - 1].relRight + 1 });
     prevAt = k;
   }
-  return need;
+  return out;
+}
+
+/** The uniform column spacing that satisfies every span (even bars). */
+const namePitch = (labels: string[], columns: DraftColumn[]): number =>
+  Math.max(0, ...nameSpans(labels, columns).map((s) => s.dist / (s.to - s.from)));
+
+/**
+ * Notes of one length get one gap, the widest any of them needs, so an even run (a roll
+ * of triplets) reads evenly although a sharp or a finger number crowds some of its pairs;
+ * and a longer note never gets less room than a shorter one in the same bar.
+ */
+function evenByLength(minGaps: number[], ideal: number[]): void {
+  const key = (k: number) => Math.round(ideal[k] * 1e6);
+  const lengths = [...new Set(minGaps.map((_, k) => key(k)))].sort((a, b) => a - b);
+  let floor = 0;
+  for (const len of lengths) {
+    for (let k = 0; k < minGaps.length; k++) if (key(k) === len) floor = Math.max(floor, minGaps[k]);
+    for (let k = 0; k < minGaps.length; k++) if (key(k) === len) minGaps[k] = floor;
+  }
+}
+
+/**
+ * Widen the gaps of a timed bar until every span has its room (the deficit is shared
+ * equally by the gaps inside the span). Gaps only grow, so a span met stays met.
+ */
+function satisfy(minGaps: number[], spans: Span[]): void {
+  for (const s of spans) {
+    let have = 0;
+    for (let k = s.from; k < s.to; k++) have += minGaps[k];
+    if (have >= s.dist) continue;
+    const add = (s.dist - have) / (s.to - s.from);
+    for (let k = s.from; k < s.to; k++) minGaps[k] += add;
+  }
 }
 
 /**
@@ -429,9 +608,10 @@ function layoutSystem(drafts: Draft[], perSystem: number): { bars: PlacedBar[]; 
   let x = CLEF_W;
   const bars: PlacedBar[] = drafts.map((d) => {
     const w = widthAt(d, t);
-    const pitch = pitchAt(d, t);
-    const margin = (w - spanAt(d, pitch)) / 2; // the same on both sides
+    const gaps = gapsAt(d, t);
+    const margin = (w - spanAt(d, gaps)) / 2; // the same on both sides
     const first = x + margin + (d.columns[0]?.relLeft ?? 0);
+    let cx = first;
     const bar: PlacedBar = {
       index: d.index,
       range: d.range,
@@ -440,7 +620,7 @@ function layoutSystem(drafts: Draft[], perSystem: number): { bars: PlacedBar[]; 
       x0: x,
       x1: x + w,
       columns: d.columns.map((c, k) => {
-        const cx = first + k * pitch;
+        if (k > 0) cx += gaps[k - 1];
         return {
           step: c.step,
           x: cx,
@@ -494,7 +674,8 @@ export interface LayoutOptions {
  * two stacked systems, like printed music wrapping a line. Bars in a system share
  * PAGE_BUDGET scaled to their count; a bar with more notes takes more of it, and when
  * the system is full the columns tighten (never below what keeps their drawings
- * apart), so it only grows past the budget when the notes truly need it. Each bar's
+ * apart; in a timed bar, in proportion to each note's length), so it only grows past
+ * the budget when the notes truly need it. Each bar's
  * notes are centred by what is DRAWN (rings, sharps and finger numbers included), so
  * the margin to the left bar line equals the right.
  */
@@ -523,13 +704,35 @@ export function layoutPage(
       r.notes.forEach((n, i) => spelled.set(n.note, sp[i]));
     }
     const labels = raws.map((r) => steps[r.step].name);
-    const columns = raws.map((r) => measureColumn(r.step, placeColumn(r, spelled), fingerW, accW));
+    const beats = columnBeats(steps, raws, range);
+    const columns = raws.map((r) => {
+      const placed = placeColumn(r, spelled);
+      if (beats) {
+        // A long note (half or more, counting the steps it stays in `held`) gets an open head.
+        for (const p of placed) {
+          const len = noteBeats(steps, r.step, p.hand, p.pitch);
+          if (len !== undefined && len >= OPEN_FROM_BEATS - 1e-9) p.open = true;
+        }
+      }
+      return measureColumn(r.step, placed, fingerW, accW, fingerFont, accFont);
+    });
     let pitchMin = 0;
     for (let k = 0; k + 1 < columns.length; k++) {
       pitchMin = Math.max(pitchMin, columns[k].relRight + columns[k + 1].relLeft + COL_GAP);
     }
     pitchMin = Math.max(pitchMin, namePitch(labels, columns));
-    return { index, range, name, labels, columns, pitchMin };
+    let timed: Draft["timed"] = null;
+    if (beats) {
+      const minGaps = columns.slice(1).map((c, k) => clearance(columns[k], c));
+      // A column two on can still be reached by a wide label; keep those clear too.
+      const spans: Span[] = nameSpans(labels, columns);
+      for (let k = 0; k + 2 < columns.length; k++) spans.push({ from: k, to: k + 2, dist: clearance(columns[k], columns[k + 2]) });
+      satisfy(minGaps, spans);
+      const ideal = beats.map((b) => BEAT_SPACE * Math.sqrt(b));
+      evenByLength(minGaps, ideal);
+      timed = { minGaps, ideal };
+    }
+    return { index, range, name, labels, columns, pitchMin, timed };
   });
 
   const laid: { bars: PlacedBar[]; width: number }[] = [];

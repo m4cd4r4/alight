@@ -1,8 +1,9 @@
-// Home: the glass-keys hero band (src/hero), then three doors - Lessons,
-// Theory, Play - and, under them, a Continue pill
+// Home: the glass-keys hero band (src/hero), then four doors - Lessons,
+// Theory, Songs, Free play - and, under them, a Continue pill
 // that reopens the song played last in one tap. Wordless enough for a child: big
-// drawn doors, one word each. Play opens the song picker (/songs); Theory opens
-// the guide (/theory). Strings live in home-copy.ts; styles in v2-home.css.
+// drawn doors, one word each. Songs opens the song picker (/songs); Theory opens
+// the guide (/theory); Free play opens the no-song keyboard (/free-play). Routes
+// and labels live in doors-list.ts, strings in home-copy.ts, styles in v2-home.css.
 
 import { useState } from "react";
 import { BrandMark } from "../components/BrandMark.tsx";
@@ -12,6 +13,7 @@ import type { Timeline } from "../music/timeline.ts";
 import type { Song } from "../music/types.ts";
 import { navigate } from "../router.ts";
 import { HOME_COPY } from "./home-copy.ts";
+import { DOORS_LIST } from "./doors-list.ts";
 import { AppShell } from "./AppShell.tsx";
 import { PlayIcon } from "./icons.tsx";
 import { readRecent, requestResume } from "./recent.ts";
@@ -91,8 +93,8 @@ function TheoryArt() {
   );
 }
 
-/** Play: a keyboard with one key lit for each hand. */
-function PlayArt() {
+/** Songs: a keyboard with one key lit for each hand. */
+function SongsArt() {
   const whites = [12, 39, 66, 93, 120, 147, 174, 201];
   return (
     <svg viewBox="0 0 240 180" aria-hidden="true" focusable="false">
@@ -130,11 +132,44 @@ function PlayArt() {
   );
 }
 
-const DOORS = [
-  { to: "/lessons", label: HOME_COPY.doors.lessons, Art: LessonsArt },
-  { to: "/theory", label: HOME_COPY.doors.theory, Art: TheoryArt },
-  { to: "/songs", label: HOME_COPY.doors.play, Art: PlayArt },
-];
+/** Free play: three lit keys under a chord name. No finger numbers, so it reads differently from Songs. */
+function FreePlayArt() {
+  const whites = [12, 39, 66, 93, 120, 147, 174, 201];
+  const lit = new Set([66, 120, 174]);
+  return (
+    <svg viewBox="0 0 240 180" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="v2-doors-free-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+      </defs>
+      <text x="120" y="26" textAnchor="middle" fill="var(--accent)" fontFamily="var(--font-mono, monospace)" fontSize="26" fontWeight="700">
+        C
+      </text>
+      {[66, 120, 174].map((x) => (
+        <rect key={x} x={x - 1} y="62" width="27" height="90" rx="4" fill="var(--hand-right)" filter="url(#v2-doors-free-glow)" opacity=".5" />
+      ))}
+      {whites.map((x) => (
+        <rect key={x} x={x} y="62" width="25" height="90" rx="5" fill={lit.has(x) ? "var(--hand-right)" : "#e6e3de"} />
+      ))}
+      <g fill="#151515">
+        {[29, 56, 110, 137, 164].map((x) => (
+          <rect key={x} x={x} y="62" width="16" height="52" rx="3" />
+        ))}
+        <rect x="218" y="62" width="8" height="52" rx="2" />
+      </g>
+    </svg>
+  );
+}
+
+const DOOR_ART: Record<string, () => React.ReactElement> = {
+  "/lessons": LessonsArt,
+  "/theory": TheoryArt,
+  "/songs": SongsArt,
+  "/free-play": FreePlayArt,
+};
+
+const DOORS = DOORS_LIST.map((door) => ({ ...door, Art: DOOR_ART[door.to] }));
 
 export function Doors({ onLoad }: { onLoad: LoadHandler }) {
   // Read once per visit; the write happens on the way out (a song opens).
@@ -193,6 +228,12 @@ export function Doors({ onLoad }: { onLoad: LoadHandler }) {
           </span>
         </button>
       ) : null}
+
+      <footer className="v2-doors-foot">
+        <a className="v2-source-link" href={HOME_COPY.sourceUrl} target="_blank" rel="noopener noreferrer">
+          {HOME_COPY.sourceCode}
+        </a>
+      </footer>
     </div>
     </AppShell>
   );

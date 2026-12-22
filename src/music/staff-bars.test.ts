@@ -16,6 +16,7 @@ import {
   barIndexOfStep,
   barLabel,
   barRanges,
+  BEAT_SPACE,
   CLEAR,
   CLEF_W,
   COL_GAP,
@@ -34,6 +35,8 @@ import {
   NAME_GAP,
   NAME_H,
   NOTE_REACH,
+  noteBeats,
+  OPEN_FROM_BEATS,
   RING_R,
   pageBarIndices,
   pageStart,
@@ -58,6 +61,12 @@ const step = (name: string, right: [string, number][], left: [string, number][] 
   left: left.map(([note, finger]) => ({ note, finger })),
   unparseable: false,
 });
+
+/** A song that carries note lengths (figure and broken-chord songs); block chords carry none. */
+const isTimed = (steps: VoicedStep[]): boolean => steps.some((s) => s.beats !== undefined);
+
+/** The same step with a length in beats, and optionally notes still ringing from before. */
+const timedStep = (s: VoicedStep, beats: number, extra: Partial<VoicedStep> = {}): VoicedStep => ({ ...s, beats, ...extra });
 
 // ---- Which chords are on the page --------------------------------------------
 
@@ -198,13 +207,34 @@ function checkNames(bar: PageLayout["bars"][number], label: string) {
   assert.ok(prevRight <= bar.x1 - NAME_EDGE + EPS, `${label}: bar ${bar.index} name crosses the bar line`);
 }
 
+interface DrawnBox {
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+}
+
+/** What a column draws, in page coordinates, worked out from its placed fields (rings, sharps, finger numbers, stack capsules). */
+function drawnBoxes(col: PageLayout["bars"][number]["columns"][number], page: PageLayout): DrawnBox[] {
+  const out: DrawnBox[] = [];
+  for (const n of col.notes) {
+    const cx = col.x + n.dx;
+    out.push({ l: cx - RING_R, r: cx + RING_R, t: n.y - RING_R, b: n.y + RING_R });
+    if (n.accidental) out.push({ l: col.accX - page.accW, r: col.accX, t: n.y - page.accFont / 2, b: n.y + page.accFont / 2 });
+    const [l, r] = n.fingerSide === "right" ? [col.fingerRightX, col.fingerRightX + page.fingerW] : [col.fingerLeftX - page.fingerW, col.fingerLeftX];
+    out.push({ l, r, t: n.y - page.fingerFont / 2, b: n.y + page.fingerFont / 2 });
+  }
+  for (const o of col.outlines) out.push({ l: o.x, r: o.x + o.width, t: o.y, b: o.y + o.height });
+  return out;
+}
+
 /**
  * Check one page's horizontal layout against what is actually drawn: every ring, head,
  * sharp and finger number lies inside its column's reported extent; finger numbers and
  * sharps sit outside the ring in their own columns; neighbouring columns do not touch;
  * and each bar has the same clear margin on both sides.
  */
-function checkSpacing(page: PageLayout, label: string) {
+function checkSpacing(page: PageLayout, label: string, rect = true) {
   for (const bar of page.bars) {
     let prevRight = -Infinity;
     for (const col of bar.columns) {
@@ -228,8 +258,17 @@ function checkSpacing(page: PageLayout, label: string) {
           assert.ok(lo >= col.left - EPS && hi <= col.right + EPS, `${label}: ${n.pitch} draws outside its column extent`);
         }
       }
-      assert.ok(col.left - prevRight >= COL_GAP - EPS, `${label}: bar ${bar.index} columns touch (${col.left} vs ${prevRight})`);
+      if (rect) assert.ok(col.left - prevRight >= COL_GAP - EPS, `${label}: bar ${bar.index} columns touch (${col.left} vs ${prevRight})`);
       prevRight = col.right;
+    }
+    for (let k = 0; k + 1 < bar.columns.length; k++) {
+      const a = drawnBoxes(bar.columns[k], page);
+      const b = drawnBoxes(bar.columns[k + 1], page);
+      for (const p of a) {
+        for (const q of b) {
+          if (p.t < q.b && q.t < p.b) assert.ok(q.l - p.r >= COL_GAP - EPS, `${label}: bar ${bar.index} columns ${k} and ${k + 1} draw into each other (${p.r} vs ${q.l})`);
+        }
+      }
     }
     checkNames(bar, label);
     if (bar.columns.length) {
@@ -405,7 +444,7 @@ test("every note on every page of every library song is inside the view box and 
           const page = layoutPage(v.steps, ranges, first, e);
           const label = `${entry.id} ${v.label} page ${first / BARS_PER_PAGE + 1}`;
           checkInside(page, label);
-          checkSpacing(page, label);
+          checkSpacing(page, label, !isTimed(v.steps));
         }
         pages++;
       }
@@ -532,7 +571,7 @@ test("every library page, on a desktop box and a phone box, is readable, uncropp
           assert.ok(plan.layout.fingerFont * plan.scale >= (phone ? MIN_FINGER_PX.phone : MIN_FINGER_PX.desktop) - 0.1, `${label}: finger numbers too small`);
           assert.ok(plan.layout.systems.length <= (phone ? 2 : 1));
           if (!plan.scrolls) assert.ok(plan.widthPx <= avail + 0.5, `${label}: wider than its box without scrolling`);
-          checkSpacing(plan.layout, label);
+          checkSpacing(plan.layout, label, !isTimed(v.steps));
           checkInside(plan.layout, label);
           pages++;
         }
@@ -540,6 +579,154 @@ test("every library page, on a desktop box and a phone box, is readable, uncropp
     }
   }
   assert.ok(pages > 200, `checked ${pages} pages`);
+});
+
+// ---- Rhythm: open heads and spacing by length --------------------------------------
+
+const moonlight = () => voiceFigure(LIBRARY.find((e) => e.id === "moonlight-sonata")!.song.figure!);
+
+test("noteBeats: a note counts its own step plus every step that still lists it as ringing", () => {
+  const bass = { note: "C2", finger: 5 };
+  const steps = [
+    timedStep(step("C", [["E4", 3]], [["C2", 5]]), 1),
+    timedStep(step("C", [["G4", 5]]), 1, { heldLeft: [bass] }),
+    timedStep(step("C", [["E4", 3]]), 2, { heldLeft: [bass] }),
+    timedStep(step("C", [["C5", 5]]), 1), // the bass stops ringing here
+  ];
+  assert.equal(noteBeats(steps, 0, "left", "C2"), 4);
+  assert.equal(noteBeats(steps, 0, "right", "E4"), 1);
+  assert.equal(noteBeats(steps, 2, "right", "E4"), 2);
+  assert.equal(noteBeats(steps, 0, "left", "C3"), 1, "a pitch that is not held counts only its own step");
+  assert.equal(noteBeats([step("C", [["E4", 3]])], 0, "right", "E4"), undefined, "block chords carry no lengths");
+});
+
+test("open heads: Moonlight's held bass is open, its triplets and every block chord are filled", () => {
+  const steps = moonlight();
+  const page = layoutPage(steps, barRanges(steps, 1, true), 0);
+  for (const bar of page.bars) {
+    const [first, ...rest] = bar.columns;
+    const bass = first.notes.filter((n) => n.hand === "left");
+    assert.equal(bass.length, 2);
+    for (const n of bass) assert.equal(n.open, true, `${n.pitch} rings for the whole bar`);
+    for (const n of first.notes.filter((n) => n.hand === "right")) assert.ok(!n.open, "a triplet note is short");
+    for (const col of rest) for (const n of col.notes) assert.ok(!n.open, `${n.pitch} is a short note`);
+  }
+  // Block chords carry no lengths, so nothing is drawn open.
+  const block = [step("C", [["C4", 1], ["E4", 3]], [["C3", 5]]), step("F", [["F4", 1]], [["F2", 5]])];
+  for (const bar of layoutPage(block, barRanges(block, 1, false), 0).bars) {
+    for (const col of bar.columns) for (const n of col.notes) assert.equal(n.open, undefined);
+  }
+});
+
+test("open heads: a half note opens, a quarter does not, and the rule starts at OPEN_FROM_BEATS", () => {
+  const mk = (beats: number) => [{ ...timedStep(step("C", [["E4", 3]]), beats), barStart: true }];
+  const open = (beats: number) => layoutPage(mk(beats), barRanges(mk(beats), 1, true), 0).bars[0].columns[0].notes[0].open === true;
+  assert.equal(OPEN_FROM_BEATS, 2);
+  assert.equal(open(1), false);
+  assert.equal(open(1.5), false);
+  assert.equal(open(2), true);
+  assert.equal(open(3), true);
+  assert.equal(open(4), true);
+});
+
+test("open heads: the broken-chord bass, held for the bar, is open and the notes above it are not", () => {
+  const block = voiceSong(["C", "G"], "simple");
+  const steps = voiceFigure(brokenFigure(block, 4));
+  const page = layoutPage(steps, barRanges(steps, 4, false), 0);
+  const first = page.bars[0].columns[0];
+  const left = first.notes.filter((n) => n.hand === "left");
+  assert.ok(left.length > 0);
+  for (const n of left) assert.equal(n.open, true);
+  for (const col of page.bars[0].columns.slice(1)) for (const n of col.notes.filter((n) => n.hand === "right")) assert.ok(!n.open);
+});
+
+test("spacing follows length: the room after a note grows with the square root of its beats", () => {
+  // One bar, one pitch (no sharps, no stacks), so only the lengths decide the gaps; the page has room.
+  const lens = [0.5, 1, 2, 1];
+  const steps = lens.map((b, i) => ({ ...timedStep(step("C", [["E4", 3]]), b), ...(i === 0 ? { barStart: true } : {}) }));
+  const page = layoutPage(steps, barRanges(steps, 1, true), 0);
+  const xs = page.bars[0].columns.map((c) => c.x);
+  const gap = (k: number) => xs[k + 1] - xs[k];
+  assert.ok(Math.abs(gap(0) - BEAT_SPACE * Math.sqrt(0.5)) < 1e-6, `eighth ${gap(0)}`);
+  assert.ok(Math.abs(gap(1) - BEAT_SPACE) < 1e-6, `quarter ${gap(1)}`);
+  assert.ok(Math.abs(gap(2) - BEAT_SPACE * Math.sqrt(2)) < 1e-6, `half ${gap(2)}`);
+  assert.ok(gap(0) < gap(1) && gap(1) < gap(2));
+});
+
+test("spacing follows length: equal lengths are evenly spaced even when a sharp crowds some pairs, and a tight page keeps long notes no closer than short ones", () => {
+  const steps = moonlight();
+  const page = layoutPage(steps, barRanges(steps, 1, true), 0);
+  for (const bar of page.bars) {
+    const gaps = bar.columns.slice(1).map((c, k) => c.x - bar.columns[k].x);
+    for (const g of gaps) assert.ok(Math.abs(g - gaps[0]) < 1e-9, "a roll of triplets is evenly spaced");
+  }
+  // Four crowded bars of mixed lengths share one page: never less room after a longer note.
+  const lens = [0.25, 0.5, 1, 2, 0.25, 0.5, 1, 2];
+  const mixed = Array.from({ length: 32 }, (_, i) => ({
+    ...timedStep(step("C#m", [[["C#5", "E5", "G#5", "B5"][i % 4], (i % 5) + 1]]), lens[i % 8]),
+    ...(i % 8 === 0 ? { barStart: true } : {}),
+  }));
+  const tightPage = layoutPage(mixed, barRanges(mixed, 1, true), 0);
+  for (const tight of tightPage.bars) {
+    const gaps = tight.columns.slice(1).map((c, k) => c.x - tight.columns[k].x);
+    for (let a = 0; a < gaps.length; a++) {
+      for (let b = 0; b < gaps.length; b++) if (lens[a] < lens[b]) assert.ok(gaps[a] <= gaps[b] + 1e-9, `gap after ${lens[a]} beats is wider than after ${lens[b]}`);
+    }
+  }
+  checkSpacing(tightPage, "mixed lengths", false);
+});
+
+test("a bar ending on a long note is wider than one ending on a short note, and never narrower than MIN_BAR", () => {
+  const mk = (last: number) => [
+    { ...timedStep(step("C", [["E4", 3]]), 1), barStart: true },
+    timedStep(step("C", [["G4", 5]]), last),
+  ];
+  const w = (last: number) => {
+    const bar = layoutPage(mk(last), barRanges(mk(last), 1, true), 0).bars[0];
+    return bar.x1 - bar.x0;
+  };
+  assert.ok(w(4) > w(2) && w(2) > w(1), `${w(1)} ${w(2)} ${w(4)}`);
+  assert.equal(w(0.25), MIN_BAR, "a short bar keeps the least width");
+});
+
+test("Moonlight's two bars fit the staff box at a 1280px window (box 897px) without the staff's scrollbar", () => {
+  const steps = moonlight();
+  const ranges = barRanges(steps, 1, true);
+  const ext = verticalExtent(stepYs(steps));
+  for (const avail of [897, 1100, 1400]) {
+    const plan = planPage(steps, ranges, 0, ext, avail, false);
+    assert.equal(plan.scrolls, false, `${avail}px box`);
+    assert.ok(plan.widthPx <= avail + 0.5, `${avail}px box: drawn ${plan.widthPx}px wide`);
+    assert.ok(plan.scale * LINE_GAP >= MIN_GAP_PX.desktop - EPS, "no smaller than the readable floor");
+    assert.ok(plan.layout.fingerFont * plan.scale >= MIN_FINGER_PX.desktop - 0.1, "finger numbers keep their size");
+    checkSpacing(plan.layout, `moonlight ${avail}`, false);
+  }
+  // The content is 715 units wide: it fits whenever the box is at least that many units at the floor scale.
+  const floorWidth = planPage(steps, ranges, 0, ext, 897, false).layout.width * (MIN_GAP_PX.desktop / LINE_GAP);
+  assert.ok(floorWidth <= 897, `needs ${floorWidth}px at the floor scale`);
+  // The scroller stays for genuinely long content: a 24-note bar of mixed pitches in a phone box.
+  const long = Array.from({ length: 24 }, (_, i) => ({ ...timedStep(step("C#m", [[["C#5", "E5", "G#5", "B5"][i % 4], (i % 5) + 1]]), 0.5), ...(i === 0 ? { barStart: true } : {}) }));
+  assert.equal(planPage(long, barRanges(long, 1, true), 0, undefined, 350, true).scrolls, true);
+});
+
+test("every figure song: a head is open exactly when its note sounds two beats or more", () => {
+  let timedPages = 0;
+  for (const entry of LIBRARY) {
+    if (!entry.song.figure?.length) continue;
+    const steps = voiceFigure(entry.song.figure);
+    const ranges = barRanges(steps, 1, true);
+    for (let first = 0; first < ranges.length; first += BARS_PER_PAGE) {
+      const page = layoutPage(steps, ranges, first);
+      for (const bar of page.bars) {
+        for (const col of bar.columns) for (const n of col.notes) {
+          const len = noteBeats(steps, col.step, n.hand, n.pitch)!;
+          assert.equal(n.open === true, len >= OPEN_FROM_BEATS - 1e-9, `${entry.id} bar ${bar.index + 1} ${n.pitch}: ${len} beats`);
+        }
+      }
+      timedPages++;
+    }
+  }
+  assert.ok(timedPages >= 5);
 });
 
 // ---- Words for screen readers ---------------------------------------------------

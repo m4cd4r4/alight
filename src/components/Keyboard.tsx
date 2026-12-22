@@ -13,7 +13,7 @@ type StyleWithVars = CSSProperties & Record<`--${string}`, string>;
 // A screen-reader-friendly key name, e.g. "C sharp 4" (the raw "C#4" reads
 // unpredictably). Keys are the primary interactive surface of a kids' app, so a
 // playable key must announce what pressing it does (V1 review 5).
-function spokenNote(name: string): string {
+export function spokenNote(name: string): string {
   const letter = pitchClassOf(name);
   const spelled = letter.includes("#") ? `${letter[0]} sharp` : letter;
   return `${spelled} ${octaveOf(name)}`;

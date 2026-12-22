@@ -25,11 +25,11 @@ pictures. Developers: **[the developer guide](docs/developer-guide.md)**.
 
 ### Home
 
-A row of glass piano keys you can play, and three doors under it: Lessons, Theory and Play. A Continue pill reopens the
-song you played last at the chord you reached. The Play door opens the song picker, with search, your songs and the song
-shelves.
+A row of glass piano keys you can play, and four doors under it: Lessons, Theory, Songs and Free play. A Continue pill reopens the
+song you played last at the chord you reached. The Songs door opens the song picker, with search, your songs and the song
+shelves. The Free play door opens a screen with no song: play any notes and see them on the keys and a staff, with the chord named.
 
-![Home: the glass piano keys, the three doors and the Continue pill](docs/img/home.jpg)
+![Home: the glass piano keys, the four doors and the Continue pill](docs/img/home.jpg)
 
 How each part works: [Home in the user guide](docs/user-guide.md#home).
 

@@ -13,7 +13,7 @@ const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, 
 
 // Conventional major-key tonic spellings by pitch class (favours common keys:
 // sharps up to F#, flats for the rest), used when we only know the key as a PC.
-const MAJOR_TONIC_NAME = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+export const MAJOR_TONIC_NAME = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
 // Semitone offsets and triad qualities of the major scale degrees.
 const SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
