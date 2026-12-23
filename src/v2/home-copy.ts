@@ -41,7 +41,9 @@ export const HOME_COPY = {
   /** Quiet footer link on Home to the public repository (AGPL-3.0 section 13: a hosted copy offers its source). */
   sourceCode: "Source code",
   sourceUrl: "https://github.com/m4cd4r4/alight",
-  /** Lessons card position, e.g. "Lesson 3 of 7". */
+  /** Lessons card position, e.g. "Lesson 3 of 18". */
   chordOf: (n: number, total: number) => `Chord ${n} of ${total}`,
   lessonOf: (n: number, total: number) => `Lesson ${n} of ${total}`,
+  /** The same card once every lesson is done. */
+  allLessons: "All lessons",
 } as const;

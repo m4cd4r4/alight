@@ -24,6 +24,14 @@ test("beginner voicing always produces a 3-note root-position chord", () => {
   }
 });
 
+test("right-hand triads: 1-2-5 when the wide gap is on top, else 1-3-5", () => {
+  const steps = voiceSong(["C", "F", "C", "G", "C", "Am"], "simple");
+  assert.deepEqual(
+    steps.slice(0, 6).map((s) => [s.right.map((n) => n.note).join("-"), s.right.map((n) => n.finger).join("-")]),
+    [["C4-E4-G4", "1-3-5"], ["C4-F4-A4", "1-3-5"], ["C4-E4-G4", "1-3-5"], ["B3-D4-G4", "1-2-5"], ["C4-E4-G4", "1-3-5"], ["C4-E4-A4", "1-2-5"]],
+  );
+});
+
 test("simple and full voicings are unchanged by the beginner addition", () => {
   assert.equal(voiceSong(["Cmaj7"], "simple")[0].right.length, 3, "simple keeps 3 notes");
   assert.equal(voiceSong(["Cmaj7"], "full")[0].right.length, 4, "full keeps all notes");

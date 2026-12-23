@@ -15,47 +15,76 @@ const LEFT_FINGERS: Record<number, number[]> = {
   3: [5, 3, 1],
   4: [5, 3, 2, 1],
 };
-const SECOND_INVERSION_FINGERS = [5, 2, 1];
+/** The wide gap at the bottom (C-F-A): the pointer finger takes the middle note. */
+const WIDE_BOTTOM_FINGERS = [5, 2, 1];
 
-/** Close position above a bass in C2-B2: the bass, then each tone just above it. */
-function closeAbove(bassChroma: number, tones: number[]): number[] {
-  const bass = LEFT_HAND.loMidi + ((((bassChroma - LEFT_HAND.loMidi) % 12) + 12) % 12);
-  const above = tones
-    .filter((c) => c !== bassChroma)
-    .map((c) => bass + ((((c - bassChroma) % 12) + 12) % 12));
-  return [bass, ...above].sort((a, b) => a - b);
+// A root-position chord on C2 blurs, and D2 and Eb2 are borderline; from E2 up they measure
+// clear (docs/lessons/PROJECT-PLAN.md). So C, D and Eb sit an octave higher: C3-E3-G3, next
+// to F2-A2-C3 and G2-B2-D3.
+const CLEAR_BASS = 40;
+/** Bb3: the highest note an added chord may reach. */
+const CHORD_TOP = 58;
+
+/** Close position on `bass`: the bass, then each other tone just above it. */
+function closeAbove(bass: number, tones: number[]): number[] {
+  const above = tones.map((c) => (((c - bass) % 12) + 12) % 12).filter((up) => up > 0);
+  return [bass, ...above.map((up) => bass + up)].sort((a, b) => a - b);
+}
+
+/** Every close shape in the added chord's span with one of `basses` (note classes) at the bottom, low to high. */
+function shapesOn(basses: number[], tones: number[]): number[][] {
+  const out: number[][] = [];
+  for (let bass = LEFT_HAND.loMidi; bass <= CHORD_TOP; bass++) {
+    if (!basses.includes(bass % 12)) continue;
+    const midis = closeAbove(bass, tones);
+    if (midis[midis.length - 1] <= CHORD_TOP) out.push(midis);
+  }
+  return out;
 }
 
 /**
  * The left-hand chord for a harmony label: the first three chord tones (root,
- * third, fifth; sevenths and extensions left out) in close position inside the
- * left-hand window (C2-E3). Root position when it fits, else the inversion that
- * does (B and Bb chords). A slash bass ("E/B") is always the lowest note.
+ * third, fifth; sevenths and extensions left out) in close position, the root lowest,
+ * as low as is still clear (CLEAR_BASS). `below` is the lowest note the tune plays over
+ * it: where the chord would reach it, the highest clear inversion under the tune is used
+ * instead. A slash bass ("E/B") is always the lowest note.
  * Unparseable or empty labels give no notes.
  */
-export function leftHandChord(label: string): FigureNote[] {
+export function leftHandChord(label: string, below = Infinity): FigureNote[] {
   const [chordPart, bassPart] = label.split("/");
   const chord = Chord.get(chordPart);
   if (chord.empty || !chord.tonic || chord.notes.length === 0) return [];
   const tones = chord.notes.slice(0, 3).map((n) => Note.chroma(n));
-  if (bassPart) {
-    const slash = Note.chroma(bassPart);
-    if (slash == null || Number.isNaN(slash)) return [];
-    // The bass is fixed, so tones that would rise past E3 are left out.
-    return withFingers(closeAbove(slash, tones).filter((m) => m <= LEFT_HAND.hiMidi), false);
-  }
-  for (let inv = 0; inv < tones.length; inv++) {
-    const midis = closeAbove(tones[inv], tones);
-    if (midis[midis.length - 1] <= LEFT_HAND.hiMidi) return withFingers(midis, inv === 2);
-  }
-  return withFingers(closeAbove(tones[0], tones), false);
+  const bass = bassPart ? Note.chroma(bassPart) : tones[0];
+  if (bass == null || Number.isNaN(bass)) return [];
+  const under = (m: number[]) => m[m.length - 1] < below;
+  const clear = (m: number[]) => m[0] >= CLEAR_BASS;
+  const own = shapesOn([bass], tones);
+  const inversions = bassPart ? own : shapesOn(tones, tones);
+  return withFingers(
+    own.find((m) => under(m) && clear(m)) ??
+      inversions.filter((m) => under(m) && clear(m)).pop() ??
+      inversions.filter(under).pop() ??
+      inversions[0], // a tune lower than every shape: the lowest shape crosses it least
+  );
 }
 
-function withFingers(midis: number[], secondInversion: boolean): FigureNote[] {
-  const fingers = secondInversion && midis.length === 3
-    ? SECOND_INVERSION_FINGERS
-    : LEFT_FINGERS[midis.length] ?? LEFT_FINGERS[4];
+function withFingers(midis: number[]): FigureNote[] {
+  const wideBottom = midis.length === 3 && midis[1] - midis[0] >= 5 && midis[1] - midis[0] > midis[2] - midis[1];
+  const fingers = wideBottom ? WIDE_BOTTOM_FINGERS : (LEFT_FINGERS[midis.length] ?? LEFT_FINGERS[4]);
   return midis.map((m, i) => ({ note: Note.fromMidiSharps(m), hand: "left", finger: fingers[i] }));
+}
+
+/** For each label, the lowest right-hand note played or held while it lasts, anywhere in the figure. */
+function lowestOver(figure: NoteEvent[]): Map<string, number> {
+  const low = new Map<string, number>();
+  for (const ev of figure) {
+    for (const n of [...ev.struck, ...(ev.held ?? [])]) {
+      const m = n.hand === "right" ? Note.midi(n.note) : null;
+      if (m != null) low.set(ev.label ?? "", Math.min(low.get(ev.label ?? "") ?? Infinity, m));
+    }
+  }
+  return low;
 }
 
 const hasLeft = (ev: NoteEvent): boolean =>
@@ -68,6 +97,7 @@ const hasLeft = (ev: NoteEvent): boolean =>
  * harmony changes and then ringing for as long as it lasts.
  */
 export function accompanyFigure(figure: NoteEvent[], everyBar = false): NoteEvent[] {
+  const low = lowestOver(figure); // one shape for each chord in a song
   let ringing: FigureNote[] = [];
   let ringingLabel: string | null = null;
   return figure.map((ev) => {
@@ -78,7 +108,7 @@ export function accompanyFigure(figure: NoteEvent[], everyBar = false): NoteEven
     }
     const label = ev.label ?? "";
     if (label !== ringingLabel || (everyBar && ev.barStart)) {
-      ringing = label !== ringingLabel ? leftHandChord(label) : ringing;
+      ringing = label !== ringingLabel ? leftHandChord(label, low.get(label)) : ringing;
       ringingLabel = label;
       return ringing.length ? { ...ev, struck: [...ringing, ...ev.struck] } : ev;
     }

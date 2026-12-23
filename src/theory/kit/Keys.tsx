@@ -4,7 +4,7 @@
 // number at once. Styles are in src/styles/v2-theory.css (.th-key*).
 
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { HeroRange } from "../../hero/keys.ts";
+import type { Hand, HeroRange } from "../../hero/keys.ts";
 import {
   BLACK_H,
   BLACK_W,
@@ -51,6 +51,8 @@ export interface KeysProps {
   /** Set when a parent measures the column for several pictures at once. */
   narrow?: boolean;
   states?: Readonly<Record<number, KeyState>>;
+  /** The hand that plays a key, where its pitch would say the other one. */
+  hands?: Readonly<Record<number, Hand>>;
   /** Text on a key, by midi number. */
   names?: Readonly<Record<number, string>>;
   nameColor?: string;
@@ -94,6 +96,7 @@ export function Keys({
   narrowRange,
   narrow: narrowProp,
   states,
+  hands,
   names,
   nameColor,
   pairs,
@@ -232,7 +235,7 @@ export function Keys({
       <g
         key={k.midi}
         className="th-key"
-        data-hand={k.hand}
+        data-hand={hands?.[k.midi] ?? k.hand}
         data-black={k.black || undefined}
         data-state={state}
         data-down={isDown || undefined}

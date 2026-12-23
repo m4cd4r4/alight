@@ -49,6 +49,23 @@ export function rangeFor(bandWidth: number): HeroRange {
 }
 
 /**
+ * The key on screen that stands for `midi`. A note on the board is its own key.
+ * A note past either end lights the same note name in the octave at that end, so
+ * every key of a bigger MIDI keyboard shows: on the two-octave board, notes above
+ * it land right of middle C (a high C on the top C) and notes below it land left.
+ */
+export function shownKey(midi: number, { low, high }: HeroRange): number {
+  if (midi > high) return high - ((((high - midi) % 12) + 12) % 12);
+  if (midi < low) return low + ((((midi - low) % 12) + 12) % 12);
+  return midi;
+}
+
+/** The keys to light for the notes held now. Two notes can share one key. */
+export function shownKeys(held: Iterable<number>, range: HeroRange): Set<number> {
+  return new Set(Array.from(held, (m) => shownKey(m, range)));
+}
+
+/**
  * The keys from `low` to `high` inclusive. Both ends must be white keys. Black
  * keys sit on the boundary between their two white neighbours. A key whose
  * centre is left of the keyboard's middle is a left-hand key; the middle key
@@ -94,13 +111,14 @@ const CODE_OFFSETS: Record<string, number> = {
 
 /**
  * The MIDI note a computer key plays on this range, or null when the key is not
- * mapped or would land off the visible keyboard.
+ * mapped or would land off the visible keyboard. A range that does not start on
+ * a C keeps the two-octave board's places, so Q is still Middle C.
  */
 export function midiForCode(code: string, range: HeroRange): number | null {
   const offset = CODE_OFFSETS[code];
   if (offset === undefined) return null;
-  const midi = range.low + offset;
-  return midi <= range.high ? midi : null;
+  const midi = (range.low % 12 === 0 ? range.low : WIDE_RANGE.low) + offset;
+  return midi >= range.low && midi <= range.high ? midi : null;
 }
 
 /**

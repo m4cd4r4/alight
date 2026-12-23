@@ -9,8 +9,9 @@
 
 import { Note } from "tonal";
 import { computeChroma, type ChromaOptions } from "../../../src/mic/chroma.ts";
-import { createMatcher, pitchClassIndex, type MatchConfig, type MatchResult } from "../../../src/mic/match.ts";
+import { createMatcher, pitchClassIndex, SINGLE_NOTE, type MatchConfig, type MatchResult } from "../../../src/mic/match.ts";
 import { rng } from "../../../src/mic/synth.ts";
+import { MIC_REST_MS } from "../../../src/lessons/course/walk.ts";
 import { createRoom, CONDITIONS, type RoomSim } from "./room.ts";
 import type { Layer, PianoSource } from "./sources.ts";
 
@@ -355,7 +356,7 @@ function scoreSegment(trial: OpenTrial, seg: SegmentSpec, frames: Frame[]): Segm
 
 /**
  * Plays a lesson's notes the way a child follows the lit key: strike, wait for
- * the app to accept it (a correct mic onset, as LessonView does), then after a
+ * the app to accept it (a correct mic onset, as PartView does), then after a
  * reaction time strike the next one. No acceptance within 1.6 s = strike the
  * same key again (up to 3 tries), then the note counts as failed and the
  * runner moves on (as a child tapping the screen would).
@@ -365,8 +366,8 @@ export function runLesson(trial: LessonTrial, source: PianoSource, tuning: Tunin
   const seconds = ROOM_S + trial.notes.length * 5.5 + 2;
   const sim = createRoom(cond, seconds, SR, trial.seed, trial.humHz);
   const r = rng(trial.seed ^ 0x2545f491);
-  const matcher = createMatcher(tuning.match);
-  const LOCK_S = 0.36; // LessonView ignores presses while the "correct" flash settles
+  const matcher = createMatcher({ ...SINGLE_NOTE, ...tuning.match });
+  const LOCK_S = MIC_REST_MS / 1000;
   const out: LessonNoteScore[] = [];
 
   let idx = 0;

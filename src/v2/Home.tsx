@@ -8,8 +8,11 @@
 import { useState } from "react";
 import { BrandMark } from "../components/BrandMark.tsx";
 import { LIBRARY } from "../data/library.ts";
-import { UNITS } from "../data/lessons.ts";
-import { getProgress, nextUpId } from "../lessons/progress.ts";
+import { HOME as LESSONS_HOME, pathOf } from "../lessons/course/address.ts";
+import { LESSONS } from "../lessons/course/content.ts";
+import { MAP_LESSONS } from "../lessons/course/map.ts";
+import { nextLesson } from "../lessons/course/progress.ts";
+import { readPlaces } from "../lessons/course/store.ts";
 import type { Timeline } from "../music/timeline.ts";
 import type { Song } from "../music/types.ts";
 import { navigate } from "../router.ts";
@@ -46,11 +49,8 @@ function goLink(to: string) {
 export function Home({ onLoad }: { onLoad: LoadHandler }) {
   // Read once per visit to Home; every write happens on the way out (a song opens).
   const [recent] = useState(readRecent);
-  const [lesson] = useState(() => {
-    const id = nextUpId(getProgress());
-    const i = Math.max(0, UNITS.findIndex((u) => u.id === id));
-    return { id: UNITS[i].id, n: i + 1, title: UNITS[i].title };
-  });
+  const [lesson] = useState(() => nextLesson(LESSONS, readPlaces()));
+  const lessonPath = lesson ? pathOf(lesson.id) : LESSONS_HOME;
   const resume = resumable(recent, LIBRARY);
 
   return (
@@ -105,11 +105,11 @@ export function Home({ onLoad }: { onLoad: LoadHandler }) {
               </span>
             </button>
           ) : null}
-          <a className="v2-home-card" href={`/lessons/${lesson.id}`} onClick={goLink(`/lessons/${lesson.id}`)}>
+          <a className="v2-home-card" href={lessonPath} onClick={goLink(lessonPath)}>
             <span className="v2-home-card-text">
               <span className="v2-home-card-label">{HOME_COPY.lessons}</span>
-              <span className="v2-home-card-title">{HOME_COPY.lessonOf(lesson.n, UNITS.length)}</span>
-              <span className="v2-home-card-sub">{lesson.title}</span>
+              <span className="v2-home-card-title">{lesson ? HOME_COPY.lessonOf(lesson.n, MAP_LESSONS.length) : HOME_COPY.allLessons}</span>
+              {lesson ? <span className="v2-home-card-sub">{lesson.title}</span> : null}
             </span>
             <span className="v2-home-card-go" aria-hidden="true">
               <ArrowIcon />

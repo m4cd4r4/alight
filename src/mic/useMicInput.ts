@@ -25,7 +25,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Note } from "tonal";
 import { getGraph, unlock } from "../audio/context.ts";
 import { computeChroma } from "./chroma.ts";
-import { createMatcher, keyForPitchClass, pitchClassIndex, toPlayedNotes, type KeyRange } from "./match.ts";
+import { createMatcher, keyForPitchClass, pitchClassIndex, toPlayedNotes, type KeyRange, type MatchConfig } from "./match.ts";
 
 export type MicStatus = "unsupported" | "idle" | "requesting" | "ready" | "denied";
 
@@ -72,8 +72,9 @@ interface Live {
 /**
  * @param target the notes the app is asking for right now (e.g. PlayView's nowNotes).
  * @param ranges the keyboard range(s) on screen, for placing a wrong-note key.
+ * @param config matcher settings, read when the mic opens (SINGLE_NOTE for one note at a time).
  */
-export function useMicInput(target: readonly string[], ranges: readonly KeyRange[]): MicInput {
+export function useMicInput(target: readonly string[], ranges: readonly KeyRange[], config?: Partial<MatchConfig>): MicInput {
   const [status, setStatus] = useState<MicStatus>(() => (isSupported() ? "idle" : "unsupported"));
   const [calibrating, setCalibrating] = useState(false);
   const [heldNotes, setHeldNotes] = useState<ReadonlySet<string>>(() => new Set());
@@ -82,6 +83,8 @@ export function useMicInput(target: readonly string[], ranges: readonly KeyRange
   targetRef.current = target;
   const rangesRef = useRef(ranges);
   rangesRef.current = ranges;
+  const configRef = useRef(config);
+  configRef.current = config;
 
   const liveRef = useRef<Live | null>(null);
   // Bumped on every connect/disconnect so a getUserMedia that resolves after
@@ -162,7 +165,7 @@ export function useMicInput(target: readonly string[], ranges: readonly KeyRange
           // Analyser only: deliberately NOT connected to ctx.destination.
           source.connect(analyser);
           const buf = new Float32Array(new ArrayBuffer(FFT_SIZE * 4));
-          const matcher = createMatcher();
+          const matcher = createMatcher(configRef.current);
           calibratingRef.current = true;
           setCalibrating(true);
           const tick = () => {

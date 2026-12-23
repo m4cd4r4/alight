@@ -46,8 +46,7 @@ test("foldInto moves a note by octaves into the span", () => {
   assert.equal(foldInto("A#1", "C3", "C5"), "A#3");
 });
 
-test("foldInto onto a lesson's keys: a small keyboard's octave still scores", () => {
-  // Most lessons show C4 to C5; the left-hand lesson shows C3 to G3.
+test("foldInto onto one octave or less: a small keyboard's octave still scores", () => {
   assert.equal(foldInto("C3", "C4", "C5"), "C4");
   assert.equal(foldInto("E3", "C4", "C5"), "E4");
   assert.equal(foldInto("C6", "C4", "C5"), "C5");

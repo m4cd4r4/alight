@@ -30,13 +30,15 @@ export function formCell(id: string): string {
   return parts.join(", ") + (f.versesUrl && verses > 1 ? ` (${link("source", f.versesUrl)})` : "");
 }
 
-/** The pieces the Lessons reward screens play. Melody notes only; no lyric text is shipped. */
+/** The tunes the Lessons teach. */
 const LESSON_PIECES: { title: string; basis: string; url: string }[] = [
   { title: "Hot Cross Buns", basis: "Traditional English street cry; published before 1930.", url: "https://en.wikipedia.org/wiki/Hot_Cross_Buns" },
   { title: "Au Clair de la Lune", basis: "Traditional French song, 18th century.", url: "https://en.wikipedia.org/wiki/Au_Clair_de_la_Lune" },
   { title: "Lightly Row", basis: "Traditional German melody (Haenschen klein), 19th century; English text printed 1847.", url: "https://hymnary.org/text/lightly_row_lightly_rowoer_the_glassy_wa" },
   { title: "Mary Had a Little Lamb", basis: "Sarah Josepha Hale d. 1879, published 1830.", url: "https://en.wikipedia.org/wiki/Mary_Had_a_Little_Lamb" },
   { title: "Ode to Joy", basis: "Beethoven d. 1827, published 1824.", url: "https://en.wikipedia.org/wiki/Ode_to_Joy" },
+  { title: "London Bridge Is Falling Down", basis: "Traditional; this tune printed 1879.", url: "https://en.wikipedia.org/wiki/London_Bridge_Is_Falling_Down" },
+  { title: "Jingle Bells (refrain)", basis: "James Lord Pierpont d. 1893; this refrain recorded by 1898.", url: "https://en.wikipedia.org/wiki/Jingle_Bells" },
 ];
 
 export function renderSourcesMarkdown(): string {
@@ -48,7 +50,7 @@ export function renderSourcesMarkdown(): string {
   lines.push("- Australia: the author died before 1955 (life plus 70 years), or the work is traditional or anonymous.");
   lines.push("- United States: the text was published before 1930.");
   lines.push("- A lyric ships only when a public-domain printing of that text, or a close match, was found and the author meets both rules. Otherwise the song ships without words.");
-  lines.push("- Chord progressions are not copyrightable. Melody notation is bundled only for the classical pieces that play note by note, each transcribed from a public-domain score of the work, and for the Lessons pieces. No recording, and no lyric outside this table, is bundled.");
+  lines.push("- Chord progressions are not copyrightable. Melody notation is bundled only for the classical pieces that play note by note, each transcribed from a public-domain score of the work, and for the Lessons pieces. No recording is bundled, and no lyric outside this table and the words under the Lessons tunes.");
   lines.push("");
 
   const ships = LIBRARY_SOURCES.filter((r) => r.lyricsUrl);
@@ -82,7 +84,7 @@ export function renderSourcesMarkdown(): string {
   lines.push("");
   lines.push("## Lessons pieces");
   lines.push("");
-  lines.push("The Lessons units end on a short melody played note by note. No lyric text is shipped for any of them.");
+  lines.push("The tunes in the Lessons, written out note by note. Some show their traditional words under the notes.");
   lines.push("");
   lines.push("| Piece | Public-domain basis | Source |");
   lines.push("|---|---|---|");

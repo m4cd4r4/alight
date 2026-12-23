@@ -15,6 +15,11 @@ export const MAX_LAG_MS = 200;
 /** A run is steady at this share of targets on the beat, with few stray presses. */
 export const STEADY_SHARE = 0.8;
 export const STRAY_SHARE = 0.25;
+/**
+ * The most the notes that landed may wander, on average, and still be steady, in
+ * ms. The share alone passed presses up to 190 ms out at 72 to the minute.
+ */
+export const MAX_SPREAD_MS = 80;
 
 /** One press, in ms from the first beat. */
 export interface Press {
@@ -28,6 +33,8 @@ export interface Judged {
   on: number;
   /** Presses that matched nothing. */
   stray: number;
+  /** How far the notes that landed were from their beat, on average, in ms. */
+  spread: number;
   steady: boolean;
 }
 
@@ -64,6 +71,7 @@ export function toleranceAt(targets: readonly Target[], i: number): number {
 export function judgeRun(targets: readonly Target[], presses: readonly Press[], beatMs: number): Judged {
   const lag = lagOf(targets, presses, beatMs);
   const used = new Set<number>();
+  const offs: number[] = [];
   const hits = targets.map((t, i) => {
     const within = toleranceAt(targets, i) * beatMs + 1e-6;
     let all = true;
@@ -78,16 +86,42 @@ export function judgeRun(targets: readonly Target[], presses: readonly Press[], 
           bestD = d;
         }
       });
-      if (best >= 0) used.add(best);
-      else all = false;
+      if (best >= 0) {
+        used.add(best);
+        offs.push(bestD);
+      } else all = false;
     }
     return all;
   });
   const on = hits.filter(Boolean).length;
   const stray = presses.length - used.size;
   const asked = targets.reduce((n, t) => n + t.notes.length, 0);
-  const steady = targets.length > 0 && on / targets.length >= STEADY_SHARE && stray <= asked * STRAY_SHARE;
-  return { hits, on, stray, steady };
+  const spread = offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : 0;
+  const steady =
+    targets.length > 0 && on / targets.length >= STEADY_SHARE && stray <= asked * STRAY_SHARE && spread <= MAX_SPREAD_MS;
+  return { hits, on, stray, spread, steady };
+}
+
+/** A bar needs this many notes to be worth practising alone. */
+const NOTES_TO_PRACTISE = 3;
+
+/** The bar with the most notes missed, or null when none was missed or its bars are too short to practise. */
+export function weakestBar(targets: readonly Target[], hits: readonly boolean[], barLen: number): number | null {
+  const bars = new Map<number, { notes: number; missed: number }>();
+  targets.forEach((t, i) => {
+    const bar = Math.floor(t.start / barLen + 1e-9);
+    const b = bars.get(bar) ?? { notes: 0, missed: 0 };
+    bars.set(bar, { notes: b.notes + 1, missed: b.missed + (hits[i] ? 0 : 1) });
+  });
+  let worst: number | null = null;
+  let most = 0;
+  for (const [bar, b] of bars) {
+    if (b.notes >= NOTES_TO_PRACTISE && b.missed > most) {
+      worst = bar;
+      most = b.missed;
+    }
+  }
+  return worst;
 }
 
 /**

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.0
+
+- **New Lessons**: a piano course for beginners of any age replaces the seven children's lessons. Lessons 1 to 11 of 18
+  are ready, from finding a C to playing Jingle Bells from its chord names. Most lessons play you a tune, wait while
+  you find the keys, then have you play it with the beat and with no light.
+- **Your own piano in Lessons**: a MIDI keyboard connects by itself and can run the whole lesson. On a piano with no
+  cable, the microphone checks single notes, and you check your own chords.
+- Stars from the old lessons are not carried over.
+- **Home follows every octave**: a key played on a MIDI keyboard lights the glass keys whatever its octave. On a wide
+  screen, notes below Middle C light on the left side, and the rest on the right.
+- **Clearer left-hand chords in Songs**: the chords added under a tune no longer use the lowest, muddiest C, D and
+  E flat chords.
+- **Fingering**: chords with a wide gap at the top, such as G played B-D-G, show fingers 1, 2 and 5.
+
 ## 1.2.0
 
 - **Ode to Joy plays its real melody**: the whole 16-bar tune in the right hand, with chords in the left hand under it,

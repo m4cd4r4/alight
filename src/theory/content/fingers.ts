@@ -64,11 +64,11 @@ export const FINGERS: TheoryPage = {
       id: "fingers.chords",
       heading: "Fingers for chords",
       text: [
-        "Right-hand chords use fingers 1, 3 and 5.",
+        "Most right-hand chords use fingers 1, 3 and 5.",
         "Fingers 2 and 4 wait above the keys you skip.",
         "In Play, the left hand plays its low note with finger 5.",
       ],
-      more: "With Voicing set to Full, a four-note chord uses fingers 1, 2, 4 and 5.",
+      more: "When the wide gap is on top, as in B, D, G, use fingers 1, 2 and 5. With Voicing set to Full, a four-note chord uses fingers 1, 2, 4 and 5.",
       picture: "fingers.chords.pic",
       alt: "A C chord with fingers 1, 3 and 5 of the right hand and finger 5 of the left hand.",
     },

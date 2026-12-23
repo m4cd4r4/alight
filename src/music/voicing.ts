@@ -25,6 +25,18 @@ const RIGHT_FINGERS: Record<number, number[]> = {
   4: [1, 2, 4, 5],
   5: [1, 2, 3, 4, 5],
 };
+// The usual fingering when the wide gap is on top: a first-inversion triad (B-D-G, C-E-A).
+const WIDE_TOP_FINGERS = [1, 2, 5];
+
+/** Right-hand fingers for a voicing, low to high. */
+function rightFingers(midis: number[]): number[] {
+  if (midis.length === 3) {
+    const lower = midis[1] - midis[0];
+    const upper = midis[2] - midis[1];
+    if (upper >= 5 && upper > lower) return WIDE_TOP_FINGERS;
+  }
+  return RIGHT_FINGERS[midis.length] ?? RIGHT_FINGERS[5];
+}
 
 const INVERSION_LABELS = [
   null, // root position
@@ -185,7 +197,7 @@ export function voiceSong(chords: string[], voicing: Voicing): VoicedStep[] {
 
     const rightMidis = voiceRight(toneChromas, prevRight);
     prevRight = rightMidis;
-    const right = withFingers(rightMidis, RIGHT_FINGERS[rightMidis.length] ?? RIGHT_FINGERS[5]);
+    const right = withFingers(rightMidis, rightFingers(rightMidis));
 
     steps.push({ name: symbol, inversion, left, right, unparseable: false });
   }

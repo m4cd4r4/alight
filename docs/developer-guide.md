@@ -47,7 +47,7 @@ Other scripts:
 | `npm run helper` | Starts the local helper by itself |
 | `npm run alight` | Starts the helper and Vite together, see below |
 | `npm run library:sources` | Rewrites `docs/library/SOURCES.md` from `src/data/library-sources.ts` |
-| `npm run voice:manifest` | Lists every line Robin says in Lessons and the file name its recording must have |
+| `npm run voice:manifest` | Lists every instruction in Lessons and the file name its recording must have |
 | `npm run check:public-bundle` | Builds the hosted build and checks it holds no full-app code |
 | `npm run mic:fixtures`, `npm run mic:eval:beginner` | Download public piano recordings and run the microphone accuracy evaluation |
 
@@ -247,8 +247,8 @@ npm test
 `npm test` runs Node's built-in test runner (`node --test`) over the unit tests listed in the `test` script. There is no
 test framework to install. The tests cover the chord parser, voicing, transposition, the staff and four-bar staff geometry, broken chords and left-hand chords under a
 melody, song forms (verses, parts and time signatures), the song library and its source table, the audio scheduler,
-play-along timing, the Home hero's keys, chord naming, the Free play held notes and staff spelling, the note-name display, the Play feature reveal, the Theory pages and pictures, Lessons (stars, the fading
-light, the beat strand and the voice lines), the microphone and MIDI scoring including small keyboards, the helper and its
+play-along timing, the Home hero's keys, chord naming, the Free play held notes and staff spelling, the note-name display, the Play feature reveal, the Theory pages and pictures, Lessons (the
+course content, the walk through a part, timing, progress and the voice lines), the microphone and MIDI scoring including small keyboards, the helper and its
 cache, the api functions, the gate and the build switches.
 
 Other checks:
@@ -273,9 +273,9 @@ Other checks:
 | `src/hero/` | The glass piano keys above Home's doors. A still picture paints first and the three.js scene (`scene.ts`) loads on the visitor's first move, touch or key. `HeroStatic.tsx` draws a flat version without WebGL, and `keys.ts` maps computer keys to notes |
 | `src/freeplay/` | The Free play screen. `FreePlay.tsx` is the screen and `FreePlayStaff.tsx` draws its staff. `held.ts` is the pure state of the notes held (per source: MIDI, pointer, computer keys), the chord kept on screen and the left and right hand split. `staff-notes.ts` turns the held notes into grand-staff notes and spells them by the chord name, and `keyLabels` spells the lit key labels the same way. `copy.ts` holds every string on the screen |
 | `src/theory/` | The Theory guide: the route and reader, the five pages as data (`content/`), the pictures and the models they draw from (`pictures/`, `kit/`), and the book icon |
-| `src/components/` | The keyboards, the chord label, the four-bar staff (`BarStaff.tsx`) and the All chords grid (`ChordStrip.tsx`), the Find a song screen, the Lessons screens and the password screen |
-| `src/lessons/` | The Lessons logic: stars, the fading light, the beat strand, Robin's lines and voice recordings, progress |
-| `src/data/` | The song library, its lyrics, verses and sources, the genre shelves and the Tunes you already know list, and the seven Lessons units |
+| `src/components/` | The keyboards, the chord label, the four-bar staff (`BarStaff.tsx`) and the All chords grid (`ChordStrip.tsx`), the Find a song screen and the password screen |
+| `src/lessons/` | Lessons. `course/map.ts` lists the 18 lessons, and a lesson opens once `course/content.ts` has it. `course/PartView.tsx` runs one part, `course/walk.ts` holds the rules at the learner's pace, `course/timing.ts` the rules with the beat, and `course/store.ts` what is saved. `voice-lines.ts` and `voice-player.ts` handle the recordings |
+| `src/data/` | The song library, its lyrics, verses and sources, the genre shelves and the Tunes you already know list |
 | `src/music/` | Chord parsing, voicing, transposition, staff and four-bar staff geometry, chord pads, chord naming (`chord-name.ts`), note sequences, broken chords, left-hand chords under a melody, song forms, and the hand and keyboard ranges |
 | `src/audio/`, `src/play/` | The sound engine, the instruments, the metronome, and the play-along clock |
 | `src/midi/`, `src/mic/` | Web MIDI input (`useMidiConnect.ts` is the connect flow Home's hero, Free play and songs share), and microphone input with its pitch analysis and matching. `src/midi/fold.ts` matches notes by name for keyboards of 25, 32 and 37 keys, and moves a lit note into a small keyboard's span |

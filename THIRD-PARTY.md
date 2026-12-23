@@ -101,12 +101,13 @@ public-domain basis and a link to the evidence.
 - **Music.** The chords of each song were written by hand for Alight. A chord progression is not protected by copyright.
   No recording or sheet music is included. Melody notation is included only for the pieces that play note by note, each
   read from a public-domain score: some classical pieces, the traditional tunes of Twinkle Twinkle Little Star and Amazing
-  Grace, and the five short tunes in the Lessons.
+  Grace, and the short tunes in the Lessons.
 - **Words.** Lyrics are included only when a public-domain printing of the text, or a close match, was found, and its author
   died before 1955 (Australia) or the text was published before 1930 (United States). 51 songs have lyrics. The other 51
   are chords only.
-- **Lessons.** The reward songs are Hot Cross Buns, Au Clair de la Lune, Lightly Row, Mary Had a Little Lamb and Ode to Joy.
-  They are played note by note, with no lyric text.
+- **Lessons.** The tunes are Hot Cross Buns, Au Clair de la Lune, Lightly Row, Mary Had a Little Lamb, Ode to Joy, Row, Row,
+  Row Your Boat, London Bridge and the refrain of Jingle Bells. Every arrangement is original.
+  Some show their traditional words under the notes.
 
 Songs brought in from YouTube or an audio file are analysed on your machine, kept only as titles, artists and chords, and
 never include the recording or its lyrics.

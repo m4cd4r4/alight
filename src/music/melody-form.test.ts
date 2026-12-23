@@ -203,7 +203,7 @@ test("the left hand plays the chords under every verse, and Melody only drops th
   // Between bar starts the chord rings, not struck again.
   assert.ok(played.filter((e) => !e.barStart && e.label === played[played.indexOf(e) - 1].label).every((e) => left(e).length === 0));
   // The first bar's chord is the first label, C.
-  assert.deepEqual(left(played[0]).map((n) => n.note), ["C2", "E2", "G2"]);
+  assert.deepEqual(left(played[0]).map((n) => n.note), ["C3", "E3", "G3"]);
   // Without bar chords the chord is struck only where the harmony changes: 7 times in the
   // first verse, 6 in each later one (they open on the chord the last one closed on).
   assert.equal(accompanyFigure(authored).filter((e) => left(e).length > 0).length, 19);

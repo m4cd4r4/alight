@@ -42,7 +42,7 @@ function KeysIcon() {
   );
 }
 
-type Tab = "home" | "play" | "bring" | "lessons";
+export type Tab = "home" | "play" | "bring" | "lessons";
 
 const TABS: { id: Tab; label: string; Icon: () => React.ReactElement; to: string }[] = [
   { id: "home", label: "Home", Icon: HomeIcon, to: "/" },

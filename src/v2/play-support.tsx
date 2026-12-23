@@ -49,7 +49,7 @@ export function HandScroll({ notesKey, children }: { notesKey: string; children:
   useEffect(() => {
     const box = ref.current;
     if (!box || box.scrollWidth <= box.clientWidth) return;
-    const lit = box.querySelectorAll<HTMLElement>(".pck-key.is-now, .pck-key.is-dim");
+    const lit = box.querySelectorAll<HTMLElement>(".pck-key.is-now");
     const keys = lit.length > 0 ? lit : box.querySelectorAll<HTMLElement>(".pck-key.is-next");
     if (keys.length === 0) return;
     const origin = box.getBoundingClientRect().left - box.scrollLeft;

@@ -1,7 +1,8 @@
 // The hero band above Home's four doors: a row of frosted glass piano keys,
 // lit teal on the left and amber on the right, under a real-text headline.
 // Mouse, touch, computer keys (tracker layout) and a MIDI keyboard light a key
-// and play it on the app's own piano.
+// and play it on the app's own piano. A MIDI note past the end of the board plays
+// at its own pitch and lights the same note in the nearest octave shown (shownKey).
 //
 // This file stays in the main bundle and is light: the headline and a still
 // render of the scene (public/hero) paint with the doors. The three.js scene
@@ -12,7 +13,7 @@
 // gets HeroStatic (flat SVG, same palette, still playable). Nothing here may
 // throw into the doors: every failure falls back.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMidiConnect } from "../midi/useMidiConnect.ts";
 import { HOME_COPY } from "../v2/home-copy.ts";
 import { HeroStatic } from "./HeroStatic.tsx";
@@ -25,6 +26,8 @@ import {
   posterFor,
   rangeFor,
   shouldHandleKey,
+  shownKey,
+  shownKeys,
   type HeroMode,
 } from "./keys.ts";
 import type { HeroScene } from "./scene.ts";
@@ -83,8 +86,11 @@ export function Hero() {
   const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(false);
   const [width, setWidth] = useState(() => (typeof window === "undefined" ? 1024 : window.innerWidth));
-  const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
+  /** Notes held now, at their own pitch. The ref feeds the scene, the state the SVG band. */
+  const heldRef = useRef(new Set<number>());
+  const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
   const range = rangeFor(width);
+  const lit = useMemo(() => shownKeys(held, range), [held, range]);
   const { play, warm } = useHeroSound();
   const midiConnect = useMidiConnect();
   const midi = midiConnect.midi;
@@ -158,23 +164,21 @@ export function Hero() {
   const press = useCallback(
     (m: number) => {
       play(noteName(m));
-      sceneRef.current?.setLit(m, true);
-      if (isStatic) setLit((prev) => (prev.has(m) ? prev : new Set(prev).add(m)));
+      heldRef.current.add(m);
+      sceneRef.current?.setLit(shownKey(m, range), true);
+      if (isStatic) setHeld(new Set(heldRef.current));
     },
-    [play, isStatic],
+    [play, isStatic, range],
   );
   const release = useCallback(
     (m: number) => {
-      sceneRef.current?.setLit(m, false);
-      if (!isStatic) return;
-      setLit((prev) => {
-        if (!prev.has(m)) return prev;
-        const next = new Set(prev);
-        next.delete(m);
-        return next;
-      });
+      heldRef.current.delete(m);
+      // Another octave of the same note may still be holding this key down.
+      const key = shownKey(m, range);
+      if (!shownKeys(heldRef.current, range).has(key)) sceneRef.current?.setLit(key, false);
+      if (isStatic) setHeld(new Set(heldRef.current));
     },
-    [isStatic],
+    [isStatic, range],
   );
 
   // Computer keys. A held code remembers its note, so a release lands even if

@@ -1,6 +1,7 @@
-// The trial lesson format (docs/lessons/PROJECT-PLAN.md, row 0): one lesson is
-// six parts, and a part is one of three kinds. "hear" plays the notes to the
-// learner; "pace" waits for each target; "beat" keeps going and judges timing.
+// The lesson format (docs/lessons/PROJECT-PLAN.md): one lesson is
+// six parts, and a part is one of four kinds. "hear" plays the notes to the
+// learner; "pace" waits for each target; "beat" keeps going and judges timing;
+// "free" plays under the learner and judges nothing.
 
 /** How much light the keys give: every target, the first of each bar, or none. */
 export type Help = "lit" | "first" | "none";
@@ -11,10 +12,20 @@ export interface Target {
   len: number;
   /** Midi numbers, low to high. More than one is a chord. */
   notes: readonly number[];
-  /** Right-hand finger for each note. */
+  /** Finger for each note: the right hand's, except for a low note (`bass`). */
   fingers: readonly number[];
+  /** The chord's name. */
+  chord?: string;
+  /** The first note is the left hand's low note. The same letter counts in any octave under the right hand. */
+  bass?: boolean;
   /** The words sung on it, drawn under the picture. */
   word?: string;
+  /** What to say while waiting for it, light or no light. */
+  ask?: string;
+  /** The same letter anywhere on the piano counts. For single notes. */
+  anyOctave?: boolean;
+  /** With `anyOctave`: not the key played last. */
+  elsewhere?: boolean;
 }
 
 /** A note the app plays under or over the learner. */
@@ -40,8 +51,8 @@ interface PartBase {
   picture: "roll" | "staff" | "keys";
   /** Under the roll: the count, or the words. */
   foot?: "count" | "words";
-  /** A chord as one pill with its name, not a stack of notes. */
-  chordName?: string;
+  /** Chords as pills with their name, not stacks of notes: one for each hand, or one letter for both. */
+  names?: "hands" | "letter";
 }
 
 export interface HearPart extends PartBase {
@@ -54,16 +65,27 @@ export interface PacePart extends PartBase {
   passes: readonly Help[];
   /** The text for each pass, when it changes. */
   passText?: readonly (readonly string[])[];
+  /** Each bar is played first and its notes stay hidden until they are played back. */
+  byEar?: boolean;
 }
 export interface BeatPart extends PartBase {
   kind: "beat";
   bpm: number;
   help: Help;
   backing?: readonly BackingNote[];
+  /** Played on the beat first: from the start to this beat, before the whole part. */
+  warmUp?: { to: number; text: readonly string[] };
 }
-export type Part = HearPart | PacePart | BeatPart;
+export interface FreePart extends PartBase {
+  kind: "free";
+  bpm: number;
+  /** The keys that fit, shown on the keyboard. */
+  keys: readonly number[];
+  backing: readonly BackingNote[];
+}
+export type Part = HearPart | PacePart | BeatPart | FreePart;
 
-export interface TrialLesson {
+export interface Lesson {
   id: string;
   /** Its number in the 18-lesson map. */
   n: number;
@@ -74,6 +96,8 @@ export interface TrialLesson {
   ability: string;
   /** The Theory section that explains it, and the link's words. */
   theory: { section: string; label: string };
+  /** The song in Songs it leads to, and the link's words. */
+  song?: { slug: string; label: string };
   /** Which computer keys play it. */
   keysHint: string;
 }

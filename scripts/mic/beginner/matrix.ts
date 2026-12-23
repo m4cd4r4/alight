@@ -9,11 +9,12 @@
 // (src/music/voicing.ts: one left-hand bass note at or below C3 + a right-hand
 // triad in F3..B4). The player strikes the right-hand triad in root position or
 // first inversion, with or without the left-hand bass note.
-// Lessons: every "note" and "sequence" step and every reward song in
-// src/data/lessons.ts, played closed-loop (see engine.ts runLesson).
+// Lessons: every part at the learner's pace, in each lesson the microphone can
+// check (src/lessons/course/), played closed-loop (see engine.ts runLesson).
 
 import { Chord, Note } from "tonal";
-import { UNITS } from "../../../src/data/lessons.ts";
+import { LESSONS } from "../../../src/lessons/course/content.ts";
+import { canHear } from "../../../src/lessons/course/walk.ts";
 import { voiceSong } from "../../../src/music/voicing.ts";
 import { rng } from "../../../src/mic/synth.ts";
 import { CONDITIONS } from "./room.ts";
@@ -291,15 +292,11 @@ export function buildMatrix(opts: MatrixOptions): Trial[] {
           for (let k = 0; k < 2; k++) chordTrial(source, cond, v, v.right, { section: "dense", label: notes.label }, drawRealism(r));
         }
       }
-      // 5. Lessons, closed loop: every note step, sequence step and reward song.
-      for (const unit of opts.quick ? UNITS.slice(1, 2) : UNITS) {
-        const notes: string[] = [];
-        for (const s of unit.steps) {
-          if (s.kind === "note") notes.push(s.note);
-          if (s.kind === "sequence") notes.push(...s.notes.map((x) => x.note));
-        }
-        if (unit.reward) notes.push(...unit.reward.notes.map((x) => x.note));
-        const lt: LessonTrial = { kind: "lesson", id: id++, source, cond, seed: Math.floor(r() * 2 ** 31), detune: detuneFor(cond, r), humHz: humFor(cond, r), label: `Unit ${unit.n}: ${unit.title}`, notes };
+      // 5. Lessons, closed loop: every part at the learner's pace.
+      const heard = LESSONS.filter((l) => l.parts.every((p) => canHear(p.targets)));
+      for (const lesson of opts.quick ? heard.slice(1, 2) : heard) {
+        const notes = lesson.parts.filter((p) => p.kind === "pace").flatMap((p) => p.targets.map((t) => name(t.notes[0])));
+        const lt: LessonTrial = { kind: "lesson", id: id++, source, cond, seed: Math.floor(r() * 2 ** 31), detune: detuneFor(cond, r), humHz: humFor(cond, r), label: `Lesson ${lesson.n}: ${lesson.title}`, notes };
         trials.push(lt);
       }
     }

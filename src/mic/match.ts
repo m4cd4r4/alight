@@ -175,6 +175,12 @@ export const DEFAULT_MATCH_CONFIG: MatchConfig = {
   strikeGateTargets: 0,
 };
 
+/**
+ * For a lesson that asks for one note at a time. The defaults above suit chords,
+ * where a quiet note of the target must still count.
+ */
+export const SINGLE_NOTE: Partial<MatchConfig> = { targetOn: 0.4, attackTargetOn: 1 };
+
 export interface MatchResult {
   /** Target note names (exact strings from the target list) judged sounding. */
   heard: Set<string>;

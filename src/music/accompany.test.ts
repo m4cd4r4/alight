@@ -9,27 +9,38 @@ import { TUNES_YOU_KNOW } from "../data/genres.ts";
 
 const names = (notes: { note: string }[] | undefined) => (notes ?? []).map((n) => n.note);
 
-test("leftHandChord voices a root-position triad below the right hand", () => {
-  assert.deepEqual(names(leftHandChord("Am")), ["A2", "C3", "E3"]);
-  assert.deepEqual(names(leftHandChord("C")), ["C2", "E2", "G2"]);
-  assert.deepEqual(leftHandChord("C").map((n) => n.finger), [5, 3, 1]);
+const LOWEST = LEFT_HAND.loMidi;
+const HIGHEST = Note.midi("A#3")!;
+
+test("the root is lowest, and only the chords that blur at C2 to Eb2 sit an octave higher", () => {
+  assert.deepEqual(names(leftHandChord("C")), ["C3", "E3", "G3"]);
+  assert.deepEqual(names(leftHandChord("D")), ["D3", "F#3", "A3"]);
+  assert.deepEqual(names(leftHandChord("E")), ["E2", "G#2", "B2"]);
+  assert.deepEqual(names(leftHandChord("F")), ["F2", "A2", "C3"]);
+  assert.deepEqual(names(leftHandChord("G")), ["G2", "B2", "D3"]);
+  assert.deepEqual(["C", "F", "G"].map((c) => leftHandChord(c).map((n) => n.finger).join("-")), ["5-3-1", "5-3-1", "5-3-1"]);
   assert.ok(leftHandChord("C").every((n) => n.hand === "left"));
+});
+
+test("a chord the tune would reach becomes an inversion that stays under it", () => {
+  const at = (label: string, low: string) => names(leftHandChord(label, Note.midi(low)!));
+  assert.deepEqual(at("C", "G#3"), ["C3", "E3", "G3"]);
+  assert.deepEqual(at("C", "G3"), ["G2", "C3", "E3"]);
+  assert.deepEqual(at("G", "G3"), ["G2", "B2", "D3"]);
+  assert.deepEqual(at("D", "A3"), ["A2", "D3", "F#3"]);
+  assert.deepEqual(leftHandChord("C", Note.midi("G3")!).map((n) => n.finger), [5, 2, 1]);
+  assert.equal(at("C", "C2").length, 3, "a tune under every shape still gets a chord");
 });
 
 test("leftHandChord drops the seventh and keeps the triad", () => {
   assert.deepEqual(names(leftHandChord("E7")), ["E2", "G#2", "B2"]);
-  assert.deepEqual(names(leftHandChord("Dmaj7")), ["D2", "F#2", "A2"]);
+  assert.deepEqual(names(leftHandChord("Dmaj7")), ["D3", "F#3", "A3"]);
 });
 
-test("leftHandChord puts a slash bass lowest and stays in the window", () => {
+test("a slash bass is the lowest note, with the whole chord above it", () => {
   assert.deepEqual(names(leftHandChord("C/G")), ["G2", "C3", "E3"]);
-  assert.deepEqual(names(leftHandChord("E/B")), ["B2", "E3"]);
-});
-
-test("B and Bb chords invert to stay above C2", () => {
-  assert.deepEqual(names(leftHandChord("Bm")), ["D2", "F#2", "B2"]);
-  assert.deepEqual(names(leftHandChord("Bb")), ["D2", "F2", "A#2"]);
-  assert.deepEqual(leftHandChord("Bm").map((n) => n.finger), [5, 3, 1]);
+  assert.deepEqual(names(leftHandChord("E/B")), ["B2", "E3", "G#3"]);
+  assert.deepEqual(names(leftHandChord("C/E")), ["E2", "G2", "C3"]);
 });
 
 test("leftHandChord gives nothing for an empty or unparseable label", () => {
@@ -37,24 +48,28 @@ test("leftHandChord gives nothing for an empty or unparseable label", () => {
   assert.deepEqual(leftHandChord("not a chord"), []);
 });
 
-test("every chord sits inside the left-hand window, top and bottom", () => {
+test("with no tune over it, every chord has its root lowest, between E2 and Bb3", () => {
   for (const root of ["C", "C#", "D", "D#", "E", "E#", "F", "F#", "G", "G#", "A", "A#", "Bb", "B"]) {
     for (const q of ["", "m", "dim", "7", "m7", "maj7", "m6", "dim7"]) {
       const midis = leftHandChord(root + q).map((n) => Note.midi(n.note)!);
       assert.equal(midis.length, 3, root + q);
-      assert.ok(midis[0] >= LEFT_HAND.loMidi, `${root}${q} bottom ${midis[0]}`);
-      assert.ok(midis[2] <= LEFT_HAND.hiMidi, `${root}${q} top ${midis[2]}`);
+      assert.equal(midis[0] % 12, Note.chroma(root), `${root}${q} root lowest`);
+      assert.ok(midis[0] >= 40, `${root}${q} bottom ${midis[0]}`);
+      assert.ok(midis[2] <= HIGHEST, `${root}${q} top ${midis[2]}`);
     }
   }
 });
 
-test("every left-hand note in the accompanied library stays in the window", () => {
+test("in the library no added chord reaches the tune or leaves C2 to Bb3", () => {
   for (const e of PD_LIBRARY) {
     if (!e.song.figure || !canAccompany(e.song.figure)) continue;
-    for (const ev of accompanyFigure(e.song.figure)) {
+    const out = accompanyFigure(e.song.figure);
+    for (const [i, ev] of out.entries()) {
+      const tune = ev.struck.filter((x) => x.hand === "right").map((x) => Note.midi(x.note)!);
+      for (const n of addedNotesAt(e.song.figure, out, i)) assert.ok(tune.every((t) => t > Note.midi(n)!), `${e.id} step ${i}: ${n} reaches the tune`);
       for (const n of [...ev.struck, ...(ev.held ?? [])].filter((x) => x.hand === "left")) {
         const m = Note.midi(n.note)!;
-        assert.ok(m >= LEFT_HAND.loMidi && m <= LEFT_HAND.hiMidi, `${e.id} ${n.note}`);
+        assert.ok(m >= LOWEST && m <= HIGHEST, `${e.id} ${n.note}`);
       }
     }
   }
@@ -80,7 +95,7 @@ test("a step with its own left-hand notes is left alone, and the chord restrikes
   const out = accompanyFigure(melody(["@C C4:1:2 E3:0.5:1:L C4:1:2"]));
   assert.deepEqual(names(out[1].struck), ["E3"]);
   assert.deepEqual(out[1].held ?? [], []);
-  assert.deepEqual(names(out[2].struck), ["C2", "E2", "G2", "C4"]);
+  assert.deepEqual(names(out[2].struck), ["C3", "E3", "G3", "C4"]);
 });
 
 test("a figure with a left-hand part throughout gets nothing", () => {

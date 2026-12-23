@@ -52,9 +52,10 @@ From the top:
   the computer keyboard: the bottom row of letters (Z, X, C and on) plays the lower octave and the top row (Q, W, E and on)
   plays the octave above. A MIDI keyboard plays them too: press **Connect keyboard** under the headline (it shows in browsers that support MIDI),
   allow MIDI when the browser asks, and the line changes to "Keyboard connected. Play!". A wide
-  screen shows two octaves and a phone shows one. If the browser cannot draw the 3D keys, a flat drawing of the same keys
+  screen shows two octaves (C3 to C5) and a phone shows one (C4 to C5). A note past either end of the keys on screen
+  sounds at its real pitch and lights the same note in the nearest octave shown. If the browser cannot draw the 3D keys, a flat drawing of the same keys
   takes their place and plays the same way.
-- **The four doors** are big cards, each with a drawing and a short name. **Lessons** opens [the lessons map](#lessons).
+- **The four doors** are big cards, each with a drawing and a short name. **Lessons** opens [the course](#lessons).
   **Theory** opens [the Theory guide](#theory). **Songs** opens [the song picker](#the-song-picker). **Free play** opens
   [Free play](#free-play).
 - **The Continue pill** sits under the doors once you have played a song. It has a round play button, the song's title and,
@@ -81,7 +82,7 @@ From the top:
 - **Bring a song** is a small link under the search. It opens [Find a song](#find-a-song).
 - **Continue** shows the song you played last and how far you got, for example "Chord 5 of 9". Press the card to carry on
   from that chord.
-- **Lessons** shows the lesson you are up to, for example "Lesson 3 of 7", and its name. Press it to start.
+- **Lessons** shows the lesson you are up to, for example "Lesson 3 of 18", and its name. Press it to open it.
 - **Your songs** is a row of the songs you looked up, brought in or pasted before, newest first. It shows four;
   Alight remembers eight.
 - **The song shelves**: **Tunes you already know**, **Just for kids**, **Popular in games & film**, then the rest of the
@@ -178,7 +179,7 @@ from YouTube. A song you looked up is added to **Your songs** in the song picker
 ## Theory
 
 Theory is a short picture guide to reading and playing music. It has five pages. Open it from the **Theory** door on
-Home, or from the book icon in Play and in a lesson.
+Home, from the book icon in Play, or from the link at the foot of a lesson.
 
 ![Theory: a guide page with its title, the buttons for its sections and the first picture](img/theory.jpg)
 
@@ -202,8 +203,8 @@ Press a card to open its page. A page has:
 - **Next:** and the title of the next page, at the foot of a page, goes to that page. **All pages** goes back to the list. It
   is also in the top bar.
 
-The book icon in Play sits beside the More button and opens the list of pages. In a lesson it sits beside the stars and
-opens the section that goes with that lesson. The last lesson, The Big Song, opens the list.
+The book icon in Play sits beside the More button and opens the list of pages. A lesson has a
+link at its foot that opens the section that goes with it.
 
 ## Play
 
@@ -433,68 +434,77 @@ A keyboard with 49 keys or more reaches both hands' keys, so MIDI marks the exac
 shows while MIDI is on. With a small keyboard, Alight matches notes by name, in any octave. A C played anywhere counts for
 a lit C, and rings green.
 
-**Lessons** work with a keyboard of any size and need no setting. A lesson shows about one octave, and a key you press
-outside it moves by whole octaves onto it, so the C at the bottom of a 25-key keyboard counts as middle C. Keys inside the
-lesson's octave count exactly, so high C and middle C stay different, and a wrong note is still wrong.
+**Lessons** ask for the exact key, so middle C and the C above it are different. Play the right letter in another octave
+and the lesson says how far to move. If your keyboard has octave buttons, use them. Two things count in any octave: the
+notes you find in lesson 1, and the left hand's low notes in lesson 11.
 
 When a song plays a melody with left-hand chords added under it, MIDI and Mic mark the melody only. The added chords are
 neither asked of you nor counted as extra notes.
 
 ## Lessons
 
-Lessons are seven short, guided steps for a young beginner, roughly ages 5 to 7. They are built on note names, finger
-numbers and traditional tunes. A small bird called Robin talks you through them. Open them from the **Lessons** door on
-Home, the **Lessons** link, the menu or the tab bar.
+Lessons is a piano course for beginners of any age. It starts with finding a C and goes on to playing a song from its
+chord names. Open it from the **Lessons** door on Home, the **Lessons** link, the menu or the tab bar.
 
-![Lessons: seven lessons on a path, two finished with stars and the third marked as next](img/lessons.jpg)
+![Lessons: the next lesson with its tune at the top, and the course listed by stage under it](img/lessons.jpg)
 
-The map shows a star count at the top, then the seven lessons in order. Finished ones show a tick and their stars. The next
-one is outlined, with **Start**; the rest say **Open**. You can open any lesson, in any order, and **Again**
-replays a finished one.
+The lesson to play next is at the top, with **Start**, or **Carry on** when you left it part-way. Under it is the whole
+course. You can open any lesson, in any order. From the day after you finish a lesson, **Play it from memory** offers its
+tune again with no light.
 
-| Lesson | What it teaches | The song at the end |
-|---|---|---|
-| 1. Meet Your Hands | Finger numbers, the black-key groups and middle C | None |
-| 2. Three Magic Notes | C, D and E and a steady beat | Hot Cross Buns |
-| 3. The Whole Hand | The five-finger C position, steps and skips | Au Clair de la Lune |
-| 4. Reading the Map | The treble clef and landmark notes | Lightly Row |
-| 5. The Left Hand Wakes Up | The left hand in C position: the little finger (5) on C and the thumb (1) on G | Hot Cross Buns, left hand |
-| 6. G is for Go | G position and moving a tune | Mary Had a Little Lamb, in G |
-| 7. The Big Song | A full piece, loud and soft | Ode to Joy |
+| Lesson | What it teaches |
+|---|---|
+| 1. Find any C | The black keys show you where you are |
+| 2. Hot Cross Buns | Three fingers on a steady beat |
+| 3. Au Clair de la Lune | Long notes and short notes |
+| 4. Lightly Row | Five fingers, C to G |
+| 5. Mary Had a Little Lamb | Hear a phrase and play it back |
+| 6. The staff | Two notes to know by sight, C and G |
+| 7. Ode to Joy | Same, step or skip |
+| 8. The C chord | Three keys pressed together |
+| 9. London Bridge | From C to G and back |
+| 10. Jingle Bells | A third chord, F |
+| 11. Chord names | Play a song from its chord names |
+
+Lessons 12 to 18 cover the left hand and both hands together. They are listed as **Not ready yet**.
+
+**Age of the learner** has two settings, **Under 8** and **8 and over**. The lessons are the same. Under 8 brings help
+back after one miss (two for 8 and over), suggests a stop after 8 minutes (15 for 8 and over) and shows a line for the
+person helping.
 
 ### Inside a lesson
 
-![A lesson part way through: Robin asks for the next lit key, with its finger number](img/lesson.jpg)
+![A lesson part way through: the tune as coloured bars, with the next key lit on the keyboard under it](img/lesson.jpg)
 
-- A lesson opens with Robin's introduction and **Let's go!**
-- Along the top are a **← Map** link, the lesson name, the book icon and the stars. The book icon opens the
-  [Theory](#theory) section that goes with the lesson.
-- Each step is one thing to do, in Robin's words in the speech bubble. Press the lit key on the screen, or play it on a
-  connected piano. The key shows its note and finger number, and the one after it is faint.
-- A wrong key does not stop you. Robin says which note you played and where to look, and you try again.
-- Some steps are **text only**: press **Got it!** to go on.
-- **Free play** steps ask you to press a number of keys, black or white, shown as a row of dots that fill up.
-- **Beat steps** are about timing. Play a key with the beat, shown by a pulsing light and dots, or **Listen again** to hear
-  a short rhythm and play it back on the same key. For a held note, keep the key down for the count. They are judged on
-  the gaps between your presses, so a slow screen or piano does not count against you. If you are off the beat, you get one
-  more try, then the lesson moves on.
-- At the end of a lesson with a song, press **Listen again** to hear it and **My turn!** to play it. The light on each
-  key fades once you have played that note right twice. A wrong note, or a pause of three seconds, brings its light back.
-  Then you play the song once more with no light at all.
-- **Plug in a real piano** connects a MIDI keyboard. **Listen to my piano** turns the microphone on, and **Stop listening**
-  turns it off. Key taps stay quiet while the mic is on.
-- A **Hear it** button appears under Robin's words when a recording of that line is installed. The lessons work the same
-  without recordings, with Robin's words in the speech bubble.
+A lesson has six parts, shown along the top. Press one to go to it. Leave at any point and you come back to the same bar.
+Most lessons follow this order:
 
-### Stars
+- **Hear it** plays the tune.
+- **Find the keys** and **At my pace** wait for each note. A wrong key does not stop you: the lesson says which key you
+  played and what to look for. Later rounds show less light. After a miss or two in one place the light comes back.
+- **With the beat** gives four clicks, then you play along. It says how many notes landed on the beat, and offers the bar
+  that slipped on its own. Choose **Slow**, **Steady** or **Quick**. You can always go on.
+- **No light** asks for the notes with no keys lit.
+- **Use it** is the tune with Alight playing the other part.
 
-Each playing step earns a star, as long as you played its keys without a wrong note. Free play always earns its star. A
-beat step or a held note also needs its timing kept. Text steps earn none. A lesson with a song has two more stars: one
-for playing the song through, and one for playing it again with no light coming back. The stars show along the top.
-Your best score for each lesson is kept.
+Lesson 1 ends with a tune of your own on the black keys, and nothing in that part is judged. Lesson 11 ends with a button
+to Jingle Bells in Songs.
 
-When a lesson ends, a card shows what you played and your stars, with **Next adventure**, **Play again** and **Back to
-map**.
+The link under a lesson opens the [Theory](#theory) section that goes with it.
+
+### Your own piano in a lesson
+
+- **A MIDI keyboard** connects by itself once you have allowed MIDI in the browser, or with **Connect keyboard**. You can
+  run the whole lesson from the keys: the line above the buttons says which key goes on, for example "Press E to go on".
+- **A piano with no cable, lessons 1 to 7:** press **Listen to my piano** and allow the microphone. Stay quiet for a
+  second while it listens to the room. It hears the name of a note, not which octave. If it misses a note, play the note
+  again. With the beat, only the four count-in clicks sound. Where Alight plays along, it does not check you.
+- **A piano with no cable, lessons 8 to 11:** the microphone cannot check chords, so you check your own playing. Press
+  **My piano has no cable**, then **I played it** after each bar. Lessons 1 to 7 offer this too if the microphone is
+  blocked.
+
+At the end, a lesson played on the beat says what you can now do. The Lessons page shows it beside the lesson, with the
+number of days you have played this month.
 
 ## Keys and shortcuts
 
@@ -508,7 +518,7 @@ map**.
 | **Enter** or **Space** on a smart chord | Plays that chord |
 | **Arrow keys, Home, End** on the Volume dial | Changes the volume |
 | Letter keys on Home and in Theory | Play the piano keys on the screen: the bottom row (Z, X, C and on) is the lower octave and the top row (Q, W, E and on) the octave above |
-| Press a key on the screen | Plays that note, and in Lessons answers Robin |
+| Press a key on the screen | Plays that note, and in Lessons counts as your answer |
 
 The keys do not step the song while you are typing in a box or when a button has focus.
 
@@ -517,7 +527,7 @@ The keys do not step the song while you are typing in a box or when a button has
 Alight keeps a few small things in your browser, on that device. There is no account and nothing is sent to a server for
 them.
 
-- Lesson progress and your best stars for each lesson.
+- For Lessons: where you are in each lesson, which ones you finished, the days you played and the age setting.
 - The song you played last and the chord you reached (the Continue pill and card), the songs you looked up, brought in or
   pasted (Your songs) and your last five searches. Only titles, artists and chords are kept, never audio, lyrics or video
   links.

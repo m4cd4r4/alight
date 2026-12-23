@@ -4,8 +4,8 @@
 [![Download and install locally](docs/img/button-install.svg)](#run-it)
 
 Alight shows the chords of a song one at a time and lights up the piano keys for each hand, so you can play along. It
-comes with a free library of public-domain songs, a chord-sheet paste box, a short picture guide to music and seven
-beginner Lessons for children. It runs in a web browser, on your own computer.
+comes with a free library of public-domain songs, a chord-sheet paste box, a short picture guide to music and
+a beginner piano course. It runs in a web browser, on your own computer.
 
 <a href="https://youtu.be/OhmdCwgV__c">
   <picture>
@@ -72,17 +72,18 @@ More: [Find a song](docs/user-guide.md#find-a-song) and [Paste a chord sheet](do
 
 ### Lessons
 
-Seven short lessons with Robin, a small bird. Each one lights a key, shows the finger number and ends with a real
-song, played with the right hand or the left. Stars are earned by playing.
+A piano course for beginners of any age, from finding a C to playing a song from its chord names. Most lessons play you a
+tune, wait while you find the keys, then have you play it with the beat and with no light. Alight checks a MIDI keyboard,
+or single notes on an ordinary piano through the microphone. Lessons 1 to 11 of 18 are ready.
 
-![Lessons: seven lessons on a path, two finished with stars and the third marked as next](docs/img/lessons.jpg)
+![Lessons: the next lesson with its tune at the top, and the course listed by stage under it](docs/img/lessons.jpg)
 
 More: [Lessons in the user guide](docs/user-guide.md#lessons).
 
 ### Theory
 
 Five short pages with pictures: the keyboard, the staff, notes and rhythm, chords and finger numbers. Many pictures
-play when you press a key. A book icon in Play and in Lessons opens the page that fits.
+play when you press a key. A book icon in Play opens them, and a link in each lesson opens the section that fits.
 
 ![Theory: a guide page with its title, the buttons for its sections and the first picture](docs/img/theory.jpg)
 

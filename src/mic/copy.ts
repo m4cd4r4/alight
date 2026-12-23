@@ -13,6 +13,6 @@ export const MIC_COPY = {
   soundOff: "App sound and clicks are off while the mic listens, so it only hears your piano.",
   /** Lessons: the opt-in link and the on-state line. */
   lessonConnect: "Listen to my piano",
-  lessonOn: "Listening to your piano. Key taps stay quiet while the mic is on.",
+  lessonOn: "Alight is listening to your piano.",
   lessonStop: "Stop listening",
 } as const;

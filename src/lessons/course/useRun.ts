@@ -1,4 +1,4 @@
-// One clock for everything a trial lesson plays: a count-in, the clicks, and the
+// One clock for everything a lesson plays: a count-in, the clicks, and the
 // notes, each in its real length. Sound is scheduled a little ahead on the audio
 // clock, so it stays even; the picture follows performance.now(), the clock the
 // learner's presses are stamped with.

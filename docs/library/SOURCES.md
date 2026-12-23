@@ -5,7 +5,7 @@ Every song in the built-in library, with the public-domain basis for its music a
 - Australia: the author died before 1955 (life plus 70 years), or the work is traditional or anonymous.
 - United States: the text was published before 1930.
 - A lyric ships only when a public-domain printing of that text, or a close match, was found and the author meets both rules. Otherwise the song ships without words.
-- Chord progressions are not copyrightable. Melody notation is bundled only for the classical pieces that play note by note, each transcribed from a public-domain score of the work, and for the Lessons pieces. No recording, and no lyric outside this table, is bundled.
+- Chord progressions are not copyrightable. Melody notation is bundled only for the classical pieces that play note by note, each transcribed from a public-domain score of the work, and for the Lessons pieces. No recording is bundled, and no lyric outside this table and the words under the Lessons tunes.
 
 Songs: 102. Lyrics ship: 51. No lyrics: 51.
 
@@ -118,7 +118,7 @@ Form: the time signature read from a score of the song, and how many verses play
 
 ## Lessons pieces
 
-The Lessons units end on a short melody played note by note. No lyric text is shipped for any of them.
+The tunes in the Lessons, written out note by note. Some show their traditional words under the notes.
 
 | Piece | Public-domain basis | Source |
 |---|---|---|
@@ -127,3 +127,5 @@ The Lessons units end on a short melody played note by note. No lyric text is sh
 | Lightly Row | Traditional German melody (Haenschen klein), 19th century; English text printed 1847. | [source](https://hymnary.org/text/lightly_row_lightly_rowoer_the_glassy_wa) |
 | Mary Had a Little Lamb | Sarah Josepha Hale d. 1879, published 1830. | [source](https://en.wikipedia.org/wiki/Mary_Had_a_Little_Lamb) |
 | Ode to Joy | Beethoven d. 1827, published 1824. | [source](https://en.wikipedia.org/wiki/Ode_to_Joy) |
+| London Bridge Is Falling Down | Traditional; this tune printed 1879. | [source](https://en.wikipedia.org/wiki/London_Bridge_Is_Falling_Down) |
+| Jingle Bells (refrain) | James Lord Pierpont d. 1893; this refrain recorded by 1898. | [source](https://en.wikipedia.org/wiki/Jingle_Bells) |

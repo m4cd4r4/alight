@@ -9,7 +9,6 @@ import "./styles/staff.css";
 import "./styles/play.css";
 import "./styles/load.css";
 import "./styles/first-light.css";
-import "./styles/lessons.css";
 import "./styles/v2-tokens.css";
 import "./styles/v2-primitives.css";
 import "./styles/v2-home.css";

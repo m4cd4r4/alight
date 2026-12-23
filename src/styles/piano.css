@@ -47,18 +47,6 @@
   --pck-marker:  8px;
 }
 
-/* Extra-large: the beginner lessons keyboard. Big, friendly targets for a
-   young child tapping on screen. */
-.pck-keyboard.pck-xl {
-  --pck-white-w: 60px;
-  --pck-white-h: 264px;
-  --pck-black-w: 38px;
-  --pck-black-h: 160px;
-  --pck-marker:  13px;
-}
-.pck-xl .pck-note   { font-size: 19px; }
-.pck-xl .pck-finger { font-size: 17px; }
-
 /* The row of white keys. Black keys are positioned absolutely
    over the whites by .pck-black with --offset. */
 .pck-whites {
@@ -236,22 +224,6 @@
     0 0 0 1px color-mix(in oklch, var(--glow-color) 42%, transparent),
     0 0 12px 1px color-mix(in oklch, var(--glow-color) 34%, transparent);
 }
-
-/* Dim: a target whose light has faded (the lessons' reward song). A faint
-   hand-colour tint, no glow and no label: still the key to play, found from
-   memory. Distinct from "next", which keeps its marker and note name.
-   Mixed in oklab: an oklch mix walks the hue toward the key's own cool hue
-   (255 in light theme) and turns amber lavender. */
-.pck-white.is-left.is-dim {
-  background: color-mix(in oklab, var(--hand-left) 26%, var(--surface-key-white));
-  border-color: color-mix(in oklab, var(--hand-left) 36%, var(--hairline-strong));
-}
-.pck-white.is-right.is-dim {
-  background: color-mix(in oklab, var(--hand-right) 26%, var(--surface-key-white));
-  border-color: color-mix(in oklab, var(--hand-right) 36%, var(--hairline-strong));
-}
-.pck-black.is-left.is-dim  { background: color-mix(in oklab, var(--hand-left) 32%, var(--surface-key-black)); }
-.pck-black.is-right.is-dim { background: color-mix(in oklab, var(--hand-right) 32%, var(--surface-key-black)); }
 
 /* ---- Played overlay (live MIDI / pointer) ------------------ */
 /* Orthogonal to the target: a key the player physically holds. "Correct" rings

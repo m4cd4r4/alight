@@ -4,7 +4,7 @@
 
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { octaveOf, pitchClassOf, prettify } from "../music/notes.ts";
-import type { Hand, KeyState, Light, VoicedNote } from "../music/types.ts";
+import type { Hand, KeyState, VoicedNote } from "../music/types.ts";
 import { HandMarker } from "./HandMarker.tsx";
 import { blackKeysFor, type KeyboardSize, whiteKeysInRange } from "./keyboard-geometry.ts";
 
@@ -28,14 +28,6 @@ interface KeyboardProps {
   nextNotes: VoicedNote[];
   /** Notes still ringing but not struck this step (figure songs); shown dim. */
   heldNotes?: VoicedNote[];
-  /**
-   * How the `nowNotes` targets are drawn. "dim" is a faint tint with no label
-   * and "off" shows nothing (the lessons' fading light); both stay targets, so
-   * a held target still reads correct. Default "lit".
-   */
-  nowLight?: Light;
-  /** Keys just played right: ringed as correct whatever their target state. */
-  rightNotes?: ReadonlySet<string>;
   size?: KeyboardSize;
   showFingering?: boolean;
   /** When set, every key is tappable and calls back with its note (e.g. "C#4"). */
@@ -57,8 +49,6 @@ export function Keyboard({
   nowNotes,
   nextNotes,
   heldNotes,
-  nowLight = "lit",
-  rightNotes,
   size = "md",
   showFingering = true,
   onPressNote,
@@ -111,18 +101,13 @@ export function Keyboard({
     return { state: null, data: null };
   }
 
-  // A faded target keeps its target state but draws dim (no label) or not at all.
   function keyClasses(name: string, base: string, state: KeyState | null): string[] {
     const cls = ["pck-key", base];
-    const drawn = state === "now" && nowLight !== "lit" ? (nowLight === "dim" ? "dim" : null) : state;
-    if (drawn) cls.push(`is-${hand}`, `is-${drawn}`);
+    if (state) cls.push(`is-${hand}`, `is-${state}`);
     if (onPressNote) cls.push("is-playable");
-    if (rightNotes?.has(name)) cls.push("is-played", "is-correct");
-    else if (playedNotes?.has(name)) cls.push("is-played", state === "now" ? "is-correct" : "is-wrong");
+    if (playedNotes?.has(name)) cls.push("is-played", state === "now" ? "is-correct" : "is-wrong");
     return cls;
   }
-
-  const showLabel = (state: KeyState | null): state is KeyState => state !== null && (state !== "now" || nowLight === "lit");
 
   function label(name: string, finger: number, state: KeyState) {
     return (
@@ -144,7 +129,7 @@ export function Keyboard({
           const cls = keyClasses(name, "pck-white", state);
           return (
             <div key={name} className={cls.join(" ")} {...playableProps(name)}>
-              {showLabel(state) && data && label(name, data.finger, state)}
+              {state && data && label(name, data.finger, state)}
             </div>
           );
         })}
@@ -157,7 +142,7 @@ export function Keyboard({
         const style = { "--offset": `calc(var(--pck-white-w) * ${offsetIndex})` } as StyleWithVars;
         return (
           <div key={name} className={cls.join(" ")} style={style} {...playableProps(name)}>
-            {showLabel(state) && data && label(name, data.finger, state)}
+            {state && data && label(name, data.finger, state)}
           </div>
         );
       })}

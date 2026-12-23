@@ -682,17 +682,6 @@
 .v2-play-head .th-book-btn + .v2-icon-btn {
   margin-left: 0;
 }
-/* A lesson: kid-sized, in the lesson's own ink. */
-.kid-runner-head .th-book-btn {
-  min-width: 48px;
-  min-height: 48px;
-  color: var(--kid-ink-soft);
-}
-.kid-runner-head .th-book-btn:hover {
-  color: var(--kid-ink);
-  background: var(--kid-hover);
-}
-
 /* ---- Phone -------------------------------------------------- */
 
 @media (max-width: 639px) {

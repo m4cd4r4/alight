@@ -28,17 +28,13 @@ const loadPlayView = () => import("./v2/PlayView.tsx");
 const loadLoadView = () => import("./components/LoadView.tsx");
 const loadSongs = () => import("./v2/Home.tsx");
 const loadTheory = () => import("./theory/TheoryRoute.tsx");
-const loadLessonsHome = () => import("./components/LessonsHome.tsx");
-const loadLessonView = () => import("./components/LessonView.tsx");
-const loadTrial = () => import("./lessons/trial/TrialRoute.tsx");
+const loadCourse = () => import("./lessons/course/CourseRoute.tsx");
 const loadFreePlay = () => import("./freeplay/FreePlay.tsx");
 const PlayView = lazy(() => loadPlayView().then((m) => ({ default: m.PlayView })));
 const LoadView = lazy(() => loadLoadView().then((m) => ({ default: m.LoadView })));
 const Home = lazy(() => loadSongs().then((m) => ({ default: m.Home })));
 const TheoryRoute = lazy(() => loadTheory().then((m) => ({ default: m.TheoryRoute })));
-const LessonsHome = lazy(() => loadLessonsHome().then((m) => ({ default: m.LessonsHome })));
-const LessonView = lazy(() => loadLessonView().then((m) => ({ default: m.LessonView })));
-const TrialRoute = lazy(() => loadTrial().then((m) => ({ default: m.TrialRoute })));
+const CourseRoute = lazy(() => loadCourse().then((m) => ({ default: m.CourseRoute })));
 const FreePlay = lazy(() => loadFreePlay().then((m) => ({ default: m.FreePlay })));
 // Gated like Gallery: the public build has no analysis backend, and a top-level
 // lazy() import would still emit this chunk (check:public-bundle catches it).
@@ -52,7 +48,7 @@ const SharedSong = SHARED_SONGS
  */
 function prefetchScreens() {
   const all = () => {
-    for (const load of [loadLibrary, loadPlayView, loadSongs, loadLessonsHome, loadTheory, loadLoadView, loadLessonView, loadFreePlay]) {
+    for (const load of [loadLibrary, loadPlayView, loadSongs, loadCourse, loadTheory, loadLoadView, loadFreePlay]) {
       load().catch(() => {}); // a failed prefetch retries on first use
     }
   };
@@ -86,7 +82,8 @@ function shareUrlFor(pathname: string): string | undefined {
 //   /free-play    the Free play door: no song, whatever is played lights up
 //   /theory       the Theory door: the five guide pages (index)
 //   /theory/:page one guide page; a section by hash, /theory/keyboard#middle-c
-//   /lessons/trial, /lessons/trial/:id  two lessons in the new format; no menu links here
+//   /lessons      the Lessons door: the piano course
+//   /lessons/:id  one lesson
 //   /find         bring a song (library / search / paste)
 //   /song/:slug   a library song - deep-linkable + shareable
 //   /s/:videoId   a shared analysed YouTube song - re-analyses on a cold open
@@ -156,18 +153,8 @@ export default function App() {
       return <TheoryRoute path={path} />;
     }
 
-    // Before /lessons/:id, which would take "trial" for a lesson.
-    if (path === "/lessons/trial" || path.startsWith("/lessons/trial/")) {
-      return <TrialRoute path={path} />;
-    }
-    if (path === "/lessons") {
-      return <LessonsHome />;
-    }
-    const lessonId = matchRoute("/lessons/:id", path)?.id;
-    if (lessonId) {
-      // key: each unit starts from its own intro. Without it the next unit
-      // inherits the finished unit's phase, step and stars.
-      return <LessonView key={lessonId} id={lessonId} />;
+    if (path === "/lessons" || path.startsWith("/lessons/")) {
+      return <CourseRoute path={path} />;
     }
 
     // A song link opened cold: blank until the library arrives (or the effect

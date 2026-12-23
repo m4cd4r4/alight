@@ -12,6 +12,8 @@ import {
   noteName,
   rangeFor,
   shouldHandleKey,
+  shownKey,
+  shownKeys,
   whiteCount,
 } from "./keys.ts";
 
@@ -91,6 +93,8 @@ test("computer keys on the one-octave board stop at C5", () => {
   assert.equal(midiForCode("KeyM", NARROW_RANGE), 71);
   assert.equal(midiForCode("KeyQ", NARROW_RANGE), 72);
   assert.equal(midiForCode("KeyW", NARROW_RANGE), null);
+  // From B3: Q stays on Middle C, and M reaches the B under it.
+  assert.deepEqual(["KeyM", "KeyQ", "KeyN"].map((c) => midiForCode(c, { low: 59, high: 72 })), [59, 60, null]);
 });
 
 test("every mapped code lands on a distinct key per row", () => {
@@ -125,6 +129,38 @@ test("glow fades from 1 to 0 over the fade time", () => {
   assert.equal(glowAfterRelease(2000), 0);
   const mid = glowAfterRelease(450);
   assert.ok(mid > 0 && mid < 0.5);
+});
+
+test("every key of an 88-key keyboard lights a key of its own name, on its own side of middle C", () => {
+  for (let m = 21; m <= 108; m++) {
+    const k = shownKey(m, WIDE_RANGE);
+    assert.ok(k >= WIDE_RANGE.low && k <= WIDE_RANGE.high, `${noteName(m)} is on the board`);
+    assert.equal(k % 12, m % 12, `${noteName(m)} keeps its name`);
+    assert.equal(k >= 60, m >= 60, `${noteName(m)} keeps its side`);
+  }
+});
+
+test("notes on the board light themselves; notes past an end use the octave there", () => {
+  for (let m = 48; m <= 72; m++) assert.equal(shownKey(m, WIDE_RANGE), m);
+  const at = (m: number) => noteName(shownKey(m, WIDE_RANGE));
+  assert.equal(at(36), "C3"); // C2, the lowest key of a 61-key keyboard
+  assert.equal(at(47), "B3"); // B2
+  assert.equal(at(73), "C#4"); // C#5
+  assert.equal(at(96), "C5"); // C7, the highest key of a 61-key keyboard
+});
+
+test("the one-octave phone board shows every note too", () => {
+  for (let m = 21; m <= 108; m++) {
+    const k = shownKey(m, NARROW_RANGE);
+    assert.ok(k >= NARROW_RANGE.low && k <= NARROW_RANGE.high);
+    assert.equal(k % 12, m % 12);
+  }
+});
+
+test("two octaves of one note share a key, which stays lit until both are let go", () => {
+  assert.deepEqual([...shownKeys([64, 76], WIDE_RANGE)], [64]);
+  assert.deepEqual([...shownKeys([76], WIDE_RANGE)], [64]);
+  assert.deepEqual([...shownKeys([], WIDE_RANGE)], []);
 });
 
 test("each range has its own still render", () => {

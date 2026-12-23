@@ -1,30 +1,16 @@
 // Plays recorded lesson lines through the app's shared AudioContext, one after
-// another. Lines with no clip are skipped, so with no clips every call resolves
-// at once and nothing sounds.
-//
-// Three kinds, so lines do not trip over each other:
-// - "praise" ("Nice!") always starts at once, cutting off whatever is playing.
-// - "line" (a prompt) cuts off other lines, but waits for praise to finish.
-// - "feedback" (a wrong-note line) is dropped while another one is still playing,
-//   so a run of wrong presses does not restart it over and over.
+// another, cutting off any that are still playing. Lines with no clip are skipped,
+// so with no clips every call resolves at once and nothing sounds.
 
 import { getGraph, hasGraph } from "../audio/context.ts";
 import { clipUrl } from "./voice-clips.ts";
 import type { Line } from "./voice-lines.ts";
-
-export type VoiceKind = "line" | "praise" | "feedback";
-
-interface Playing {
-  kind: VoiceKind;
-  done: Promise<void>;
-}
 
 // How long after a clip ends the mic keeps ignoring what it hears (room echo).
 const MIC_TAIL_MS = 250;
 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 const sources = new Set<AudioBufferSourceNode>();
-let playing: Playing | null = null;
 let seq = 0;
 let lastEnd = 0;
 
@@ -68,46 +54,24 @@ export const speaking = (): boolean => sources.size > 0 || performance.now() - l
 /** True when at least one of these lines has a recorded clip. */
 export const hasClip = (lines: Line[]): boolean => lines.some((l) => clipUrl(l) !== null);
 
-/** Fetch and decode these lines' clips ahead of time. Call after a tap (needs the AudioContext). */
-export function preloadVoice(lines: Line[]): void {
-  if (!hasGraph()) return;
-  for (const line of lines) {
-    const url = clipUrl(line);
-    if (url) void load(url);
-  }
-}
-
 /** Say these lines in order. Resolves when they finish, are cut off, or have no clips. */
-export function say(lines: Line[], kind: VoiceKind = "line"): Promise<void> {
+export async function say(lines: Line[]): Promise<void> {
   const urls = lines.map(clipUrl).filter((u): u is string => u !== null);
   // The AudioContext only exists after a tap; before that there is nothing to say.
-  if (urls.length === 0 || !hasGraph()) return Promise.resolve();
-
-  const prev = playing;
-  if (prev && kind === "feedback" && prev.kind === "feedback") return prev.done;
-  const waitFor = prev && prev.kind === "praise" && kind === "line" ? prev.done : null;
-  if (!waitFor) stopVoice();
-  const token = ++seq;
-
-  const me: Playing = { kind, done: Promise.resolve() };
-  me.done = (async () => {
-    if (waitFor) await waitFor;
-    const { ctx } = getGraph();
-    const running = () => ctx.state === "running";
-    if (!running()) {
-      // Resume needs a recent tap; give up quietly rather than wait for one.
-      await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
-      if (!running()) return;
-    }
-    for (const url of urls) {
-      const buffer = await load(url);
-      if (token !== seq) return;
-      if (buffer) await playBuffer(buffer);
-      if (token !== seq) return;
-    }
-  })().finally(() => {
-    if (playing === me) playing = null;
-  });
-  playing = me;
-  return me.done;
+  if (urls.length === 0 || !hasGraph()) return;
+  stopVoice();
+  const token = seq;
+  const { ctx } = getGraph();
+  const running = () => ctx.state === "running";
+  if (!running()) {
+    // Resume needs a recent tap; give up quietly rather than wait for one.
+    await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 300))]);
+    if (!running()) return;
+  }
+  for (const url of urls) {
+    if (token !== seq) return;
+    const buffer = await load(url);
+    if (token !== seq) return;
+    if (buffer) await playBuffer(buffer);
+  }
 }

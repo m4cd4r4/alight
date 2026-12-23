@@ -405,7 +405,7 @@ function printEdge(segs: SegmentScore[]): Record<string, unknown> {
   console.log("Same engine and scoring as the main matrix (all beginner listening conditions pooled, except the TV on/off rows, which use the TV noise model at 0.3 m). 'Note lit within 1 s' is limited to the chord's own time, so for fast changes it means lit before the next chord.\n");
   const correct = groups.filter(([k]) => !k.startsWith("Wrong octave") && !k.startsWith("Bass + RH"));
   console.log(correctRows(correct));
-  console.log("\nStrikes and the silence before them (a strike is one chord or note struck; 'reported' = the mic's onset event that LessonView accepts, within 0.4 s):\n");
+  console.log("\nStrikes and the silence before them (a strike is one chord or note struck; 'reported' = the mic's onset event that a lesson accepts, within 0.4 s):\n");
   const rows = correct.map(([name, ss]) => {
     const st = ss.flatMap((s) => s.strikes);
     const first = st.filter((x) => x.target && !x.repeat);
@@ -464,7 +464,7 @@ function printSource(segs: SegmentScore[], lessons: LessonNoteScore[], quick: bo
   const adv = lessons.filter((l) => l.advanced).length;
   const flashNotes = lessons.filter((l) => l.wrongFlashes > 0).length;
   const lat = lessons.filter((l) => l.advanced && l.attempts === 1).map((l) => l.latency!);
-  console.log("\nLessons, closed loop (every note step, sequence and reward song in the 7 units; the child plays the next note only after the app accepts the current one):\n");
+  console.log("\nLessons, closed loop (every part at the learner's pace, in each lesson the microphone can check; the child plays the next note only after the app accepts the current one):\n");
   console.log(
     table(
       ["Condition", "Accepted on the first strike", "Accepted within 3 strikes", "Notes with a false 'wrong' flash", "Strike to accepted, median / p90 (ms)"],

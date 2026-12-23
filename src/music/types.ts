@@ -5,8 +5,6 @@ import type { SongPart } from "./form.ts";
 export type Hand = "left" | "right";
 export type KeyState = "now" | "next" | "held";
 
-/** How a target key is drawn: fully lit, faded to a faint tint, or not shown. */
-export type Light = "lit" | "dim" | "off";
 export type Voicing = "simple" | "full" | "beginner";
 
 export interface VoicedNote {
