@@ -37,11 +37,19 @@ export function line(notes: readonly LineNote[], finger: (midi: number) => numbe
   });
 }
 
-/** The chord shapes lesson 13 teaches the left hand. */
+/** Left hand with the pinky on the C below Middle C: one finger a key, C to G. */
+export const onLowC = (midi: number): number => 6 - onMiddleC(midi + 12);
+
+/** A right-hand tune from Middle C, moved to the left hand: an octave down, the fingers mirrored. */
+export const toLeft = (tune: readonly Target[]): Target[] =>
+  tune.map((t) => ({ ...t, notes: t.notes.map((m) => m - 12), fingers: t.notes.map((m) => onLowC(m - 12)), left: t.notes.length }));
+
+/** The chord shapes lesson 13 teaches the left hand, and their fingers. */
 const LOW = { C: [C3, E3, G3], F: [C3, F3, A3], G: [B2, D3, G3] } as const;
+const LOW_FINGERS = { C: [5, 3, 1], F: [5, 2, 1], G: [5, 3, 1] } as const;
 
 /** Low chords one after another: ["C", 4] is C held for four beats. */
-export function lowChords(chords: readonly (readonly [name: keyof typeof LOW, len: number])[]): BackingNote[] {
+export function lowChords(chords: ChordRow): BackingNote[] {
   let start = 0;
   return chords.flatMap(([name, len]) => {
     const notes = LOW[name].map((midi) => ({ start, len, midi }));
@@ -58,6 +66,72 @@ const RIGHT = {
 } as const;
 export type ChordName = keyof typeof RIGHT;
 export type ChordRow = readonly (readonly [name: ChordName, len: number, word?: string])[];
+
+/** One chord a bar, or two. */
+export const bars = (names: readonly ChordName[], len = 4): ChordRow => names.map((n) => [n, len] as const);
+
+/** The right hand's chords, for the app to play over a left-hand tune. */
+export function highChords(row: ChordRow): BackingNote[] {
+  return chordRow(row).flatMap((t) => t.notes.map((midi) => ({ start: t.start, len: t.len, midi })));
+}
+
+/** Chords one after another for the learner's left hand. */
+export function leftChordRow(row: ChordRow): Target[] {
+  let start = 0;
+  return row.map(([name, len, word]) => {
+    const t: Target = { start, len, notes: LOW[name], fingers: LOW_FINGERS[name], chord: name, left: 3, word };
+    start += len;
+    return t;
+  });
+}
+
+/** Chords one after another for the left hand, a note a beat: low, middle, top, middle. The first note carries the name. */
+export function broken(row: ChordRow): Target[] {
+  return leftChordRow(row).flatMap((t) =>
+    Array.from({ length: t.len }, (_, i): Target => {
+      const n = [0, 1, 2, 1][i % 4];
+      return { start: t.start + i, len: 1, notes: [t.notes[n]], fingers: [t.fingers[n]], left: 1, ...(i === 0 ? { chord: t.chord } : {}) };
+    }),
+  );
+}
+
+/**
+ * A right-hand tune and a left-hand part as one row of targets: one wherever either
+ * hand starts a note, lasting until the next, with each note's own length kept.
+ */
+export function together(tune: readonly Target[], under: readonly Target[]): Target[] {
+  const starts = [...new Set([...tune, ...under].map((t) => t.start))].sort((a, b) => a - b);
+  const end = Math.max(...[...tune, ...under].map((t) => t.start + t.len));
+  return starts.map((start, i) => {
+    const l = under.find((t) => t.start === start);
+    const r = tune.find((t) => t.start === start);
+    const hands = [l, r].filter((t) => t !== undefined);
+    return {
+      start,
+      len: (starts[i + 1] ?? end) - start,
+      notes: hands.flatMap((t) => t.notes),
+      fingers: hands.flatMap((t) => t.fingers),
+      lens: hands.flatMap((t) => t.notes.map(() => t.len)),
+      left: l?.notes.length ?? 0,
+      chord: l?.chord,
+      word: r?.word ?? l?.word,
+    };
+  });
+}
+
+/** The targets from one beat to another, as a part of their own. */
+export const part = (targets: readonly Target[], from: number, to: number): Target[] =>
+  targets.filter((t) => t.start >= from && t.start < to).map((t) => ({ ...t, start: t.start - from }));
+
+/** Lines one after another. */
+const inTurn = (...lines: readonly (readonly Target[])[]): Target[] => {
+  let from = 0;
+  return lines.flatMap((l) => {
+    const moved = l.map((t) => ({ ...t, start: t.start + from }));
+    from += Math.max(...l.map((t) => t.start + t.len));
+    return moved;
+  });
+};
 
 /** Chords one after another for the learner, with the left hand's low note when `withLow`. */
 export function chordRow(row: ChordRow, withLow = false): Target[] {
@@ -80,12 +154,16 @@ export const HOT_CROSS_BUNS: readonly Target[] = line([
   [D4, 0.5, "two"], [D4, 0.5, "a"], [D4, 0.5, "pen"], [D4, 0.5, "ny,"],
   [E4, 1, "hot"], [D4, 1, "cross"], [C4, 2, "buns."],
 ]);
-export const BUNS_CHORDS = lowChords([
+const BUNS_ROW: ChordRow = [
   ["C", 1], ["G", 1], ["C", 2],
   ["C", 1], ["G", 1], ["C", 2],
   ["C", 2], ["G", 2],
   ["C", 1], ["G", 1], ["C", 2],
-]);
+];
+export const BUNS_CHORDS = lowChords(BUNS_ROW);
+/** The same tune for the left hand, and the chords over it. */
+export const BUNS_LEFT: readonly Target[] = toLeft(HOT_CROSS_BUNS);
+export const BUNS_HIGH = highChords(BUNS_ROW);
 
 /** The first phrase: four bars. */
 export const AU_CLAIR: readonly Target[] = line([
@@ -95,6 +173,11 @@ export const AU_CLAIR: readonly Target[] = line([
   [C4, 4, "rot."],
 ]);
 export const AU_CLAIR_CHORDS = lowChords([["C", 4], ["C", 2], ["G", 2], ["C", 2], ["G", 2], ["C", 4]]);
+
+/** The chords between the learner's low C and the tune: E and G, then G and B where the tune is on D. */
+export const AU_CLAIR_BETWEEN: readonly BackingNote[] = (
+  [[0, 4, E3, G3], [4, 2, E3, G3], [6, 2, G3, B3], [8, 2, E3, G3], [10, 2, G3, B3], [12, 4, E3, G3]] as const
+).flatMap(([start, len, ...notes]) => notes.map((midi) => ({ start, len, midi })));
 
 /** Eight bars. */
 export const LIGHTLY_ROW: readonly Target[] = line([
@@ -128,12 +211,17 @@ export const MARY: readonly Target[] = line([...MARY_1, ...MARY_2]);
 export const MARY_CHORDS = lowChords([["C", 4], ["C", 4], ["G", 4], ["C", 4], ["C", 4], ["C", 4], ["G", 4], ["C", 4]]);
 
 /** Ode to Joy, line 1, in its own rhythm: the last bar starts with a note and a half. */
-export const ODE: readonly Target[] = line([
+const ODE_THREE_BARS: readonly LineNote[] = [
   [E4, 1], [E4, 1], [F4, 1], [G4, 1],
   [G4, 1], [F4, 1], [E4, 1], [D4, 1],
   [C4, 1], [C4, 1], [D4, 1], [E4, 1],
-  [E4, 1.5], [D4, 0.5], [D4, 2],
-]);
+];
+export const ODE: readonly Target[] = line([...ODE_THREE_BARS, [E4, 1.5], [D4, 0.5], [D4, 2]]);
+/** Line 2: the same three bars, then home to C. */
+export const ODE_SECOND: readonly Target[] = line([...ODE_THREE_BARS, [D4, 1.5], [C4, 0.5], [C4, 2]]);
+export const ODE_BOTH: readonly Target[] = inTurn(ODE, ODE_SECOND);
+/** A high part over both lines, two notes to a bar. */
+export const ODE_OVER: readonly BackingNote[] = [72, 79, 74, 71, 72, 76, 71, 74, 72, 79, 74, 71, 72, 76, 79, 72].map((midi, i) => ({ start: i * 2, len: 2, midi }));
 export const ODE_CHORDS = lowChords([["C", 4], ["G", 4], ["C", 4], ["C", 2], ["G", 2]]);
 
 /** A tune for the app to play an octave above where it is written here, clear of the learner's chords. */
@@ -148,18 +236,89 @@ export const LONDON_TUNE: readonly BackingNote[] = above([
   [D4, 2], [G4, 2], [E4, 1], [C4, 3],
 ]);
 
+/** The same tune where it is written, over the left hand's chords. */
+export const LONDON_OVER_LEFT: readonly BackingNote[] = LONDON_TUNE.map((n) => ({ ...n, midi: n.midi - 12 }));
+
 /** The Jingle Bells refrain, sixteen bars, checked against the notes of the score on the song's Wikipedia page. */
 const JINGLE_1: readonly LineNote[] = [
   [E4, 1], [E4, 1], [E4, 2], [E4, 1], [E4, 1], [E4, 2],
   [E4, 1], [G4, 1], [C4, 1.5], [D4, 0.5], [E4, 4],
   [F4, 1], [F4, 1], [F4, 1.5], [F4, 0.5], [F4, 1], [E4, 1], [E4, 1], [E4, 0.5], [E4, 0.5],
 ];
-export const JINGLE_TUNE: readonly BackingNote[] = above([
+const JINGLE_NOTES: readonly LineNote[] = [
   ...JINGLE_1,
   [E4, 1], [D4, 1], [D4, 1], [E4, 1], [D4, 2], [G4, 2],
   ...JINGLE_1,
   [G4, 1], [G4, 1], [F4, 1], [D4, 1], [C4, 4],
+];
+export const JINGLE_TUNE: readonly BackingNote[] = above(JINGLE_NOTES);
+/** The same tune for the learner's right hand. */
+export const JINGLE_MELODY: readonly Target[] = line(JINGLE_NOTES);
+
+/** The words of London Bridge, a chord a bar. */
+export const LONDON: ChordRow = [
+  ["C", 4, "London Bridge is"],
+  ["C", 4, "falling down,"],
+  ["G", 4, "falling down,"],
+  ["C", 4, "falling down."],
+  ["C", 4, "London Bridge is"],
+  ["C", 4, "falling down,"],
+  ["G", 4, "my fair"],
+  ["C", 4, "lady."],
+];
+
+/** The words of the Jingle Bells refrain, a chord a bar. */
+export const JINGLE: ChordRow = [
+  ["C", 4, "Jingle bells,"],
+  ["C", 4, "jingle bells,"],
+  ["C", 4, "jingle all the"],
+  ["C", 4, "way."],
+  ["F", 4, "Oh what fun it"],
+  ["C", 4, "is to ride in a"],
+  ["C", 4, "one-horse open"],
+  ["G", 4, "sleigh, hey,"],
+  ["C", 4, "jingle bells,"],
+  ["C", 4, "jingle bells,"],
+  ["C", 4, "jingle all the"],
+  ["C", 4, "way."],
+  ["F", 4, "Oh what fun it"],
+  ["C", 4, "is to ride in a"],
+  ["G", 4, "one-horse open"],
+  ["C", 4, "sleigh."],
+];
+
+/** Sleigh bells over the refrain: two notes of the chord in turn, one on each beat. */
+const BELLS = { C: [79, 84], F: [81, 84], G: [79, 83] } as const;
+export const JINGLE_BELLS: readonly BackingNote[] = JINGLE.flatMap(([name], bar) => [0, 1, 2, 3].map((beat) => ({ start: bar * 4 + beat, len: 1, midi: BELLS[name][beat % 2] })));
+
+/**
+ * Twinkle, Twinkle, Little Star: the notes and the chords Songs plays
+ * (src/data/melodies.ts). In line 1 the ring finger has G and the pinky A, then
+ * the hand moves back over C to G.
+ */
+const reachingToA = (midi: number): number => (midi === G4 ? 4 : midi === A4 ? 5 : onMiddleC(midi));
+export const TWINKLE_1: readonly Target[] = line([
+  [C4, 1, "Twin"], [C4, 1, "kle,"], [G4, 1, "twin"], [G4, 1, "kle,"],
+  [A4, 1, "lit"], [A4, 1, "tle"], [G4, 2, "star,"],
+  [F4, 1, "how"], [F4, 1, "I"], [E4, 1, "won"], [E4, 1, "der"],
+  [D4, 1, "what"], [D4, 1, "you"], [C4, 2, "are."],
+], reachingToA);
+export const TWINKLE_2: readonly Target[] = line([
+  [G4, 1, "Up"], [G4, 1, "a"], [F4, 1, "bove"], [F4, 1, "the"],
+  [E4, 1, "world"], [E4, 1, "so"], [D4, 2, "high,"],
+  [G4, 1, "like"], [G4, 1, "a"], [F4, 1, "dia"], [F4, 1, "mond"],
+  [E4, 1, "in"], [E4, 1, "the"], [D4, 2, "sky."],
 ]);
+export const TWINKLE: readonly Target[] = inTurn(TWINKLE_1, TWINKLE_2, TWINKLE_1);
+export const TWINKLE_ROW_1: ChordRow = [["C", 4], ["F", 2], ["C", 2], ["G", 2], ["C", 2], ["G", 2], ["C", 2]];
+export const TWINKLE_ROW_2: ChordRow = bars(["C", "G", "C", "G", "C", "G", "C", "G"], 2);
+export const TWINKLE_ROW: ChordRow = [...TWINKLE_ROW_1, ...TWINKLE_ROW_2, ...TWINKLE_ROW_1];
+/** A high part over line 1, one note to a chord. */
+export const TWINKLE_OVER: readonly BackingNote[] = [76, 79, 81, 79, 74, 76, 71, 72].map((midi, i) => ({ start: i * 2, len: 2, midi }));
+
+/** Every note twice as long, so a broken chord has a beat for each of its notes. */
+export const slowTwinkle = <T extends { start: number; len: number }>(notes: readonly T[]): T[] => notes.map((n) => ({ ...n, start: n.start * 2, len: n.len * 2 }));
+export const TWINKLE_SLOW: readonly Target[] = slowTwinkle(TWINKLE_1);
 
 /** Row, Row, Row Your Boat in 6/8, two beats to the bar, an octave above the learner's chord: [midi, thirds of a beat]. */
 const ROW_NOTES: readonly (readonly [number, number])[] = [

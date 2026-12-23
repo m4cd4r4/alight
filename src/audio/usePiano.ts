@@ -19,7 +19,7 @@ import { DEFAULT_INSTRUMENT, INSTRUMENTS, type InstrumentId } from "./instrument
 
 const STORE_KEY = "alight:instrument";
 
-function initialInstrument(): InstrumentId {
+function savedInstrument(): InstrumentId {
   try {
     const saved = localStorage.getItem(STORE_KEY);
     if (saved && saved in INSTRUMENTS) return saved as InstrumentId;
@@ -58,13 +58,24 @@ export interface Piano {
   loadingInstrument: InstrumentId | null;
 }
 
-export function usePiano(): Piano {
+/**
+ * `use` "grand" (the default) always plays the grand piano. "chosen" plays the
+ * instrument picked in a song: only Songs shows that choice, so only Songs uses it.
+ */
+export function usePiano(use: "grand" | "chosen" = "grand"): Piano {
   // Seed from engine truth so a hook mounted after the instrument is already
   // loaded (e.g. the landing's Beat 2 after Beat 1 primed the grand) knows it.
-  const [ready, setReady] = useState(() => isReady(initialInstrument()));
-  const [instrument, setInstr] = useState<InstrumentId>(initialInstrument);
+  const [instrument, setInstr] = useState<InstrumentId>(() => (use === "chosen" ? savedInstrument() : DEFAULT_INSTRUMENT));
+  const [ready, setReady] = useState(() => isReady(instrument));
   const [loadingInstrument, setLoadingInstrument] = useState<InstrumentId | null>(null);
   const [loadError, setLoadError] = useState(false);
+
+  // The engine is shared, and the last view may have left another instrument
+  // current. When this view's own is already loaded nothing primes it, so it is
+  // made current here.
+  useEffect(() => {
+    if (isReady(instrument)) void engineSetInstrument(instrument);
+  }, [instrument]);
 
   // Load + make-current the selected instrument (engineSetInstrument keeps the
   // previous one playing until the new one is ready, so there's no silent gap).

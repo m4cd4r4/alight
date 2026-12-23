@@ -210,7 +210,7 @@ link at its foot that opens the section that goes with it.
 
 Play is where you learn a song. Open any song and you land here. Most library songs play all their verses.
 
-![Play: the chord, the four-bar staff, the lyric line, both hands lit on the keyboards and the smart chords](img/play.jpg)
+![Play: the chord, the four-bar staff, the lyric line and both hands lit on the keyboards](img/play.jpg)
 
 From the top left:
 
@@ -344,8 +344,9 @@ From the top:
   or 88 keys.
 - **Tempo**: **Tap tempo** sets the speed from your taps (two or more taps, between 30 and 300 beats a minute), and the
   number beside it shows the current tempo, or "No tempo" if the song has none.
-- **Sound** picks the instrument: Grand, E-Piano, Nylon, Steel, Strings, Organ or Marimba. The Grand piano is the
-  default. The others load the first time you pick them. This row is shown only while Sound is on.
+- **Sound** picks the instrument: Grand, E-Piano, Nylon guitar, Steel guitar, Strings, Organ or Marimba. The Grand
+  piano is the default. The others load the first time you pick them. Your choice is used in songs; Home, Lessons, Theory and
+  Free play always use the Grand. This row is shown only while Sound is on.
 - **Volume** is a dial from 0 to 100. Drag it up or down, or focus it and use the arrow keys (hold Shift for bigger steps).
 - **Loop** repeats part of the song. Go to the first chord and press **Set A**, go to the last and press **Set B**.
   **Clear** removes it. The looped bars are underlined on the staff and the looped chords are marked in the All chords grid.
@@ -443,8 +444,8 @@ neither asked of you nor counted as extra notes.
 
 ## Lessons
 
-Lessons is a piano course for beginners of any age. It starts with finding a C and goes on to playing a song from its
-chord names. Open it from the **Lessons** door on Home, the **Lessons** link, the menu or the tab bar.
+Lessons is a piano course for beginners of any age. It starts with finding a C and ends with a whole song, tune and
+chords, from its chord names. Open it from the **Lessons** door on Home, the **Lessons** link, the menu or the tab bar.
 
 ![Lessons: the next lesson with its tune at the top, and the course listed by stage under it](img/lessons.jpg)
 
@@ -465,8 +466,13 @@ tune again with no light.
 | 9. London Bridge | From C to G and back |
 | 10. Jingle Bells | A third chord, F |
 | 11. Chord names | Play a song from its chord names |
-
-Lessons 12 to 18 cover the left hand and both hands together. They are listed as **Not ready yet**.
+| 12. Left-hand tune | Five fingers of the left hand |
+| 13. Left-hand chords | C, F and G, lower down |
+| 14. A tune over one note | The left hand holds, the right hand plays |
+| 15. Change on beat 1 | A new chord at the start of a bar |
+| 16. Three chords under a tune | C, F and G with the right hand on top |
+| 17. Broken chords | A chord played one note at a time |
+| 18. A whole song | Twinkle Twinkle, from chord names |
 
 **Age of the learner** has two settings, **Under 8** and **8 and over**. The lessons are the same. Under 8 brings help
 back after one miss (two for 8 and over), suggests a stop after 8 minutes (15 for 8 and over) and shows a line for the
@@ -488,7 +494,11 @@ Most lessons follow this order:
 - **Use it** is the tune with Alight playing the other part.
 
 Lesson 1 ends with a tune of your own on the black keys, and nothing in that part is judged. Lesson 11 ends with a button
-to Jingle Bells in Songs.
+to Jingle Bells in Songs, and lesson 18 with one to Twinkle Twinkle.
+
+From lesson 14 the left hand holds notes under the tune. A key to keep down stays tinted. If you let one go early while
+the lesson waits for you, it says so and carries on. On a phone, turn it sideways for these lessons: the keys are wider
+and the next bar shows.
 
 The link under a lesson opens the [Theory](#theory) section that goes with it.
 
@@ -496,12 +506,14 @@ The link under a lesson opens the [Theory](#theory) section that goes with it.
 
 - **A MIDI keyboard** connects by itself once you have allowed MIDI in the browser, or with **Connect keyboard**. You can
   run the whole lesson from the keys: the line above the buttons says which key goes on, for example "Press E to go on".
-- **A piano with no cable, lessons 1 to 7:** press **Listen to my piano** and allow the microphone. Stay quiet for a
+- **The computer keys** work too. The line under the lesson says which ones to use. In Lessons, **A** plays the B below low C.
+- **A piano with no cable, lessons 1 to 7 and 12:** press **Listen to my piano** and allow the microphone. Stay quiet for a
   second while it listens to the room. It hears the name of a note, not which octave. If it misses a note, play the note
-  again. With the beat, only the four count-in clicks sound. Where Alight plays along, it does not check you.
-- **A piano with no cable, lessons 8 to 11:** the microphone cannot check chords, so you check your own playing. Press
-  **My piano has no cable**, then **I played it** after each bar. Lessons 1 to 7 offer this too if the microphone is
-  blocked.
+  again. With the beat, only the four count-in clicks sound. Where Alight plays along, it does not check you. In lesson 12
+  it checks your notes at your own pace, and not with the beat.
+- **A piano with no cable, every other lesson:** the microphone cannot check chords, so you check your own playing. Press
+  **My piano has no cable**, then **I played it** after each bar. Lessons 1 to 7 and 12 offer this too if the microphone
+  is blocked.
 
 At the end, a lesson played on the beat says what you can now do. The Lessons page shows it beside the lesson, with the
 number of days you have played this month.

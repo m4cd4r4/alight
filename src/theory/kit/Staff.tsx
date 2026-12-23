@@ -5,7 +5,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { drawStaff, type StaffNote, type StaffSpec } from "./staff-draw.tsx";
-import { LOWER_BOTTOM, UPPER_BOTTOM, gapFor } from "./staff-model.ts";
+import { LOWER_BOTTOM, LOWER_TOP, UPPER_BOTTOM, UPPER_TOP, gapFor } from "./staff-model.ts";
 import { useNarrow } from "./useNarrow.ts";
 
 export interface StaffCtx {
@@ -38,29 +38,32 @@ interface StaffProps {
   padBottom?: number;
   /** Whether the picture is a grand staff (sets its height). */
   grand?: boolean;
+  /** One staff alone: the bottom one. */
+  only?: "lower";
   build: (ctx: StaffCtx) => StaffBuild;
 }
 
-export function Staff({ label, width, padTop = 2, padBottom = 2, grand, build }: StaffProps) {
+export function Staff({ label, width, padTop = 2, padBottom = 2, grand, only, build }: StaffProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(wrap);
   const g = gapFor(narrow);
   const k = g / 16;
   const w = width * k;
   const b = build({ g, k, narrow, width: w });
-  const bottomG = (grand ? LOWER_BOTTOM : UPPER_BOTTOM) + padBottom;
-  const h = (padTop + bottomG) * g;
+  const topG = (only ? LOWER_TOP : UPPER_TOP) - padTop;
+  const bottomG = (grand || only ? LOWER_BOTTOM : UPPER_BOTTOM) + padBottom;
+  const h = (bottomG - topG) * g;
   return (
     <div className="th-staffpic" ref={wrap}>
       <svg
         className="th-staff-svg"
-        viewBox={`0 ${-padTop * g} ${w} ${h}`}
+        viewBox={`0 ${topG * g} ${w} ${h}`}
         style={{ maxWidth: w }}
         role="img"
         aria-label={label}
         focusable="false"
       >
-        {drawStaff({ g, x0: 1, x1: b.x1 ?? w - 1, grand: b.grand ?? grand, marks: b.marks, notes: b.notes, bright: b.bright })}
+        {drawStaff({ g, x0: 1, x1: b.x1 ?? w - 1, grand: only ? true : (b.grand ?? grand), upper: !only, marks: b.marks, notes: b.notes, bright: b.bright })}
         {b.extra}
       </svg>
     </div>

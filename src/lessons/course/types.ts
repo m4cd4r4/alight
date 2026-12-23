@@ -12,12 +12,16 @@ export interface Target {
   len: number;
   /** Midi numbers, low to high. More than one is a chord. */
   notes: readonly number[];
-  /** Finger for each note: the right hand's, except for a low note (`bass`). */
+  /** Finger for each note. */
   fingers: readonly number[];
   /** The chord's name. */
   chord?: string;
   /** The first note is the left hand's low note. The same letter counts in any octave under the right hand. */
   bass?: boolean;
+  /** How many of the notes, from the lowest, are the left hand's. None when left out, one with `bass`. */
+  left?: number;
+  /** How long each note is held, where one hand holds while the other goes on. `len` when left out. */
+  lens?: readonly number[];
   /** The words sung on it, drawn under the picture. */
   word?: string;
   /** What to say while waiting for it, light or no light. */
@@ -51,8 +55,12 @@ interface PartBase {
   picture: "roll" | "staff" | "keys";
   /** Under the roll: the count, or the words. */
   foot?: "count" | "words";
-  /** Chords as pills with their name, not stacks of notes: one for each hand, or one letter for both. */
-  names?: "hands" | "letter";
+  /**
+   * Chords as pills with their name, not stacks of notes: one for each hand, or one
+   * letter for both. "tune": the right hand's notes by height, and under them one
+   * row for the left hand, a chord by its name.
+   */
+  names?: "hands" | "letter" | "tune";
 }
 
 export interface HearPart extends PartBase {

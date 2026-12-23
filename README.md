@@ -56,7 +56,7 @@ melodies, and a Broken chords switch plays each chord one note at a time.
 On a new device Play starts with only the keys, the staff and one button. Each song you finish shows one more feature,
 until the whole screen is there. A Show everything switch shows it all at once.
 
-![Play: the chord, the four-bar staff, the lyric line, both hands lit on the keyboards and the smart chords](docs/img/play.jpg)
+![Play: the chord, the four-bar staff, the lyric line and both hands lit on the keyboards](docs/img/play.jpg)
 
 How it works, with the More panel, the full keyboard and the all-chords grid: [Play in the user guide](docs/user-guide.md#play).
 The features that appear one at a time: [Play on a new device](docs/user-guide.md#play-on-a-new-device).
@@ -72,9 +72,9 @@ More: [Find a song](docs/user-guide.md#find-a-song) and [Paste a chord sheet](do
 
 ### Lessons
 
-A piano course for beginners of any age, from finding a C to playing a song from its chord names. Most lessons play you a
+A piano course for beginners of any age, from finding a C to playing a whole song with both hands. Most lessons play you a
 tune, wait while you find the keys, then have you play it with the beat and with no light. Alight checks a MIDI keyboard,
-or single notes on an ordinary piano through the microphone. Lessons 1 to 11 of 18 are ready.
+or single notes on an ordinary piano through the microphone. There are 18 lessons.
 
 ![Lessons: the next lesson with its tune at the top, and the course listed by stage under it](docs/img/lessons.jpg)
 

@@ -26,6 +26,8 @@ const MANUAL_RELEASE = 1.5; // manual-mode chords ring this long, retriggered on
 const loaded = new Map<InstrumentId, Instrument>();
 const loading = new Map<InstrumentId, Promise<Instrument>>();
 let current: InstrumentId = DEFAULT_INSTRUMENT;
+/** Counts setInstrument calls, so only the newest one takes effect. */
+let switches = 0;
 let activeVoices: StopVoice[] = [];
 
 // True when the browser can decode Ogg Vorbis. Safari (desktop and iOS) cannot,
@@ -114,11 +116,13 @@ export function load(id: InstrumentId = current): Promise<unknown> {
 
 /**
  * Switch instruments without a silent gap: load the new one while the old keeps
- * playing, and only make it current once it is ready.
+ * playing, and only make it current once it is ready. The last call wins, so a
+ * slow load from a view already left cannot take over.
  */
 export async function setInstrument(id: InstrumentId): Promise<void> {
+  const mine = ++switches;
   await ensure(id);
-  current = id;
+  if (mine === switches) current = id;
 }
 
 export function isReady(id: InstrumentId = current): boolean {

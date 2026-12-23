@@ -18,7 +18,7 @@ import { noteName } from "../../src/hero/keys.ts";
 import { LESSONS } from "../../src/lessons/course/content.ts";
 import { judgeRun, targetAt, type Press } from "../../src/lessons/course/timing.ts";
 import type { BeatPart, PacePart, Part } from "../../src/lessons/course/types.ts";
-import { MIC_REST_MS, asHeard, canHear } from "../../src/lessons/course/walk.ts";
+import { MIC_REST_MS, asHeard, canHear, canTime } from "../../src/lessons/course/walk.ts";
 import { computeChroma } from "../../src/mic/chroma.ts";
 import { createMatcher, pitchClassIndex, SINGLE_NOTE, type MatchConfig } from "../../src/mic/match.ts";
 import { rng } from "../../src/mic/synth.ts";
@@ -63,7 +63,7 @@ interface Result extends Job {
 
 /** The lessons the microphone checks. */
 const heardParts = LESSONS.filter((l) => l.parts.every((p) => canHear(p.targets))).flatMap((l) => l.parts.map((part) => ({ lesson: l.id, part })));
-const beatParts = heardParts.filter((p): p is { lesson: string; part: BeatPart } => p.part.kind === "beat" && !p.part.backing);
+const beatParts = heardParts.filter((p): p is { lesson: string; part: BeatPart } => p.part.kind === "beat" && !p.part.backing && canTime(p.part.targets));
 const paceParts = heardParts.filter((p): p is { lesson: string; part: PacePart } => p.part.kind === "pace");
 const find = <T extends Part>(list: readonly { lesson: string; part: T }[], job: Job): T => list.find((p) => p.lesson === job.lesson && p.part.id === job.part)!.part;
 

@@ -99,10 +99,10 @@ export function whiteCount(range: HeroRange): number {
  * layout), as semitone offsets from the lowest visible C. The tracker layout:
  * the bottom letter row is the lower octave (Z = C, S = C#, X = D ...), the top
  * letter row the upper octave (Q = C, 2 = C#, W = D ...), and I O P carry on
- * into the octave above.
+ * into the octave above. A is the B under Z, for a keyboard that shows it.
  */
 const CODE_OFFSETS: Record<string, number> = {
-  KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7,
+  KeyA: -1, KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7,
   KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11, Comma: 12, KeyL: 13, Period: 14,
   KeyQ: 12, Digit2: 13, KeyW: 14, Digit3: 15, KeyE: 16, KeyR: 17, Digit5: 18,
   KeyT: 19, Digit6: 20, KeyY: 21, Digit7: 22, KeyU: 23, KeyI: 24, Digit9: 25,

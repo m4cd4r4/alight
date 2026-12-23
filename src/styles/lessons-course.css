@@ -212,6 +212,17 @@
 .lt-note[data-mark="done"] [data-hand="left"] .lt-pill {
   fill: color-mix(in oklab, var(--hand-left) 62%, var(--v2-bg-raise));
 }
+/* Struck earlier and still held: full colour with no outline. */
+.lt-note [data-held] .lt-pill {
+  fill: var(--hand-right);
+}
+.lt-note [data-hand="left"][data-held] .lt-pill {
+  fill: var(--hand-left);
+}
+.lt-note [data-held] .lt-pilltext {
+  fill: var(--hand-right-ink);
+}
+.lt-note [data-hand="left"][data-held] .lt-pilltext,
 .lt-note[data-mark="now"] [data-hand="left"] .lt-pilltext,
 .lt-note[data-mark="done"] [data-hand="left"] .lt-pilltext {
   fill: var(--hand-left-ink);
@@ -515,7 +526,8 @@ a.lh-row:focus-visible {
   }
   .lt-picture {
     gap: 10px;
-    margin-bottom: 0;
+    /* Keeps the card border clear of the sticky buttons under it. */
+    margin-bottom: 1px;
   }
 }
 @media (max-width: 639px) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- **Lessons 12 to 18**: the course is complete. Lessons 12 and 13 are for the left hand alone. Lessons 14 to 18 put both
+  hands together, from a tune over one held note to all of Twinkle, Twinkle, Little Star with its chords.
+- **Lessons, Theory, Home and Free play always sound like a piano**: an instrument picked in a song is now used in songs only.
+- The two guitars are named Nylon guitar and Steel guitar in the Sound menu.
+
 ## 1.3.0
 
 - **New Lessons**: a piano course for beginners of any age replaces the seven children's lessons. Lessons 1 to 11 of 18

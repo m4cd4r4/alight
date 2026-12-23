@@ -149,7 +149,7 @@ export function PlayView({
   const metronomeOn = metronome && has("beat");
   const kbdView = has("more") ? keyboardView : "hands";
 
-  const piano = usePiano();
+  const piano = usePiano("chosen");
   const compact = useCompactViewport();
 
   const dismissCoach = useCallback(() => {

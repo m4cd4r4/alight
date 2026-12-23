@@ -5,6 +5,7 @@ import { isBlack } from "../../hero/keys.ts";
 import { letterOf } from "../../theory/kit/keys-model.ts";
 import { MAX_SPREAD_MS, STEADY_SHARE, type Judged } from "./timing.ts";
 import type { Target } from "./types.ts";
+import { isMixed, leftCount } from "./walk.ts";
 
 export const COPY = {
   index: "Lessons",
@@ -36,6 +37,7 @@ export const COPY = {
   hearBar: "Hear this bar",
   nextPass: { lit: "Again", first: "Again, with less light", none: "Again, with no light" },
   turn: "Turn your phone sideways for wider keys.",
+  turnForBar: "Turn your phone sideways to see the next bar.",
   whole: "Play all of it",
   earFirst: "Press Play to hear the first bar.",
   yourTurn: "Your turn. Play it back.",
@@ -65,6 +67,7 @@ export const COPY = {
   iPlayed: "I played it",
   micBeat: "Four clicks, then Alight listens. Follow the picture.",
   micBacking: "Alight plays along here, so it does not check you.",
+  micLow: "Alight does not check low notes with the beat. Follow the clicks.",
   selfBeat: "Stay with the clicks. You check your own playing.",
   notChecked: "That is all of it. Play it again, or go on.",
   notCheckedShort: "Play that again, or play all of it.",
@@ -105,23 +108,40 @@ const pressedName = (midi: number): string => (isBlack(midi) ? "a black key" : l
 
 /** "C", "C and E", "C, E and G". */
 export function namesOf(midis: readonly number[], name: (midi: number) => string = letterOf): string {
-  const names = midis.map((m) => name(m));
-  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return listOf(midis.map((m) => name(m)));
 }
+const listOf = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
-/** A target's notes by name; the left hand's is "low C". */
-const inTarget = (target: Target) => (midi: number): string => `${target.bass && midi === target.notes[0] ? "low " : ""}${letterOf(midi)}`;
+/** Some of a target's notes by name; the left hand's is "low C", and its whole chord "the C chord". */
+function namesIn(target: Target, midis: readonly number[]): string {
+  const left = target.bass || isMixed(target) ? target.notes.slice(0, leftCount(target)) : [];
+  const whole = left.length > 1 && left.every((n) => midis.includes(n));
+  const names = midis.filter((n) => !whole || !left.includes(n)).map((n) => `${left.includes(n) ? "low " : ""}${letterOf(n)}`);
+  return listOf(whole ? [`the ${target.chord} chord`, ...names] : names);
+}
 
 export function askFor(target: Target): string {
   const low = letterOf(target.notes[0]);
   if (target.bass) return target.notes.length === 1 ? `Play low ${low}.` : `Play low ${low} and the ${target.chord} chord together.`;
-  if (target.chord) return `Play the ${target.chord} chord: ${namesOf(target.notes)}.`;
+  if (isMixed(target)) {
+    const n = leftCount(target);
+    return `Left hand: ${n > 1 ? `the ${target.chord} chord` : `low ${low}`}. Right hand: ${namesOf(target.notes.slice(n))}.`;
+  }
+  if (target.chord && target.notes.length > 1) return `Play the ${target.chord} chord: ${namesOf(target.notes)}.`;
   return target.notes.length === 1 ? `Play ${namesOf(target.notes)}.` : `Play ${namesOf(target.notes)} together.`;
 }
 
-export const keepHolding = (left: readonly number[], target: Target): string => `Keep holding. Add ${namesOf(left, inTarget(target))}.`;
+export const keepHolding = (left: readonly number[], target: Target): string => `Keep holding. Add ${namesIn(target, left)}.`;
 
-export const lookFor = (pressed: number, target: Target): string => `That was ${pressedName(pressed)}. Look for ${namesOf(target.notes, inTarget(target))}.`;
+/** A held note let go too soon. `from`: the target it was struck in. The lesson goes on either way. */
+export const keepDown = (from: Target, midis: readonly number[]): string => {
+  const n = leftCount(from);
+  const left = midis.filter((m) => from.notes.indexOf(m) < n);
+  const what = n > 1 && left.length > 0 ? `the ${from.chord} chord` : listOf(midis.map((m) => `${left.includes(m) ? "low " : ""}${letterOf(m)}`));
+  return `Keep ${what} down while you play.`;
+};
+
+export const lookFor = (pressed: number, target: Target): string => `That was ${pressedName(pressed)}. Look for ${namesIn(target, target.notes)}.`;
 
 /** A miss where the target has its own words, or is played by ear: the name of the note would give it away. */
 export const thatWasThen = (pressed: number, then: string): string => `That was ${pressedName(pressed)}. ${then}`;

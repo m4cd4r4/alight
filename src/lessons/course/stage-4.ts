@@ -1,7 +1,7 @@
 // Lessons 8 to 11: chords. The shapes are the ones Songs uses for C, F and G, so
 // a learner meets nothing new there. Words follow docs/theory/STYLE.md.
 
-import { B3, C3, C4, C5, D4, E4, F2, F4, G2, G4, A4, JINGLE_TUNE, LONDON_TUNE, ROW_TUNE, chordRow, type ChordName, type ChordRow } from "./tunes.ts";
+import { B3, C3, C4, C5, D4, E4, F2, F4, G2, G4, A4, JINGLE, JINGLE_TUNE, LONDON, LONDON_TUNE, ROW_TUNE, bars, chordRow, type ChordName } from "./tunes.ts";
 import type { Lesson, Target } from "./types.ts";
 
 const one = (start: number, midi: number, finger: number, len = 1): Target => ({ start, len, notes: [midi], fingers: [finger] });
@@ -10,40 +10,7 @@ const both = (start: number, name: ChordName, len: number, more?: Partial<Target
 /** The left hand's low note alone. The pinky plays every one, as in Songs. */
 const low = (start: number, midi: number, len: number, ask?: string): Target => ({ start, len, notes: [midi], fingers: [5], bass: true, ask });
 
-/** One chord a bar, or two. */
-const bars = (names: readonly ChordName[], len = 4): ChordRow => names.map((n) => [n, len] as const);
-
 const ROW_WORDS = ["Row, row,", "row your boat", "gently down the", "stream.", "Merrily, merrily,", "merrily, merrily,", "life is but a", "dream."];
-
-const LONDON: ChordRow = [
-  ["C", 4, "London Bridge is"],
-  ["C", 4, "falling down,"],
-  ["G", 4, "falling down,"],
-  ["C", 4, "falling down."],
-  ["C", 4, "London Bridge is"],
-  ["C", 4, "falling down,"],
-  ["G", 4, "my fair"],
-  ["C", 4, "lady."],
-];
-
-const JINGLE: ChordRow = [
-  ["C", 4, "Jingle bells,"],
-  ["C", 4, "jingle bells,"],
-  ["C", 4, "jingle all the"],
-  ["C", 4, "way."],
-  ["F", 4, "Oh what fun it"],
-  ["C", 4, "is to ride in a"],
-  ["C", 4, "one-horse open"],
-  ["G", 4, "sleigh, hey,"],
-  ["C", 4, "jingle bells,"],
-  ["C", 4, "jingle bells,"],
-  ["C", 4, "jingle all the"],
-  ["C", 4, "way."],
-  ["F", 4, "Oh what fun it"],
-  ["C", 4, "is to ride in a"],
-  ["G", 4, "one-horse open"],
-  ["C", 4, "sleigh."],
-];
 
 const FIRST_FOUR = { to: 16, text: ["The first four bars.", "Press Start and count four clicks, then play."] } as const;
 const ONLY_FIRST = ["Now only the first chord of each bar lights up."] as const;

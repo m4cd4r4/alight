@@ -8,9 +8,9 @@ import { noteName } from "../../hero/keys.ts";
 import { barBoundary, beatCentre, grid, pillBox, rowWidth } from "../../theory/kit/beats-model.ts";
 import { letterOf } from "../../theory/kit/keys-model.ts";
 import { Staff } from "../../theory/kit/Staff.tsx";
-import { noteG } from "../../theory/kit/staff-model.ts";
+import { LOWER_TOP, noteG, type Clef } from "../../theory/kit/staff-model.ts";
 import { useNarrow } from "../../theory/kit/useNarrow.ts";
-import { barOf, pictureStart } from "./walk.ts";
+import { barOf, handAt, isLeftOnly, leftCount, lenOf, pictureStart, type HeldNote } from "./walk.ts";
 import type { Part, Target } from "./types.ts";
 
 /** What a target shows: still to come, asked for now, played, gone by unplayed, or not shown (by ear). */
@@ -21,6 +21,8 @@ interface RollProps {
   marks: readonly Mark[];
   /** Index of the target asked for or sounding. */
   at: number;
+  /** Notes struck earlier and still held: their pills stay lit. */
+  held?: readonly HeldNote[];
   /** Beat ticking now, or null. */
   beat: number | null;
   /** Letters on the pills. */
@@ -44,12 +46,16 @@ const PILL = { wide: 24, narrow: 18 };
 /** A tune on five keys or more has closer lanes, so the keys under it stay in view. */
 const MANY_LANES = 5;
 const CLOSER = { wide: 2, narrow: 1 };
+/** A tune over the left hand: neighbouring notes overlap in height, so it stays low, and the left hand's row sits under it. */
+const TUNE_LANE = { wide: 13, narrow: 10 };
+const TUNE_PILL = { wide: 22, narrow: 18 };
+const HAND_GAP = 7;
 const DOT = 6;
 const ROW_GAP = { tall: 18, short: 8 };
 /** Only the row being played and the next one show, so the keys stay in view. */
 const MAX_ROWS = 2;
 
-export function TuneRoll({ part, marks, at, beat, letters, short, ahead }: RollProps) {
+export function TuneRoll({ part, marks, at, held = [], beat, letters, short, ahead }: RollProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(wrap);
   const { barLen, beats, targets, foot, names } = part;
@@ -58,13 +64,16 @@ export function TuneRoll({ part, marks, at, beat, letters, short, ahead }: RollP
   const width = narrow ? NARROW : WIDE;
   const g = grid(barLen, (width - (bars - 1) * GAP) / rowBeats, GAP);
 
-  const pitches = [...new Set(targets.flatMap((t) => t.notes))].sort((a, b) => a - b);
+  const overLeft = names === "tune";
+  const pitches = [...new Set(targets.flatMap((t) => (overLeft ? t.notes.slice(leftCount(t)) : t.notes)))].sort((a, b) => a - b);
   const lanes = names === "letter" ? 1 : names === "hands" ? 2 : pitches.length;
   const size = narrow ? "narrow" : "wide";
   const closer = lanes >= MANY_LANES ? CLOSER[size] : 0;
-  const laneH = LANE[size] - closer;
-  const pillH = PILL[size] - closer;
-  const lanesH = lanes * laneH;
+  const laneH = overLeft ? TUNE_LANE[size] : LANE[size] - closer;
+  const pillH = overLeft ? TUNE_PILL[size] : PILL[size] - closer;
+  /** The top of the left hand's row, under the tune. */
+  const leftY = (lanes - 1) * laneH + pillH + HAND_GAP;
+  const lanesH = overLeft ? leftY + pillH : lanes * laneH;
   const rowH = lanesH + 10 + 2 * DOT + 22;
   const rows = Math.ceil(beats / rowBeats);
   const current = targets[Math.min(at, targets.length - 1)];
@@ -72,30 +81,38 @@ export function TuneRoll({ part, marks, at, beat, letters, short, ahead }: RollP
   const oneLine = lanes === 1;
   const shown = short && !(oneLine && ahead === "row") ? 1 : Math.min(MAX_ROWS, rows);
   const rowGap = short ? ROW_GAP.short : ROW_GAP.tall;
-  const start = pictureStart(bar, { barLen, beats, rowBeats, shown, byBar: short && oneLine && ahead === "bar" });
+  const start = pictureStart(bar, { barLen, beats, rowBeats, shown, byBar: short && (overLeft || (oneLine && ahead === "bar")) });
   const height = shown * rowH + (shown - 1) * rowGap;
 
   const pill = (t: Target, i: number, y0: number, from: number) => {
-    const box = pillBox(t.start - from, t.len, g);
     const mark = marks[i];
     const name = t.chord ?? "";
-    const bodies: { lane: number; text: string; hand: "left" | "right" | "both" }[] =
-      names === "letter"
-        ? [{ lane: 0, text: name, hand: t.bass ? "both" : "right" }]
+    const box = pillBox(t.start - from, t.len, g);
+    const bodies: { lane: number; text: string; hand: "left" | "right" | "both"; note?: number }[] =
+      overLeft
+        ? [
+            ...t.notes.slice(leftCount(t)).map((n, k) => ({ lane: pitches.indexOf(n), text: letters ? letterOf(n) : "", hand: "right" as const, note: leftCount(t) + k })),
+            // A chord by its name; one note by its letter, or with no light by the chord it starts.
+            ...(leftCount(t) > 0 ? [{ lane: -1, text: leftCount(t) === 1 && letters ? letterOf(t.notes[0]) : name, hand: "left" as const, note: 0 }] : []),
+          ]
+        : names === "letter"
+        ? [{ lane: 0, text: name, hand: leftCount(t) === 0 ? "right" : leftCount(t) === t.notes.length ? "left" : "both" }]
         : names === "hands"
           ? [
               ...(t.bass ? [{ lane: 0, text: letterOf(t.notes[0]), hand: "left" as const }] : []),
               ...(t.bass && t.notes.length === 1 ? [] : [{ lane: 1, text: name, hand: "right" as const }]),
             ]
-          : t.notes.map((n) => ({ lane: pitches.indexOf(n), text: letterOf(n), hand: "right" }));
+          : t.notes.map((n, i) => ({ lane: pitches.indexOf(n), text: letterOf(n), hand: handAt(t, i) }));
     return (
       <g key={i} className="lt-note" data-mark={mark}>
-        {(mark === "hidden" ? [] : bodies).map(({ lane, text, hand }) => {
-          const y = y0 + (lanes - 1 - lane) * laneH;
+        {(mark === "hidden" ? [] : bodies).map(({ lane, text, hand, note }) => {
+          const y = y0 + (lane < 0 ? leftY : (lanes - 1 - lane) * laneH);
+          const own = note === undefined ? box : pillBox(t.start - from, lenOf(t, note), g);
+          const isHeld = note !== undefined && mark !== "gone" && held.some((h) => h.target === i && h.note === note);
           return (
-            <g key={lane} data-hand={hand}>
-              <rect className="lt-pill" x={box.x} y={y} width={box.width} height={pillH} rx={pillH / 2} />
-              {letters ? (
+            <g key={lane} data-hand={hand} data-held={isHeld || undefined}>
+              <rect className="lt-pill" x={own.x} y={y} width={own.width} height={pillH} rx={pillH / 2} />
+              {letters || overLeft ? (
                 <text className="lt-pilltext" x={box.x + Math.min(box.width / 2, 22)} y={y + pillH / 2 + 5} textAnchor="middle" fontSize={14}>
                   {text}
                 </text>
@@ -165,23 +182,28 @@ export function NoteStaff({ part, marks, struck, at }: { part: Part; marks: read
   const first = targets.findIndex((t) => t.start >= from - 1e-9);
   const shown = targets.filter((t) => t.start >= from - 1e-9 && t.start < from + page - 1e-9);
   const step = Math.min(MAX_STEP, (LAST_X - FIRST_X) / Math.max(1, shown.length - 1));
+  // The left hand reads the bottom staff, drawn on its own.
+  const left = isLeftOnly(targets);
+  const clef: Clef = left ? "bass" : "treble";
+  const line = left ? LOWER_TOP : 0;
   return (
     <Staff
       label={part.alt}
       width={520}
       padTop={1}
-      padBottom={2.5}
+      padBottom={left ? 1 : 2.5}
+      only={left ? "lower" : undefined}
       build={({ g, k }) => ({
         marks: true,
         extra: shown.map((t, i) => {
           const x = (FIRST_X + i * step) * k;
           const bar = i > 0 && Math.abs(t.start / barLen - Math.round(t.start / barLen)) < 1e-9;
-          const ys = t.notes.map((midi) => noteG(noteName(midi), "treble"));
+          const ys = t.notes.map((midi) => noteG(noteName(midi), clef));
           const top = Math.min(...ys) - RING_Y;
           const height = Math.max(...ys) + RING_Y - top;
           return (
             <g key={first + i}>
-              {bar ? <line className="lt-barline is-staff" x1={x - (step / 2) * k} x2={x - (step / 2) * k} y1={0} y2={4 * g} /> : null}
+              {bar ? <line className="lt-barline is-staff" x1={x - (step / 2) * k} x2={x - (step / 2) * k} y1={line * g} y2={(line + 4) * g} /> : null}
               {/* One ring round a whole chord: a ring on each note would overlap the next. */}
               {marks[first + i] === "now" ? (
                 <rect className="sn-ring" x={x - RING_X * g} y={top * g} width={2 * RING_X * g} height={height * g} rx={RING_X * g} />
@@ -193,9 +215,9 @@ export function NoteStaff({ part, marks, struck, at }: { part: Part; marks: read
           t.notes.map((midi) => ({
             key: `${first + i}-${midi}`,
             note: noteName(midi),
-            clef: "treble" as const,
+            clef,
             x: (FIRST_X + i * step) * k,
-            hand: "right" as const,
+            hand: left ? ("left" as const) : ("right" as const),
             open: marks[first + i] !== "done" && !(marks[first + i] === "now" && struck.includes(midi)),
           })),
         ),

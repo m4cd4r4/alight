@@ -13,7 +13,7 @@ import { isBlack, noteName, type Hand } from "../../hero/keys.ts";
 import type { MicNoteEvent } from "../../mic/useMicInput.ts";
 import { useTheoryInput } from "../../theory/kit/TheoryInput.tsx";
 import { Segmented } from "../../v2/Segmented.tsx";
-import { COPY, askFor, barAlone, goHigher, keepHolding, lookFor, nextPart, orPress, otherOctave, playBar, practiseBar, pressTo, resultOf, sameKey, thatWasThen } from "./copy.ts";
+import { COPY, askFor, barAlone, goHigher, keepDown, keepHolding, lookFor, nextPart, orPress, otherOctave, playBar, practiseBar, pressTo, resultOf, sameKey, thatWasThen } from "./copy.ts";
 import { say, speaking, stopVoice } from "../voice-player.ts";
 import { partLine, partText } from "./lines.ts";
 import type { LessonKeys } from "./keys-shown.ts";
@@ -22,7 +22,7 @@ import { judgeRun, targetAt, toleranceAt, weakestBar, type Judged, type Press } 
 import type { BackingNote, Help, Part, Target } from "./types.ts";
 import { useRun } from "./useRun.ts";
 import { useShort, useSideways } from "./useShort.ts";
-import { MIC_REST_MS, afterPlayed, asHeard, asLowNote, barOf, barStart, isLit, pressKey, stillToAdd, walkFrom, type Walk } from "./walk.ts";
+import { MIC_REST_MS, afterPlayed, asHeard, asLowNote, barOf, barStart, canTime, handAt, heldUnder, isLit, lenOf, pressKey, showsLetters, stillToAdd, usesBothHands, walkFrom, type HeldNote, type Walk } from "./walk.ts";
 
 type Speed = "slow" | "steady" | "quick";
 const SPEEDS: Record<Speed, number> = { slow: 0.75, steady: 1, quick: 1.25 };
@@ -76,7 +76,7 @@ const firstKey = (part: Part): number => {
 
 /** The targets as notes for the app to play. */
 const asNotes = (targets: readonly Target[]): BackingNote[] =>
-  targets.flatMap((t) => t.notes.map((midi) => ({ start: t.start, len: t.len, midi })));
+  targets.flatMap((t) => t.notes.map((midi, i) => ({ start: t.start, len: lenOf(t, i), midi })));
 
 interface PartViewProps {
   lessonId: string;
@@ -143,6 +143,8 @@ export function PartView(props: PartViewProps) {
   /** By ear: the bar has been played at least once. */
   const [heard, setHeard] = useState(false);
   const nextBar = useRef<number | undefined>(undefined);
+  /** The bar where a held note was last let go too soon, so it is said once a bar. */
+  const letGo = useRef<number | null>(null);
   /** Notes played in a free part. */
   const freeNotes = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -177,8 +179,8 @@ export function PartView(props: PartViewProps) {
   const bpm = part.kind === "beat" ? part.bpm * SPEEDS[speed] : part.kind === "hear" || part.kind === "free" ? part.bpm : 84;
   const help: Help = part.kind === "beat" ? part.help : part.kind === "pace" ? passes[pass] : "lit";
   const target: Target | undefined = targets[walk.at];
-  // The microphone would hear the app's part, so where the app plays along nothing is checked.
-  const unchecked = ear.mode === "self" || (ear.mode === "mic" && part.kind === "beat" && !!part.backing);
+  // The microphone would hear the app's part, so where the app plays along nothing is checked. Low notes it hears too unevenly to judge a beat.
+  const unchecked = ear.mode === "self" || (ear.mode === "mic" && part.kind === "beat" && (!!part.backing || !canTime(targets)));
   const byMic = ear.mode === "mic" && !unchecked;
   // The stretch played with the beat, and the targets in it.
   const from = bar === null ? 0 : bar * barLen;
@@ -248,7 +250,7 @@ export function PartView(props: PartViewProps) {
         const j = judgeRun(stretch, presses.current, 60000 / bpm);
         keptBeat.current = keptBeat.current || (j.steady && isWhole);
         setJudged(j);
-        setSaid(resultOf(j, stretch.some((t) => t.notes.length > 1), isWhole ? weakestBar(targets, j.hits, barLen) : null, byMic));
+        setSaid(resultOf(j, part.names !== "tune" && stretch.some((t) => t.notes.length > 1), isWhole ? weakestBar(targets, j.hits, barLen) : null, byMic));
       },
     });
   };
@@ -326,6 +328,7 @@ export function PartView(props: PartViewProps) {
     window.clearTimeout(nextBar.current);
     // Playing over the app's turn takes the turn back.
     if (run.state !== "idle") stop();
+    const place = walkNow.current.at;
     const r = pressKey(walkNow.current, targets, m, held.current);
     setWalk(r.walk);
     if (r.result === "miss") {
@@ -334,8 +337,19 @@ export function PartView(props: PartViewProps) {
     } else if (r.result === "same") setSaid(sameKey(m));
     else if (r.result === "octave") setSaid(otherOctave(m, asked));
     else if (r.result === "part") setSaid(keepHolding(stillToAdd(r.walk, asked), asked));
-    else setSaid(null);
+    else setSaid(r.result === "hit" ? letGoEarly(place) : null);
     if (r.result === "done" || r.result === "hit") reached(r.walk.at);
+  };
+  /** Target `i` was played with a note let go that should still be down: said once a bar, and never a miss. */
+  const letGoEarly = (i: number): string | null => {
+    const bar = barOf(targets[i], barLen);
+    const gone = heldUnder(targets, i).filter((h) => !held.current.has(targets[h.target].notes[h.note]));
+    if (gone.length === 0 || letGo.current === bar) return null;
+    letGo.current = bar;
+    const from = gone[0].target;
+    const said = keepDown(targets[from], gone.filter((h) => h.target === from).map((h) => targets[from].notes[h.note]));
+    const then = targets[i + 1]?.ask;
+    return then ? `${said} ${then}` : said;
   };
   /** The walk has moved on to target `i`: keep the place, and by ear play the next bar. */
   const reached = (i: number) => {
@@ -453,16 +467,19 @@ export function PartView(props: PartViewProps) {
     return running && i === asked ? "now" : "todo";
   });
 
+  /** Still held from before, while the learner or the app plays on. */
+  const holding: HeldNote[] = (part.kind === "pace" && !done && !showing) || running ? heldUnder(targets, showing ? sounding : asked) : [];
+
   const states: Record<number, KeyState> = {};
   const chips: Record<number, number> = {};
   const names: Record<number, string> = {};
   const finger = (t: Target) => t.notes.forEach((m, i) => (chips[m] = t.fingers[i]));
   // In a part with chords, a finger that moves between keys is numbered on the lit keys only, or it would show in two places.
   const spot: Record<string, number> = {};
-  const moves = targets.some((t) => t.chord) && targets.some((t) => t.notes.some((m, i) => (spot[`${t.bass && i === 0 ? "low" : ""}${t.fingers[i]}`] ??= m) !== m));
+  const moves = targets.some((t) => t.chord) && targets.some((t) => t.notes.some((m, i) => (spot[`${handAt(t, i)}${t.fingers[i]}`] ??= m) !== m));
   // B, under Middle C, belongs to the right hand in the G chord.
   const hands: Record<number, Hand> = {};
-  targets.forEach((t) => t.chord && t.notes.slice(t.bass ? 1 : 0).forEach((m) => (hands[m] = "right")));
+  targets.forEach((t) => t.notes.forEach((m, i) => (hands[m] = handAt(t, i))));
   if (help === "lit") {
     targets.forEach((t) => {
       if (!moves) finger(t);
@@ -472,6 +489,12 @@ export function PartView(props: PartViewProps) {
   }
   const lit = targets[asked];
   if (lit && !showing && !done && part.kind !== "hear" && isLit(help, lit, barLen, part.kind === "pace" ? walk.misses : 0, helpAfter)) {
+    // A key to keep down is tinted, so it reads apart from the ones to press.
+    holding.forEach(({ target, note }) => {
+      const t = targets[target];
+      states[t.notes[note]] = "soft";
+      chips[t.notes[note]] = t.fingers[note];
+    });
     finger(lit);
     lit.notes.forEach((m) => {
       states[m] = "mark";
@@ -482,7 +505,10 @@ export function PartView(props: PartViewProps) {
   const pressed = new Set(midiDown);
   if (heardKey !== null) pressed.add(heardKey);
   // By ear, the keys do not show what is being played.
-  if (!byEar && showing && running && sounding >= 0) targets[sounding].notes.forEach((m) => pressed.add(m));
+  if (!byEar && showing && running && sounding >= 0) {
+    targets[sounding].notes.forEach((m) => pressed.add(m));
+    holding.forEach((h) => pressed.add(targets[h.target].notes[h.note]));
+  }
 
   /* ---- Words and buttons ---- */
 
@@ -508,7 +534,7 @@ export function PartView(props: PartViewProps) {
       return byEar ? (heard ? COPY.yourTurn : COPY.earFirst) : "";
     }
     if (part.kind === "free") return COPY.freeKeys;
-    if (ear.mode === "mic") return unchecked ? COPY.micBacking : COPY.micBeat;
+    if (ear.mode === "mic") return !unchecked ? COPY.micBeat : part.kind === "beat" && part.backing ? COPY.micBacking : COPY.micLow;
     if (ear.mode === "self") return COPY.selfBeat;
     return orPress(stretch[0]);
   })();
@@ -600,10 +626,10 @@ export function PartView(props: PartViewProps) {
           </span>
         ))}
       </p>
-      {targets.some((t) => t.bass) && midi.activeId === null ? <p className="th-text lt-text lt-turn">{COPY.turn}</p> : null}
+      {usesBothHands(targets) && midi.activeId === null ? <p className="th-text lt-text lt-turn">{part.picture === "roll" && part.names === "tune" ? COPY.turnForBar : COPY.turn}</p> : null}
       <div className="th-picture lt-picture" ref={picture}>
         {part.picture === "roll" ? (
-          <TuneRoll part={part} marks={marks} at={at} beat={beat} short={short} ahead={sideways ? "bar" : "row"} letters={help !== "none" || !!part.names} />
+          <TuneRoll part={part} marks={marks} at={at} held={holding} beat={beat} short={short} ahead={sideways ? "bar" : "row"} letters={showsLetters(part.names, help)} />
         ) : null}
         {part.picture === "staff" ? <NoteStaff part={part} marks={marks} struck={walk.struck} at={at} /> : null}
         <Keys
