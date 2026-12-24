@@ -34,10 +34,10 @@ test("another site is cut down to its origin", () => {
   assert.equal(sectionOf("https://search.example.org/find?q=private+words", ORIGIN), "https://search.example.org/");
 });
 
-test("a visit keeps no song name in either address", () => {
-  const sent = trimVisit("event", { url: `${ORIGIN}/song/fur-elise`, referrer: `${ORIGIN}/song/greensleeves`, title: "Alight" }, ORIGIN);
-  assert.deepEqual(sent, { url: "/song", referrer: "/song", title: "Alight" });
-  assert.doesNotMatch(JSON.stringify(sent), /elise|greensleeves/);
+test("a visit keeps no song name in either address, and no page title", () => {
+  const sent = trimVisit("event", { url: `${ORIGIN}/song/fur-elise`, referrer: `${ORIGIN}/song/greensleeves`, title: "Für Elise | Alight" }, ORIGIN);
+  assert.deepEqual(sent, { url: "/song", referrer: "/song" });
+  assert.doesNotMatch(JSON.stringify(sent), /elise|greensleeves/i);
 });
 
 test("anything but a page open is dropped", () => {

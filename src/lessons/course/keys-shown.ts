@@ -2,7 +2,7 @@
 // its chords go below Middle C. One range for the whole lesson, so the keyboard
 // does not shift from part to part.
 
-import type { HeroRange } from "../../hero/keys.ts";
+import { isBlack, type HeroRange } from "../../hero/keys.ts";
 import { MIDDLE_C, midiOf, rangeOf } from "../../theory/kit/keys-model.ts";
 import type { Lesson } from "./types.ts";
 import { isLeftOnly, usesBothHands } from "./walk.ts";
@@ -29,8 +29,15 @@ const together = (notes: readonly number[]): LessonKeys => ({
   narrow: { low: Math.min(...notes), high: Math.max(midiOf("G4"), ...notes) },
 });
 
+/** A right-hand tune that goes above the C over Middle C: two octaves from Middle C, or on a phone its own keys, white to white. */
+const upHigh = (notes: readonly number[]): LessonKeys => {
+  const [low, high] = [Math.min(...notes), Math.max(...notes)];
+  return { wide: rangeOf("C4", "C6"), narrow: { low: isBlack(low) ? low - 1 : low, high: isBlack(high) ? high + 1 : high } };
+};
+
 export function keysShown(lesson: Lesson): LessonKeys {
   const targets = lesson.parts.flatMap((p) => p.targets);
+  if (targets.every((t) => !t.left && !t.bass) && targets.some((t) => Math.max(...t.notes) > ONE_HAND.wide.high)) return upHigh(targets.flatMap((t) => t.notes));
   if (targets.some((t) => t.bass)) return BOTH_HANDS;
   if (usesBothHands(targets)) return together(targets.flatMap((t) => t.notes));
   if (isLeftOnly(targets)) return targets.some((t) => t.chord) ? LEFT_CHORDS : LEFT_HAND;

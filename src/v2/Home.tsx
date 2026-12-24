@@ -25,6 +25,7 @@ import { resumable } from "./resume.ts";
 import { SongCard, SongShelf } from "./SongShelf.tsx";
 import { TitleLookup } from "./TitleLookup.tsx";
 import { TITLE_SEARCH } from "../features.ts";
+import { usePageTitle } from "../page-title.ts";
 
 type LoadHandler = (song: Song, timeline?: Timeline | null) => void;
 
@@ -47,6 +48,7 @@ function goLink(to: string) {
 }
 
 export function Home({ onLoad }: { onLoad: LoadHandler }) {
+  usePageTitle("Songs");
   // Read once per visit to Home; every write happens on the way out (a song opens).
   const [recent] = useState(readRecent);
   const [lesson] = useState(() => nextLesson(LESSONS, readPlaces()));

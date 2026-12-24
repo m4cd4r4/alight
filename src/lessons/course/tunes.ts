@@ -2,25 +2,38 @@
 // them. Every tune is in the public domain (docs/library/SOURCES.md) and every
 // arrangement is original.
 
+import { minuetTheme } from "../../data/tune-figures.ts";
+import { midiOf } from "../../theory/kit/keys-model.ts";
 import type { BackingNote, Target } from "./types.ts";
 
+export const C2 = 36;
+export const E2 = 40;
 export const F2 = 41;
 export const G2 = 43;
+export const A2 = 45;
 export const B2 = 47;
 export const C3 = 48;
 export const D3 = 50;
 export const E3 = 52;
 export const F3 = 53;
+export const F_SHARP_3 = 54;
 export const G3 = 55;
+export const G_SHARP_3 = 56;
 export const A3 = 57;
 export const B3 = 59;
 export const C4 = 60;
 export const D4 = 62;
 export const E4 = 64;
 export const F4 = 65;
+export const F_SHARP_4 = 66;
 export const G4 = 67;
 export const A4 = 69;
+export const B4 = 71;
 export const C5 = 72;
+export const D5 = 74;
+export const E5 = 76;
+export const F_SHARP_5 = 78;
+export const G5 = 79;
 
 export type LineNote = readonly [midi: number, len: number, word?: string];
 
@@ -44,12 +57,19 @@ export const onLowC = (midi: number): number => 6 - onMiddleC(midi + 12);
 export const toLeft = (tune: readonly Target[]): Target[] =>
   tune.map((t) => ({ ...t, notes: t.notes.map((m) => m - 12), fingers: t.notes.map((m) => onLowC(m - 12)), left: t.notes.length }));
 
-/** The chord shapes lesson 13 teaches the left hand, and their fingers. */
-const LOW = { C: [C3, E3, G3], F: [C3, F3, A3], G: [B2, D3, G3] } as const;
-const LOW_FINGERS = { C: [5, 3, 1], F: [5, 2, 1], G: [5, 3, 1] } as const;
+/**
+ * The left hand's chord shapes, and their fingers: C, F and G from lesson 13, A minor
+ * from 20, E from 21. Each is a key or two from the last, so the hand stays in place.
+ */
+const LOW = { C: [C3, E3, G3], F: [C3, F3, A3], G: [B2, D3, G3], Am: [C3, E3, A3], E: [B2, E3, G_SHARP_3] } as const;
+const LOW_FINGERS = { C: [5, 3, 1], F: [5, 2, 1], G: [5, 3, 1], Am: [5, 3, 1], E: [5, 2, 1] } as const;
+/** The low root of each. */
+const ROOT = { C: C2, F: F2, G: G2, Am: A2, E: E2 } as const;
+/** The chords the left hand knows. */
+export type LowChord = keyof typeof LOW;
 
 /** Low chords one after another: ["C", 4] is C held for four beats. */
-export function lowChords(chords: ChordRow): BackingNote[] {
+export function lowChords(chords: ChordRow<LowChord>): BackingNote[] {
   let start = 0;
   return chords.flatMap(([name, len]) => {
     const notes = LOW[name].map((midi) => ({ start, len, midi }));
@@ -64,11 +84,12 @@ const RIGHT = {
   F: { notes: [C4, F4, A4], fingers: [1, 3, 5], low: F2 },
   G: { notes: [B3, D4, G4], fingers: [1, 2, 5], low: G2 },
 } as const;
+/** The chords the right hand knows. */
 export type ChordName = keyof typeof RIGHT;
-export type ChordRow = readonly (readonly [name: ChordName, len: number, word?: string])[];
+export type ChordRow<N extends LowChord = ChordName> = readonly (readonly [name: N, len: number, word?: string])[];
 
 /** One chord a bar, or two. */
-export const bars = (names: readonly ChordName[], len = 4): ChordRow => names.map((n) => [n, len] as const);
+export const bars = <N extends LowChord>(names: readonly N[], len = 4): ChordRow<N> => names.map((n) => [n, len] as const);
 
 /** The right hand's chords, for the app to play over a left-hand tune. */
 export function highChords(row: ChordRow): BackingNote[] {
@@ -76,7 +97,7 @@ export function highChords(row: ChordRow): BackingNote[] {
 }
 
 /** Chords one after another for the learner's left hand. */
-export function leftChordRow(row: ChordRow): Target[] {
+export function leftChordRow(row: ChordRow<LowChord>): Target[] {
   let start = 0;
   return row.map(([name, len, word]) => {
     const t: Target = { start, len, notes: LOW[name], fingers: LOW_FINGERS[name], chord: name, left: 3, word };
@@ -86,7 +107,7 @@ export function leftChordRow(row: ChordRow): Target[] {
 }
 
 /** Chords one after another for the left hand, a note a beat: low, middle, top, middle. The first note carries the name. */
-export function broken(row: ChordRow): Target[] {
+export function broken(row: ChordRow<LowChord>): Target[] {
   return leftChordRow(row).flatMap((t) =>
     Array.from({ length: t.len }, (_, i): Target => {
       const n = [0, 1, 2, 1][i % 4];
@@ -124,7 +145,7 @@ export const part = (targets: readonly Target[], from: number, to: number): Targ
   targets.filter((t) => t.start >= from && t.start < to).map((t) => ({ ...t, start: t.start - from }));
 
 /** Lines one after another. */
-const inTurn = (...lines: readonly (readonly Target[])[]): Target[] => {
+export const inTurn = (...lines: readonly (readonly Target[])[]): Target[] => {
   let from = 0;
   return lines.flatMap((l) => {
     const moved = l.map((t) => ({ ...t, start: t.start + from }));
@@ -210,6 +231,16 @@ export const MARY_SECOND: readonly Target[] = line(MARY_2);
 export const MARY: readonly Target[] = line([...MARY_1, ...MARY_2]);
 export const MARY_CHORDS = lowChords([["C", 4], ["C", 4], ["G", 4], ["C", 4], ["C", 4], ["C", 4], ["G", 4], ["C", 4]]);
 
+/** A tune from C moved to G: every note a fifth higher, on the same fingers. */
+export const fromG = (tune: readonly Target[]): Target[] => tune.map((t) => ({ ...t, notes: t.notes.map((m) => m + 7) }));
+/** The chords from C, then from G, for the tune played from each place in turn. The D chord is new, and only Alight plays it. */
+export const MARY_TWICE: readonly BackingNote[] = [
+  ...MARY_CHORDS,
+  ...["G", "G", "D", "G", "G", "G", "D", "G"].flatMap((name, bar) =>
+    (name === "G" ? [B2, D3, G3] : [A2, D3, F_SHARP_3]).map((midi) => ({ start: 32 + bar * 4, len: 4, midi })),
+  ),
+];
+
 /** Ode to Joy, line 1, in its own rhythm: the last bar starts with a note and a half. */
 const ODE_THREE_BARS: readonly LineNote[] = [
   [E4, 1], [E4, 1], [F4, 1], [G4, 1],
@@ -220,6 +251,26 @@ export const ODE: readonly Target[] = line([...ODE_THREE_BARS, [E4, 1.5], [D4, 0
 /** Line 2: the same three bars, then home to C. */
 export const ODE_SECOND: readonly Target[] = line([...ODE_THREE_BARS, [D4, 1.5], [C4, 0.5], [C4, 2]]);
 export const ODE_BOTH: readonly Target[] = inTurn(ODE, ODE_SECOND);
+/** Line 3, where the right thumb goes down to G on the last note. */
+export const ODE_THIRD: readonly Target[] = line([
+  [D4, 1], [D4, 1], [E4, 1], [C4, 1],
+  [D4, 1], [E4, 0.5], [F4, 0.5], [E4, 1], [C4, 1],
+  [D4, 1], [E4, 0.5], [F4, 0.5], [E4, 1], [D4, 1],
+  [C4, 1], [D4, 1], [G3, 2],
+], (midi) => (midi === G3 ? 1 : onMiddleC(midi)));
+/** The chords Songs has under each line (src/data/melodies.ts). Line 4 is line 2 again. */
+export const ODE_ROW_1: ChordRow<LowChord> = [["C", 4], ["Am", 2], ["C", 2], ["C", 2], ["G", 2], ["C", 2], ["G", 2]];
+export const ODE_ROW_2: ChordRow<LowChord> = [["C", 4], ["Am", 2], ["C", 2], ["C", 2], ["G", 2], ["G", 2], ["C", 2]];
+export const ODE_ROW_3: ChordRow<LowChord> = [["G", 2], ["C", 2], ["G", 2], ["C", 2], ["G", 2], ["E", 2], ["Am", 2], ["G", 2]];
+/** A low root for the app to play under each chord. Without it, C, E and A under a G sound like C, not A minor. */
+export const lowRoots = (row: ChordRow<LowChord>): BackingNote[] => {
+  let start = 0;
+  return row.map(([name, len]) => {
+    const n = { start, len, midi: ROOT[name] };
+    start += len;
+    return n;
+  });
+};
 /** A high part over both lines, two notes to a bar. */
 export const ODE_OVER: readonly BackingNote[] = [72, 79, 74, 71, 72, 76, 71, 74, 72, 79, 74, 71, 72, 76, 79, 72].map((midi, i) => ({ start: i * 2, len: 2, midi }));
 export const ODE_CHORDS = lowChords([["C", 4], ["G", 4], ["C", 4], ["C", 2], ["G", 2]]);
@@ -228,13 +279,25 @@ export const ODE_CHORDS = lowChords([["C", 4], ["G", 4], ["C", 4], ["C", 2], ["G
 const above = (notes: readonly LineNote[]): BackingNote[] => line(notes).map((t) => ({ start: t.start, len: t.len, midi: t.notes[0] + 12 }));
 
 /** London Bridge, eight bars, checked against the score on the song's Wikipedia page. */
-const LONDON_1: readonly LineNote[] = [[G4, 1.5], [A4, 0.5], [G4, 1], [F4, 1], [E4, 1], [F4, 1], [G4, 2]];
-export const LONDON_TUNE: readonly BackingNote[] = above([
+const LONDON_1: readonly LineNote[] = [
+  [G4, 1.5, "Lon"], [A4, 0.5, "don"], [G4, 1, "Bridge"], [F4, 1, "is"],
+  [E4, 1, "fall"], [F4, 1, "ing"], [G4, 2, "down,"],
+];
+/** Bars 1 to 6, with the thumb on D. */
+const LONDON_ON_D: readonly LineNote[] = [
   ...LONDON_1,
-  [D4, 1], [E4, 1], [F4, 2], [E4, 1], [F4, 1], [G4, 2],
+  [D4, 1, "fall"], [E4, 1, "ing"], [F4, 2, "down,"],
+  [E4, 1, "fall"], [F4, 1, "ing"], [G4, 2, "down."],
   ...LONDON_1,
-  [D4, 2], [G4, 2], [E4, 1], [C4, 3],
-]);
+];
+/** Bars 7 and 8, with the thumb back on Middle C. */
+const LONDON_END: readonly LineNote[] = [[D4, 2, "my"], [G4, 2, "fair"], [E4, 1, "la"], [C4, 3, "dy."]];
+export const LONDON_TUNE: readonly BackingNote[] = above([...LONDON_ON_D, ...LONDON_END]);
+const onD = (midi: number): number => [D4, E4, F4, G4, A4].indexOf(midi) + 1;
+/** The same tune for the learner's right hand. */
+export const LONDON_MELODY: readonly Target[] = inTurn(line(LONDON_ON_D, onD), line(LONDON_END));
+/** A high part over it, two notes to a bar. */
+export const LONDON_HIGH: readonly BackingNote[] = [76, 79, 84, 79, 71, 74, 72, 76, 76, 79, 84, 79, 71, 74, 79, 72].map((midi, i) => ({ start: i * 2, len: 2, midi }));
 
 /** The same tune where it is written, over the left hand's chords. */
 export const LONDON_OVER_LEFT: readonly BackingNote[] = LONDON_TUNE.map((n) => ({ ...n, midi: n.midi - 12 }));
@@ -319,6 +382,25 @@ export const TWINKLE_OVER: readonly BackingNote[] = [76, 79, 81, 79, 74, 76, 71,
 /** Every note twice as long, so a broken chord has a beat for each of its notes. */
 export const slowTwinkle = <T extends { start: number; len: number }>(notes: readonly T[]): T[] => notes.map((n) => ({ ...n, start: n.start * 2, len: n.len * 2 }));
 export const TWINKLE_SLOW: readonly Target[] = slowTwinkle(TWINKLE_1);
+
+/** Minuet in G, bars 1 to 8, three beats to a bar: the notes and fingers Songs plays. */
+export const MINUET: readonly Target[] = (() => {
+  let start = 0;
+  return minuetTheme().map(({ struck, beats }) => {
+    const t: Target = { start, len: beats, notes: struck.map((n) => midiOf(n.note)), fingers: struck.map((n) => n.finger) };
+    start += beats;
+    return t;
+  });
+})();
+/** A low note under each bar, from the song's chords. */
+export const MINUET_LOW: readonly BackingNote[] = (
+  [[0, 3, G2], [3, 3, B2], [6, 3, C3], [9, 3, B2], [12, 3, A2], [15, 3, G2], [18, 1, D3], [19, 2, G2], [21, 3, D3]] as const
+).map(([start, len, midi]) => ({ start, len, midi }));
+
+/** Four chords going round, a bar each. */
+export const ROUND: ChordRow<LowChord> = bars(["C", "Am", "F", "G"]);
+/** The white keys from Middle C to the next C. */
+export const WHITE_KEYS: readonly number[] = [C4, D4, E4, F4, G4, A4, B4, C5];
 
 /** Row, Row, Row Your Boat in 6/8, two beats to the bar, an octave above the learner's chord: [midi, thirds of a beat]. */
 const ROW_NOTES: readonly (readonly [number, number])[] = [

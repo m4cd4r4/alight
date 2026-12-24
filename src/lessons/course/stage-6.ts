@@ -4,28 +4,11 @@
 
 import {
   A4, AU_CLAIR, AU_CLAIR_BETWEEN, B2, C3, C4, D3, D4, E3, E4, F4, G3, G4, JINGLE, JINGLE_BELLS, JINGLE_MELODY, ODE, ODE_BOTH, ODE_OVER, ODE_SECOND,
-  TWINKLE, TWINKLE_1, TWINKLE_2, TWINKLE_OVER, TWINKLE_ROW, TWINKLE_ROW_1, TWINKLE_ROW_2, TWINKLE_SLOW, bars, broken, leftChordRow, onMiddleC, part, slowTwinkle, together,
-  type ChordName, type ChordRow,
+  TWINKLE, TWINKLE_1, TWINKLE_2, TWINKLE_OVER, TWINKLE_ROW, TWINKLE_ROW_1, TWINKLE_ROW_2, TWINKLE_SLOW, bars, broken, leftChordRow, part, slowTwinkle, together,
+  type ChordRow,
 } from "./tunes.ts";
+import { LESS_LIGHT, START_AND_COUNT, after, before, both, chord, low, right } from "./steps.ts";
 import type { Lesson, Target } from "./types.ts";
-
-/** One right-hand note. */
-const right = (start: number, midi: number, len: number, ask: string, finger = onMiddleC(midi)): Target => ({ start, len, notes: [midi], fingers: [finger], ask });
-/** One left-hand note, held for `hold` beats. */
-const low = (start: number, midi: number, finger: number, len: number, ask: string, hold = len): Target => ({ start, len, notes: [midi], fingers: [finger], left: 1, lens: [hold], ask });
-/** A left-hand chord, held for `hold` beats. */
-const chord = (start: number, name: ChordName, len: number, ask: string, hold = len): Target => {
-  const [t] = leftChordRow([[name, len]]);
-  return { ...t, start, ask, lens: t.notes.map(() => hold) };
-};
-/** A left-hand chord with one right-hand note. */
-const both = (start: number, name: ChordName, midi: number, len: number, ask: string, finger = onMiddleC(midi)): Target => {
-  const [t] = leftChordRow([[name, len]]);
-  return { ...t, start, ask, notes: [...t.notes, midi], fingers: [...t.fingers, finger] };
-};
-
-const START_AND_COUNT = "Press Start and count four clicks, then play.";
-const LESS_LIGHT = ["Now only count 1 of each bar lights up."] as const;
 
 /* ---- 14: one held note ---- */
 
@@ -39,6 +22,25 @@ const CLAIR = {
   alt: "The first phrase of Au Clair de la Lune as amber note pills, over one long teal C in each bar.",
 } as const;
 
+const FIND_HOLD: readonly Target[] = [
+  low(0, C3, 5, 1, "Left pinky. Play low C and hold it.", 4),
+  right(1, C4, 1, "Right thumb. Play Middle C."),
+  right(2, D4, 1, "Pointer finger. Play D."),
+  right(3, E4, 1, "Middle finger. Play E."),
+  { start: 4, len: 2, notes: [C3, C4], fingers: [5, 1], left: 1, ask: "Let go. Now both C keys together." },
+  { start: 6, len: 2, notes: [C3, E4], fingers: [5, 3], left: 1, ask: "Now low C and E together." },
+];
+const FIND_HOLD_UNDER_8 = before(FIND_HOLD, [
+  low(0, C3, 5, 1, "Left pinky. Play low C, then let go."),
+  right(1, C4, 1, "Right thumb. Play Middle C."),
+  low(2, C3, 5, 1, "Left pinky again. Play low C, then let go."),
+  right(3, E4, 1, "Right middle finger. Play E."),
+  low(4, C3, 5, 1, "Play low C and keep it down.", 2),
+  right(5, D4, 1, "Still holding. Play D."),
+  low(6, C3, 5, 1, "Let go. Play low C again and keep it down.", 2),
+  right(7, C4, 1, "Still holding. Play Middle C."),
+]);
+
 /* ---- 15: a chord a bar ---- */
 
 const ODE_ROW_1 = bars(["C", "G", "C", "G"]);
@@ -47,22 +49,113 @@ const ODE_LINE_1 = together(ODE, leftChordRow(ODE_ROW_1));
 const ODE_LINE_2 = together(ODE_SECOND, leftChordRow(ODE_ROW_2));
 const ODE_LINES = together(ODE_BOTH, leftChordRow([...ODE_ROW_1, ...ODE_ROW_2]));
 
+const FIND_CHANGE: readonly Target[] = [
+  chord(0, "C", 1, "Left hand. Play the C chord and hold it.", 4),
+  right(1, E4, 1, "Right middle finger. Play E."),
+  right(2, G4, 2, "Right pinky. Play G."),
+  chord(4, "G", 1, "Left hand. Change to G. Your thumb stays.", 4),
+  right(5, D4, 1, "Right pointer finger. Play D."),
+  right(6, G4, 2, "Right pinky. Play G."),
+  both(8, "C", C4, 2, "Together now. The C chord with Middle C."),
+  both(10, "G", G4, 2, "The G chord with the G above it."),
+];
+const FIND_CHANGE_UNDER_8 = before(FIND_CHANGE, [
+  chord(0, "C", 1, "Left hand. Play the C chord, then let go."),
+  right(1, C4, 1, "Right thumb. Play Middle C."),
+  chord(2, "G", 1, "Left hand. Play the G chord, then let go."),
+  right(3, D4, 1, "Right pointer finger. Play D."),
+  chord(4, "C", 1, "Play the C chord and keep it down.", 2),
+  right(5, E4, 1, "Still holding. Play E."),
+  chord(6, "G", 1, "Change to G and keep it down.", 2),
+  right(7, D4, 1, "Still holding. Play D."),
+]);
+
 /* ---- 16: three chords ---- */
 
 const REFRAIN = together(JINGLE_MELODY, leftChordRow(JINGLE));
 const FIRST_HALF = part(REFRAIN, 0, 32);
 const LAST_FOUR = part(REFRAIN, 48, 64);
 
+const FIND_THREE: readonly Target[] = [
+  both(0, "C", E4, 2, "The C chord with E."),
+  both(2, "F", F4, 2, "Both hands move up. The F chord with F."),
+  both(4, "C", E4, 2, "Both hands move back. The C chord with E."),
+  both(6, "G", D4, 2, "Both hands move down. The G chord with D."),
+  both(8, "F", F4, 2, "A longer move. The F chord with F."),
+  both(10, "C", C4, 2, "Home. The C chord with Middle C."),
+];
+const FIND_THREE_UNDER_8 = before(FIND_THREE, [
+  chord(0, "C", 1, "Left hand. Play the C chord, then let go."),
+  right(1, E4, 1, "Right middle finger. Play E."),
+  chord(2, "F", 1, "Left hand. Play the F chord, then let go."),
+  right(3, F4, 1, "Right ring finger. Play F."),
+  chord(4, "F", 1, "Play the F chord again and keep it down.", 2),
+  right(5, F4, 1, "Still holding. Play F."),
+  chord(6, "G", 1, "Change to G and keep it down.", 2),
+  right(7, D4, 1, "Still holding. Play D."),
+]);
+
 /* ---- 17: broken chords ---- */
 
 const SLOW_ROW: ChordRow = bars(["C", "C", "F", "C", "G", "C", "G", "C"]);
 const BROKEN_LINE = together(TWINKLE_SLOW, broken(SLOW_ROW));
+
+const FIND_BROKEN: readonly Target[] = [
+  low(0, C3, 5, 1, "The C chord. Left pinky plays C."),
+  low(1, E3, 3, 1, "Middle finger. Play E."),
+  low(2, G3, 1, 1, "Thumb. Play G."),
+  low(3, E3, 3, 1, "Back to your middle finger. Play E."),
+  ...broken([["F", 4]]).map((t) => ({ ...t, start: t.start + 4, ask: ["Now F. Your pinky plays C again.", "Pointer finger. Play F.", "Thumb. Play A.", "Back to your pointer finger. Play F."][t.start] })),
+  low(8, B2, 5, 1, "Now G. Your pinky steps down to B."),
+  low(9, D3, 3, 1, "Middle finger. Play D."),
+  low(10, G3, 1, 1, "Thumb. Play G."),
+  low(11, D3, 3, 1, "Back to your middle finger. Play D."),
+  right(12, C4, 1, "Now your right hand. Thumb on Middle C."),
+  right(13, G4, 1, "Reach up. Ring finger plays G.", 4),
+  right(14, A4, 1, "Pinky. Play A.", 5),
+  right(15, G4, 1, "Ring finger again. Play G.", 4),
+  right(16, F4, 1, "Move your hand back. Ring finger plays F."),
+  right(17, E4, 1, "Middle finger. Play E."),
+  right(18, D4, 1, "Pointer finger. Play D."),
+  right(19, C4, 1, "Thumb. Play Middle C."),
+];
+const FIND_BROKEN_UNDER_8 = after(FIND_BROKEN, [
+  { ...right(0, C4, 1, "Right thumb. Play Middle C and keep it down."), lens: [4] },
+  low(1, C3, 5, 1, "Still holding. Left pinky plays low C."),
+  low(2, E3, 3, 1, "Left middle finger. Play E."),
+  low(3, G3, 1, 1, "Left thumb. Play G."),
+  { start: 4, len: 1, notes: [C3, G4], fingers: [5, 4], left: 1, lens: [1, 4], ask: "Together now. Low C and the high G. Hold G." },
+  low(5, E3, 3, 1, "Still holding G. Left middle finger plays E."),
+  low(6, G3, 1, 1, "Left thumb. Play the G under Middle C."),
+  low(7, E3, 3, 1, "Back to E. Then let go of both."),
+]);
 
 /* ---- 18: a whole song ---- */
 
 const SONG = together(TWINKLE, leftChordRow(TWINKLE_ROW));
 const SONG_1 = together(TWINKLE_1, leftChordRow(TWINKLE_ROW_1));
 const SONG_2 = together(TWINKLE_2, leftChordRow(TWINKLE_ROW_2));
+
+const FIND_SONG: readonly Target[] = [
+  both(0, "C", C4, 2, "The C chord with Middle C."),
+  both(2, "C", G4, 2, "The same chord with G. Use your ring finger.", 4),
+  both(4, "F", A4, 2, "The F chord with A. Use your pinky.", 5),
+  both(6, "C", G4, 2, "Back to the C chord with G.", 4),
+  both(8, "G", F4, 2, "The G chord with F. Move your right hand back."),
+  both(10, "C", E4, 2, "The C chord with E."),
+  both(12, "G", D4, 2, "The G chord with D."),
+  both(14, "C", C4, 2, "Home. The C chord with Middle C."),
+];
+const FIND_SONG_UNDER_8 = before(FIND_SONG, [
+  chord(0, "C", 1, "Left hand. Play the C chord, then let go."),
+  right(1, C4, 1, "Right thumb. Play Middle C."),
+  chord(2, "F", 1, "Left hand. Play the F chord, then let go."),
+  right(3, A4, 1, "Reach up with your right pinky. Play A.", 5),
+  chord(4, "G", 1, "Play the G chord and keep it down.", 2),
+  right(5, F4, 1, "Still holding. Right ring finger plays F."),
+  chord(6, "C", 1, "Change to C and keep it down.", 2),
+  right(7, E4, 1, "Still holding. Play E."),
+]);
 
 export const STAGE_6: readonly Lesson[] = [
   {
@@ -95,14 +188,8 @@ export const STAGE_6: readonly Lesson[] = [
         heading: "Hold one key, play the others",
         text: ["Left pinky on low C, right thumb on Middle C.", "Hold low C down while your right hand plays."],
         alt: "A keyboard with low C marked for the left pinky, and Middle C, D and E for fingers 1, 2 and 3 of the right hand.",
-        targets: [
-          low(0, C3, 5, 1, "Left pinky. Play low C and hold it.", 4),
-          right(1, C4, 1, "Right thumb. Play Middle C."),
-          right(2, D4, 1, "Pointer finger. Play D."),
-          right(3, E4, 1, "Middle finger. Play E."),
-          { start: 4, len: 2, notes: [C3, C4], fingers: [5, 1], left: 1, ask: "Let go. Now both C keys together." },
-          { start: 6, len: 2, notes: [C3, E4], fingers: [5, 3], left: 1, ask: "Now low C and E together." },
-        ],
+        targets: FIND_HOLD,
+        under8: { ...FIND_HOLD_UNDER_8, text: ["Left pinky on low C, right thumb on Middle C.", "First one hand at a time. Then low C stays down."] },
       },
       {
         ...CLAIR,
@@ -187,16 +274,8 @@ export const STAGE_6: readonly Lesson[] = [
         heading: "The chord holds, the tune moves",
         text: ["Your left hand has the chord.", "Your right thumb is on Middle C."],
         alt: "A keyboard with the C and G chords for the left hand and five keys from Middle C for the right hand.",
-        targets: [
-          chord(0, "C", 1, "Left hand. Play the C chord and hold it.", 4),
-          right(1, E4, 1, "Right middle finger. Play E."),
-          right(2, G4, 2, "Right pinky. Play G."),
-          chord(4, "G", 1, "Left hand. Change to G. Your thumb stays.", 4),
-          right(5, D4, 1, "Right pointer finger. Play D."),
-          right(6, G4, 2, "Right pinky. Play G."),
-          both(8, "C", C4, 2, "Together now. The C chord with Middle C."),
-          both(10, "G", G4, 2, "The G chord with the G above it."),
-        ],
+        targets: FIND_CHANGE,
+        under8: FIND_CHANGE_UNDER_8,
       },
       {
         id: "pace",
@@ -277,6 +356,7 @@ export const STAGE_6: readonly Lesson[] = [
     keysHint: "On a computer keyboard, Z, V and N are the F chord. Q to T play the tune.",
     ability: "You can play Jingle Bells with both hands.",
     theory: { section: "chords.song", label: "Three chords, one song, in Theory" },
+    song: { slug: "jingle-bells", label: "Play Jingle Bells in Songs" },
     parts: [
       {
         id: "hear",
@@ -304,14 +384,8 @@ export const STAGE_6: readonly Lesson[] = [
         heading: "Both hands change together",
         text: ["Each chord has one note of the tune over it.", "Press them all at once."],
         alt: "A keyboard with the C, F and G chords for the left hand and five keys from Middle C for the right hand.",
-        targets: [
-          both(0, "C", E4, 2, "The C chord with E."),
-          both(2, "F", F4, 2, "Both hands move up. The F chord with F."),
-          both(4, "C", E4, 2, "Both hands move back. The C chord with E."),
-          both(6, "G", D4, 2, "Both hands move down. The G chord with D."),
-          both(8, "F", F4, 2, "A longer move. The F chord with F."),
-          both(10, "C", C4, 2, "Home. The C chord with Middle C."),
-        ],
+        targets: FIND_THREE,
+        under8: { ...FIND_THREE_UNDER_8, text: ["First one hand at a time.", "Then each chord has one note of the tune over it."] },
       },
       {
         id: "pace",
@@ -419,25 +493,8 @@ export const STAGE_6: readonly Lesson[] = [
         heading: "Low, middle, top, middle",
         text: ["Keep the shape of the chord.", "Press its keys one after another."],
         alt: "A keyboard with the C, F and G chords for the left hand, then the keys of the tune, C to A, for the right hand.",
-        targets: [
-          low(0, C3, 5, 1, "The C chord. Left pinky plays C."),
-          low(1, E3, 3, 1, "Middle finger. Play E."),
-          low(2, G3, 1, 1, "Thumb. Play G."),
-          low(3, E3, 3, 1, "Back to your middle finger. Play E."),
-          ...broken([["F", 4]]).map((t) => ({ ...t, start: t.start + 4, ask: ["Now F. Your pinky plays C again.", "Pointer finger. Play F.", "Thumb. Play A.", "Back to your pointer finger. Play F."][t.start] })),
-          low(8, B2, 5, 1, "Now G. Your pinky steps down to B."),
-          low(9, D3, 3, 1, "Middle finger. Play D."),
-          low(10, G3, 1, 1, "Thumb. Play G."),
-          low(11, D3, 3, 1, "Back to your middle finger. Play D."),
-          right(12, C4, 1, "Now your right hand. Thumb on Middle C."),
-          right(13, G4, 1, "Reach up. Ring finger plays G.", 4),
-          right(14, A4, 1, "Pinky. Play A.", 5),
-          right(15, G4, 1, "Ring finger again. Play G.", 4),
-          right(16, F4, 1, "Move your hand back. Ring finger plays F."),
-          right(17, E4, 1, "Middle finger. Play E."),
-          right(18, D4, 1, "Pointer finger. Play D."),
-          right(19, C4, 1, "Thumb. Play Middle C."),
-        ],
+        targets: FIND_BROKEN,
+        under8: FIND_BROKEN_UNDER_8,
       },
       {
         id: "pace",
@@ -543,16 +600,8 @@ export const STAGE_6: readonly Lesson[] = [
         heading: "Two chords in one bar",
         text: ["In this song the chord often changes on count 3.", "Here is every change in line one."],
         alt: "A keyboard with the C, F and G chords for the left hand and the keys C to A for the right hand.",
-        targets: [
-          both(0, "C", C4, 2, "The C chord with Middle C."),
-          both(2, "C", G4, 2, "The same chord with G. Use your ring finger.", 4),
-          both(4, "F", A4, 2, "The F chord with A. Use your pinky.", 5),
-          both(6, "C", G4, 2, "Back to the C chord with G.", 4),
-          both(8, "G", F4, 2, "The G chord with F. Move your right hand back."),
-          both(10, "C", E4, 2, "The C chord with E."),
-          both(12, "G", D4, 2, "The G chord with D."),
-          both(14, "C", C4, 2, "Home. The C chord with Middle C."),
-        ],
+        targets: FIND_SONG,
+        under8: FIND_SONG_UNDER_8,
       },
       {
         id: "pace",

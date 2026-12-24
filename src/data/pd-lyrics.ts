@@ -29,8 +29,12 @@ export const PD_LYRICS: Record<string, { text: string; at: number }[]> = {
       "at": 0
     },
     {
+      "text": "little lamb, little lamb,",
+      "at": 2
+    },
+    {
       "text": "its fleece was white as snow.",
-      "at": 3
+      "at": 6
     }
   ],
   "auld-lang-syne": [
@@ -93,6 +97,40 @@ export const PD_LYRICS: Record<string, { text: string; at: number }[]> = {
     {
       "text": "in a one-horse open sleigh!",
       "at": 6
+    }
+  ],
+  "jingle-bells-chords": [
+    {
+      "text": "Jingle bells, jingle bells,",
+      "at": 0
+    },
+    {
+      "text": "jingle all the way!",
+      "at": 2
+    },
+    {
+      "text": "Oh what fun it is to ride",
+      "at": 4
+    },
+    {
+      "text": "in a one-horse open sleigh!",
+      "at": 6
+    },
+    {
+      "text": "Jingle bells, jingle bells,",
+      "at": 8
+    },
+    {
+      "text": "jingle all the way!",
+      "at": 10
+    },
+    {
+      "text": "Oh what fun it is to ride",
+      "at": 12
+    },
+    {
+      "text": "in a one-horse open sleigh!",
+      "at": 14
     }
   ],
   "ode-to-joy": [

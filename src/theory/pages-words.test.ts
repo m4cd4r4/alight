@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { BACK_LABEL, INDEX_HEADING, MORE_LABEL, PAGES, TRY_LABEL, nextLabel } from "./content/index.ts";
+import { BACK_LABEL, INDEX_HEADING, LAST_LABEL, MORE_LABEL, PAGES, TRY_LABEL, nextLabel } from "./content/index.ts";
 
 // The words of Theory are docs/theory/PAGES.md, copied exactly (intro ruling 20).
 // This test reads the spec and compares every string in the five content files, so
@@ -72,8 +72,8 @@ for (const raw of spec) {
 
 const built = PAGES.flatMap((p) => p.sections);
 
-test("the spec parses: 43 sections, five pages, every page has a title and a line", { skip: noSpec }, () => {
-  assert.equal(sections.length, 43);
+test("the spec parses: 44 sections, five pages, every page has a title and a line", { skip: noSpec }, () => {
+  assert.equal(sections.length, 44);
   assert.deepEqual(Object.keys(titles).sort(), PAGES.map((p) => p.id).sort());
   assert.ok(sections.every((s) => s.text.length > 0 && s.alt), "every spec section has text and alt text");
 });
@@ -110,6 +110,15 @@ test("the shared strings match the spec", { skip: noSpec }, () => {
   // "Next: (title of the next page)".
   assert.equal(shared["End of page link"], "Next: (title of the next page)");
   assert.equal(nextLabel("Chords"), "Next: Chords");
+  assert.equal(LAST_LABEL, shared["End of last page link"]);
+});
+
+// ---- Every section has a card at the top of its page --------------------------------
+
+test("every section has one small drawing for its card, and no drawing is left over", () => {
+  const src = readFileSync(new URL("./pictures/cards.tsx", import.meta.url), "utf8");
+  const drawn = [...src.matchAll(/^ {2}"([a-z]+[.][a-z-]+)":/gm)].map((m) => m[1]);
+  assert.deepEqual([...drawn].sort(), built.map((s) => s.id).sort());
 });
 
 // ---- Every section has a drawn picture ----------------------------------------------
@@ -133,7 +142,7 @@ const registered = (): string[] => idsIn(registry);
 
 test("every section's picture id is in the picture registry", () => {
   const ids = registered();
-  assert.ok(ids.length >= 43, `found ${ids.length} registered pictures`);
+  assert.ok(ids.length >= 44, `found ${ids.length} registered pictures`);
   for (const s of built) assert.ok(ids.includes(s.picture), `${s.id}: picture "${s.picture}" is not registered`);
 });
 

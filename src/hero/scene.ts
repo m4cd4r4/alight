@@ -2,11 +2,13 @@
 // reflective floor, teal light from the left and amber from the right, faint
 // light beams behind. Plain three.js, loaded as its own chunk after the doors
 // paint (Hero.tsx imports it lazily). A lit key glows in its hand colour and
-// dips; the scene renders only while something moves, the tab is visible and
+// dips. When a MIDI keyboard connects, the keys tip towards the player and one
+// soft wave of light crosses them. The scene renders only while something moves, the tab is visible and
 // the band is on screen, and dispose() releases the WebGL context.
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { BLACK, BLACK_Y, BLACK_Z, easeWelcome, framing, WELCOME_MS, WHITE } from "./framing.ts";
 import { glowAfterRelease, heroKeys, whiteCount, type HeroRange } from "./keys.ts";
 import { beamTexture, disposeTree, floorAlphaTexture, radialTexture, studioEnvironment } from "./scene-parts.ts";
 
@@ -19,21 +21,24 @@ export interface HeroSceneOptions {
   right: string;
   /** Called once, after the first frame is on screen. */
   onFirstFrame?: () => void;
+  /** The browser took the WebGL context away: the canvas is dead. */
+  onLost?: () => void;
 }
 
 export interface HeroScene {
   /** Light (or release) a key by MIDI number; unknown notes are ignored. */
   setLit(midi: number, on: boolean): void;
+  /** Tip the keys towards the player (a MIDI keyboard is connected), or lay them back. */
+  setWelcome(on: boolean): void;
   /** The MIDI number of the key under a viewport point, or null. */
   pick(clientX: number, clientY: number): number | null;
   dispose(): void;
 }
 
-// Key sizes in white-key widths.
-const WHITE = { w: 0.93, h: 0.72, d: 4.4 };
-const BLACK = { w: 0.52, h: 0.5, d: 2.7 };
 const FLOOR_Y = -WHITE.h / 2;
 const PRESS_DIP = 0.07;
+/** Brightness of the wave of light that crosses the keys as they tip up. */
+const WAVE = 0.55;
 /** The empty space and the floor share one colour, so no horizon shows. */
 const BACKDROP = 0x060708;
 
@@ -128,8 +133,8 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
     });
     const mesh = new THREE.Mesh(k.black ? blackGeo : whiteGeo, mat);
     const x = k.x - span / 2;
-    const restY = k.black ? WHITE.h / 2 + BLACK.h / 2 - 0.12 : 0;
-    mesh.position.set(x, restY, k.black ? -WHITE.d / 2 + BLACK.d / 2 : 0);
+    const restY = k.black ? BLACK_Y : 0;
+    mesh.position.set(x, restY, k.black ? BLACK_Z : 0);
     mesh.renderOrder = k.black ? 3 : 2;
     mesh.userData.midi = k.midi;
     keysGroup.add(mesh);
@@ -253,21 +258,19 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
     width = w;
     height = h;
     renderer.setSize(w, h, false);
-    const aspect = w / h;
-    camera.aspect = aspect;
-    camera.fov = aspect < 1.8 ? 18 : 13;
-    // Fit the keyboard to the width (a touch of bleed on wide bands, as in the
-    // reference), looking slightly down from a low angle.
-    const halfV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const halfH = halfV * aspect;
-    const fill = aspect < 1.8 ? 0.98 : 1.02;
-    const dist = (span / 2) * fill / halfH + WHITE.d / 2;
-    const elev = THREE.MathUtils.degToRad(aspect < 1.8 ? 12 : 9);
-    camera.position.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist);
-    // Aim above the keys so they sit in the lower half with dark space on top.
-    camera.lookAt(0, halfV * dist * 0.42, 0);
-    camera.updateProjectionMatrix();
+    aim();
     return true;
+  };
+
+  // The welcome: 0 is the low resting view, 1 the keys tipped to the player.
+  const tip = { from: 0, to: 0, at: -Infinity, now: 0 };
+  const aim = () => {
+    const f = framing(width / height, span, tip.now);
+    camera.aspect = width / height;
+    camera.fov = f.fov;
+    camera.position.set(0, f.y, f.z);
+    camera.lookAt(0, f.lookY, 0);
+    camera.updateProjectionMatrix();
   };
 
   // --- frame loop ---------------------------------------------------------
@@ -282,6 +285,16 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
   const step = (now: number): boolean => {
     let moving = !opts.still;
     const t = (now - start) / 1000;
+    const p = Math.max(0, (now - tip.at) / WELCOME_MS);
+    if (tip.now !== tip.to) {
+      tip.now = p >= 1 ? tip.to : tip.from + (tip.to - tip.from) * easeWelcome(p);
+      aim();
+      moving = true;
+    }
+    // One wave, from the low keys to the high ones, on the way up only.
+    const waving = tip.to === 1 && !opts.still && p < 1.25;
+    if (waving) moving = true;
+    const waveX = (p * 1.1 - 0.12) * span * 1.15 - span / 2;
     const sum = { left: { glow: 0, x: 0 }, right: { glow: 0, x: 0 } };
     for (const k of keys) {
       // Fast attack while held; after release the fade curve takes over.
@@ -292,7 +305,9 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
       const base = (k.black ? 0.05 : 0.32) + shimmer;
       k.mat.emissive.copy(k.tint).lerp(k.hand, k.glow);
       k.mat.color.copy(k.body).lerp(k.hand, k.glow);
-      k.mat.emissiveIntensity = base + k.glow * (k.black ? 1.6 : 1.1);
+      const d = k.mesh.position.x - waveX;
+      const wave = waving ? WAVE * Math.exp(-(d * d) / 3.2) : 0;
+      k.mat.emissiveIntensity = base + wave + k.glow * (k.black ? 1.6 : 1.1);
       k.mesh.position.y = k.restY - PRESS_DIP * Math.min(1, k.glow * 1.4) * (k.held ? 1 : 0.6);
       const s = sum[k.handSide];
       s.glow += k.glow;
@@ -344,6 +359,10 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
     if (onScreen) kick();
   });
   io.observe(canvas);
+  const onLost = () => {
+    if (!disposed) opts.onLost?.();
+  };
+  canvas.addEventListener("webglcontextlost", onLost);
   const ro = new ResizeObserver(() => {
     if (resize()) {
       if (running) return;
@@ -373,6 +392,15 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
       }
       kick();
     },
+    setWelcome(on) {
+      const to = on ? 1 : 0;
+      if (disposed || to === tip.to) return;
+      tip.from = tip.now;
+      tip.to = to;
+      // Reduced motion: be there on the next frame.
+      tip.at = opts.still ? -Infinity : performance.now();
+      kick();
+    },
     pick(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
@@ -385,6 +413,7 @@ function buildScene(renderer: THREE.WebGLRenderer, canvas: HTMLCanvasElement, op
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("webglcontextlost", onLost);
       io.disconnect();
       ro.disconnect();
       disposeTree(scene);

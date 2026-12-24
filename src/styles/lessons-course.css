@@ -7,12 +7,39 @@
    controls and the ticking beat. Nothing turns red.
    ============================================================ */
 
+.is-focused .v2-home-barlink {
+  margin-left: auto;
+  margin-right: -8px;
+}
+/* Where the lesson is in the course, in the top bar: it opens the lesson list. */
+.lt-map {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--v2-stroke);
+  border-radius: 12px;
+  background: var(--v2-bg-raise);
+  color: var(--v2-text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.lt-map:hover {
+  background: var(--v2-bg-hover);
+}
+.lt-map:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .th-page .lt-h1 {
-  margin: 12px 0 4px;
+  margin: 6px 0 2px;
   font-size: 30px;
 }
 .th-page .lt-lead {
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   font-size: 17px;
 }
 
@@ -69,14 +96,15 @@
 /* ---- One part ------------------------------------------------ */
 
 .lt-part {
-  margin-top: 20px;
+  margin-top: 12px;
 }
 .th-page .lt-h2 {
   margin: 0 0 4px;
   outline: none;
 }
 .th-page p.lt-text {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
+  color: var(--v2-text-dim);
   font-size: 17px;
   line-height: 1.5;
 }
@@ -89,37 +117,61 @@
 .th-page .lt-picture {
   max-width: none;
 }
-.th-page p.lt-status {
-  min-height: 28px;
-  margin: 0 0 10px;
-  color: var(--v2-text);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 28px;
-}
-/* Feedback and buttons stay at the foot of the screen, whatever its height. */
-.lt-act {
+/* What to do now and its button, right above the keys. Its height does not
+   change with the words, so the keys never move under a finger. It stays in
+   view if the page scrolls. */
+.lt-now {
   position: sticky;
-  bottom: 0;
+  top: 0;
   z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  padding: 10px 0;
-  background: var(--v2-bg);
-  /* Where its edge falls between two pixels, Chromium tints that edge with the main button's colour. */
-  box-shadow: 0 0 0 1px var(--v2-bg);
+  gap: 16px;
+  min-height: 64px;
+  margin-bottom: 10px;
+  padding: 5px 7px 5px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--v2-bg));
+  border-radius: 14px;
+  background: var(--v2-bg-raise);
 }
-.th-page .lt-act p.lt-status {
-  flex: 1 1 240px;
+.th-page p.lt-status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
   margin: 0;
+  color: var(--v2-text);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.lt-tag {
+  flex: none;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 18%, var(--v2-bg));
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+.lt-now .lt-btn {
+  flex: none;
+  max-width: 50%;
 }
 .lt-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+}
+/* After a run nothing is being played, so on a low screen the other ways on may cover the foot of the keys. */
+.lt-part > .lt-controls[data-done] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 8px;
+  background: var(--v2-bg);
 }
 .lt-btn {
   display: inline-flex;
@@ -285,8 +337,15 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--v2-text);
+  font: inherit;
   font-size: 15px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
   text-underline-offset: 4px;
 }
 .lt-link:focus-visible {
@@ -501,7 +560,6 @@ a.lh-row:focus-visible {
 @media (max-width: 820px) {
   .is-focused .v2-home-barlink {
     display: inline-flex;
-    margin-right: -16px;
   }
 }
 @media (hover: none) {
@@ -526,14 +584,30 @@ a.lh-row:focus-visible {
   }
   .lt-picture {
     gap: 10px;
-    /* Keeps the card border clear of the sticky buttons under it. */
-    margin-bottom: 1px;
+    margin-bottom: 8px;
   }
 }
 @media (max-width: 639px) {
-  .lt-act {
-    display: block;
-    padding: 6px 0 8px;
+  /* The words take two lines and the button its own, on every part. */
+  .lt-now {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 114px;
+    padding: 5px 8px 7px 12px;
+    margin-bottom: 6px;
+  }
+  .th-page p.lt-status {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .lt-now .lt-btn {
+    max-width: none;
+    margin-top: auto;
+  }
+  .lt-map {
+    padding: 0 10px;
+    font-size: 14px;
   }
   .th-page .lt-h1 {
     margin-top: 0;
@@ -557,15 +631,12 @@ a.lh-row:focus-visible {
     margin-top: 6px;
   }
   .th-page p.lt-text {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     font-size: 16px;
   }
   .lt-picture {
     gap: 10px;
     margin-bottom: 8px;
-  }
-  .th-page p.lt-status {
-    margin-bottom: 4px;
   }
   .lt-controls {
     gap: 8px;
@@ -588,8 +659,17 @@ a.lh-row:focus-visible {
   .th-page p.lt-text {
     line-height: 1.35;
   }
-  .lt-act {
-    padding: 4px 0;
+  .lt-now {
+    gap: 2px;
+    min-height: 100px;
+    padding: 3px 6px 5px 10px;
+  }
+  .lt-now .lt-btn {
+    min-height: 44px;
+  }
+  .th-page p.lt-status {
+    font-size: 17px;
+    line-height: 22px;
   }
 }
 
@@ -603,26 +683,155 @@ a.lh-row:focus-visible {
     color: var(--v2-text-dim);
   }
 }
-/* A phone on its side (useShort.ts has the same size). PartView scrolls to the picture. */
+/* A phone on its side (useShort.ts has the same size). PartView scrolls to the keys. */
 @media (min-width: 560px) and (max-height: 480px) {
   .lt-picture {
     gap: 6px;
     padding: 8px 12px;
-    scroll-margin-bottom: 58px;
+    scroll-margin-bottom: 4px;
   }
-  .lt-act {
-    display: flex;
-    flex-wrap: nowrap;
-    padding: 4px 0;
+  .lt-now {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    margin-bottom: 4px;
+    padding: 2px 4px 2px 12px;
   }
-  .th-page .lt-act p.lt-status {
-    flex-basis: 140px;
+  .th-page p.lt-status {
     font-size: 16px;
-    line-height: 22px;
+    line-height: 20px;
   }
-  .lt-controls {
-    flex: none;
-    max-width: 78%;
-    gap: 8px;
+  .lt-now .lt-btn {
+    max-width: 50%;
+    margin-top: 0;
+  }
+}
+
+/* ---- The next lesson, once its card has scrolled away --------- */
+
+.lh-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--v2-bg));
+  border-radius: 16px;
+  background: var(--v2-bg-raise);
+  box-shadow: 0 8px 24px #00000080;
+}
+.lh-bar .lt-btn {
+  flex: none;
+  white-space: nowrap;
+}
+.lh-bar[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+.th-page p.lh-bar-text {
+  margin: 0;
+  color: var(--v2-text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lh-bar-label {
+  margin-right: 6px;
+  color: var(--accent);
+}
+@media (max-width: 820px) {
+  .lh-bar {
+    /* Clear of the tab bar. */
+    bottom: calc(72px + 8px);
+  }
+}
+
+/* ---- A panel over a lesson ------------------------------------ */
+
+.th-page .lp {
+  width: min(480px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--v2-stroke);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+.th-page .lp.is-wide {
+  width: min(768px, 100vw);
+}
+.lp::backdrop {
+  background: #000000a6;
+}
+.lp-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.lp-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--v2-stroke);
+}
+.th-page p.lp-title {
+  margin: 0;
+  color: var(--v2-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+.lp-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lp-body .th-section,
+.lp-body .lh-stage:first-child {
+  margin-top: 0;
+}
+.lp-body .lt-link {
+  margin-top: 20px;
+}
+.lp-body .lh-row[aria-current] {
+  background: var(--v2-bg-raise);
+}
+@media (max-width: 639px) {
+  .th-page .lp,
+  .th-page .lp.is-wide {
+    width: 100vw;
+    height: auto;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border: none;
+    border-top: 1px solid var(--v2-stroke);
+    border-radius: 20px 20px 0 0;
+  }
+  .lp-in {
+    max-height: 90dvh;
+  }
+  .lp-head {
+    padding: 10px 16px;
+  }
+  .lp-body {
+    padding: 16px;
+  }
+}
+/* A phone with the room for it keeps the lesson's title clear of the logo. */
+@media (max-width: 639px) and (min-height: 740px) {
+  .th-page .lt-h1 {
+    margin-top: 8px;
   }
 }

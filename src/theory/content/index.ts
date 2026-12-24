@@ -14,6 +14,8 @@ export const INDEX_HEADING = "Theory";
 export const MORE_LABEL = "More";
 export const TRY_LABEL = "Try it";
 export const BACK_LABEL = "All pages";
+/** The last page leads on to the lessons. */
+export const LAST_LABEL = "Go to Lessons";
 export const nextLabel = (title: string) => `Next: ${title}`;
 
 export function findPage(id: string): TheoryPage | undefined {

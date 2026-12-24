@@ -33,47 +33,28 @@ export const PD_VERSES: Record<string, string[][]> = {
   "mary-had-a-little-lamb": [
     [
       "And everywhere that Mary went,",
+      "Mary went, Mary went,",
       "the lamb was sure to go."
     ],
     [
       "He followed her to school one day,",
+      "school one day, school one day,",
       "that was against the rule."
     ],
     [
-      "It made the children laugh and play",
+      "It made the children laugh and play,",
+      "laugh and play, laugh and play,",
       "to see a lamb at school."
     ],
     [
-      "And so the teacher turned him out,",
-      "but still he lingered near,"
-    ],
-    [
-      "And waited patiently about",
-      "till Mary did appear."
-    ],
-    [
-      "And then he ran to her, and laid",
-      "his head upon her arm,"
-    ],
-    [
-      "As if he said ‘I’m not afraid,",
-      "you’ll keep me from all harm.’"
-    ],
-    [
       "‘What makes the lamb love Mary so?’",
+      "‘Mary so, Mary so?’",
       "the eager children cry."
     ],
     [
       "‘Oh, Mary loves the lamb, you know,’",
+      "‘lamb, you know, lamb, you know,’",
       "the teacher did reply."
-    ],
-    [
-      "‘And you each gentle animal",
-      "in confidence may bind,"
-    ],
-    [
-      "And make them follow at your call,",
-      "if you are always kind.’"
     ]
   ],
   "ode-to-joy": [
@@ -415,12 +396,6 @@ export const PD_VERSES: Record<string, string[][]> = {
     ]
   ],
   "jingle-bells": [
-    [
-      "Jingle bells, jingle bells,",
-      "jingle all the way;",
-      "Oh, what fun it is to ride",
-      "in a one-horse open sleigh!"
-    ],
     [
       "Jingle bells, jingle bells,",
       "jingle all the way;",

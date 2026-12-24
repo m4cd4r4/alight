@@ -94,7 +94,7 @@ download addresses are in `scripts/mic/fixtures.ts`. Nothing from them is stored
 
 ## The song library
 
-The built-in library has 102 songs. Every one is public domain, and the source for each is recorded in
+The built-in library has 103 songs. Every one is public domain, and the source for each is recorded in
 [the library sources](docs/library/SOURCES.md): who wrote the music and the words, when it was first published, the
 public-domain basis and a link to the evidence.
 
@@ -103,7 +103,7 @@ public-domain basis and a link to the evidence.
   read from a public-domain score: some classical pieces, the traditional tunes of Twinkle Twinkle Little Star and Amazing
   Grace, and the short tunes in the Lessons.
 - **Words.** Lyrics are included only when a public-domain printing of the text, or a close match, was found, and its author
-  died before 1955 (Australia) or the text was published before 1930 (United States). 51 songs have lyrics. The other 51
+  died before 1955 (Australia) or the text was published before 1930 (United States). 52 songs have lyrics. The other 51
   are chords only.
 - **Lessons.** The tunes are Hot Cross Buns, Au Clair de la Lune, Lightly Row, Mary Had a Little Lamb, Ode to Joy, Row, Row,
   Row Your Boat, London Bridge and the refrain of Jingle Bells. Every arrangement is original.

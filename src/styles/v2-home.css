@@ -38,6 +38,19 @@
   align-items: center;
   gap: 8px;
 }
+/* While someone plays (src/components/PageBrand.tsx). Focus always shows it. */
+.v2-home-brand {
+  transition: opacity 0.25s;
+}
+.v2-home-brand[data-quiet]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-home-brand {
+    transition: none;
+  }
+}
 .v2-home-mark {
   width: 24px;
   height: 40px;
@@ -507,13 +520,11 @@
 }
 
 /* ============================================================
-   Home - the four doors (Lessons / Theory / Songs / Free play) and the
-   Continue pill. Scoped under .v2-doors* / .v2-door*.
+   Home - the four doors (Lessons / Theory / Songs / Free play). Scoped under .v2-doors* / .v2-door*.
    ============================================================ */
 
 /* Inside AppShell (dark background, border-box); fill the viewport less the
-   shell's 16px top / 24px bottom padding so the doors centre and the
-   Continue pill sits in view. */
+   shell's 16px top / 24px bottom padding so the doors centre. */
 .v2-doors-page {
   display: flex;
   flex-direction: column;
@@ -579,12 +590,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
+  /* The same with or without a count, so the drawings line up. */
+  min-height: 66px;
+}
+.v2-door-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v2-door-count {
+  overflow: hidden;
+  color: var(--v2-text-dim);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .v2-door-name {
   font-size: 30px;
   font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 .v2-door-go {
+  position: relative;
+  flex: none;
   display: grid;
   place-items: center;
   width: var(--v2-touch);
@@ -597,55 +627,18 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
-
-.v2-doors-continue {
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  max-width: 100%;
-  padding: 8px 22px 8px 8px;
-  border: 1px solid var(--v2-stroke);
-  border-radius: var(--v2-r-pill);
-  background: var(--v2-bg-raise);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+/* Progress: a ring round the arrow, clockwise from the top. */
+.v2-door-ring {
+  position: absolute;
+  inset: -5px;
+  fill: none;
+  stroke: var(--v2-stroke);
+  stroke-width: 7;
+  transform: rotate(-90deg);
 }
-.v2-doors-continue:hover {
-  background: var(--v2-bg-hover);
-}
-.v2-doors-continue:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.v2-doors-continue-play {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--v2-r-pill);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.v2-doors-continue-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.v2-doors-continue-title {
-  font-size: 17px;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.v2-doors-continue-sub {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--v2-text-dim);
+.v2-door-ring-on {
+  stroke: var(--accent);
+  stroke-linecap: round;
 }
 
 /* Quiet footer link to the public repository (AGPL-3.0). */
@@ -714,17 +707,50 @@
   pointer-events: none;
   user-select: none;
 }
+/* The stills, for a browser with no 3D: full width on the foot of the band, so
+   the end keys are never cut off, fading out at the top. */
 .v2-hero-static {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: min(100%, 760px);
-  height: 50%;
-  transform: translateX(-50%);
+  inset: auto 0 0;
   touch-action: pan-y;
+  mask-image: linear-gradient(transparent, #000 22%);
 }
-.v2-hero-static rect {
+.v2-hero-static img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.v2-hero-static-tipped,
+.v2-hero-static svg {
+  position: absolute;
+  inset: 0;
+}
+.v2-hero-static svg {
+  width: 100%;
+  height: 100%;
+}
+.v2-hero-static-tipped {
+  animation: v2-hero-tip 1.4s ease-in-out;
+}
+@keyframes v2-hero-tip {
+  from {
+    opacity: 0;
+  }
+}
+.v2-hero-static svg {
+  mix-blend-mode: screen;
+}
+.v2-hero-static g polygon {
   cursor: pointer;
+  opacity: 0;
+  fill: currentColor;
+  transition: opacity 0.6s ease-out;
+}
+.v2-hero-static g polygon.is-lit {
+  opacity: 0.85;
+  filter: drop-shadow(0 0 14px currentColor);
+  transition: none;
 }
 /* The copy sits over the dark space above the keys; clicks pass through it
    to the keys except on the words themselves. */
@@ -749,10 +775,74 @@
   color: #b4b4b4;
   font-size: clamp(16px, 1.5vw, 19px);
 }
+.v2-hero-line {
+  transition: opacity 0.9s ease-out;
+}
+.v2-hero-line.is-gone {
+  opacity: 0;
+}
 .v2-hero-h,
 .v2-hero-line {
   pointer-events: auto;
   text-shadow: 0 2px 18px #000;
+}
+/* Resume, in the headline's place. */
+.v2-hero-resume {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 8px 28px 8px 8px;
+  border: 1px solid #ffffff24;
+  border-radius: var(--v2-r-pill);
+  background: color-mix(in srgb, #101214 82%, transparent);
+  color: var(--v2-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.v2-hero-resume:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 28px var(--accent-soft);
+}
+.v2-hero-resume:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.v2-hero-resume-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--v2-r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.v2-hero-resume-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v2-hero-resume-word {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.v2-hero-resume-to {
+  overflow: hidden;
+  color: #b4b4b4;
+  font-size: 16px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-hero-resume ~ .v2-hero-midi {
+  margin-top: 14px;
 }
 /* Connect keyboard: a quiet outlined pill under the line (Web MIDI browsers only). */
 .v2-hero-midi {
@@ -792,8 +882,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .v2-door,
-  .v2-hero-canvas {
+  .v2-hero-canvas,
+  .v2-hero-line {
     transition: none;
+  }
+  .v2-hero-static-tipped {
+    animation: none;
   }
 }
 
@@ -851,8 +945,5 @@
   }
   .v2-door-name {
     font-size: 26px;
-  }
-  .v2-doors-continue {
-    align-self: stretch;
   }
 }

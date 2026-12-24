@@ -20,6 +20,8 @@ export interface MidiNote {
 
 const NOTE_ON = 0x90;
 const NOTE_OFF = 0x80;
+const CONTROL = 0xb0;
+const SUSTAIN_PEDAL = 64;
 
 /**
  * Decode one MIDI message. Returns a note event for note-on / note-off -
@@ -39,4 +41,10 @@ export function decodeMidi(data: Uint8Array | readonly number[]): MidiNote | nul
     return { type: "off", note: Note.fromMidiSharps(midi), midi, velocity };
   }
   return null;
+}
+
+/** The sustain pedal: true down, false up, null for any other message. Half-way counts as down. */
+export function decodePedal(data: Uint8Array | readonly number[]): boolean | null {
+  if (data.length < 3 || (data[0] & 0xf0) !== CONTROL || data[1] !== SUSTAIN_PEDAL) return null;
+  return data[2] >= 64;
 }

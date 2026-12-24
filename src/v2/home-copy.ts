@@ -26,7 +26,7 @@ export const HOME_COPY = {
   hero: {
     title: "Light up the keys",
     line: "Plug in a MIDI keyboard and play, or tap the keys. Then pick a door.",
-    /** Replaces the line once a MIDI keyboard is connected. */
+    /** For screen readers only: on screen, the keys tip towards the player instead. */
     connected: "Keyboard connected. Play!",
     /** The quiet button that asks the browser for MIDI (only where Web MIDI exists). */
     connect: "Connect keyboard",
@@ -34,7 +34,15 @@ export const HOME_COPY = {
     /** Muted notes under the line, after the player tried to connect. */
     noKeyboard: "No keyboard found. Plug one in and try again.",
     blocked: "MIDI was blocked. Allow it in the site settings.",
+    /** Takes the title's place once there is something to go back to. */
+    resume: "Resume",
   },
+  /** Under Resume: where it goes. A song is its title alone. */
+  lessonAt: (n: number, title: string) => `Lesson ${n}: ${title}`,
+  theoryAt: (section: string) => `Theory: ${section}`,
+  /** Under a door's name, once there is progress. */
+  lessonsDone: (n: number, total: number) => `${n} of ${total} lessons`,
+  sectionsRead: (n: number, total: number) => `${n} of ${total} sections`,
   /** The four doors on Home. */
   doors: { lessons: "Lessons", theory: "Theory", songs: "Songs", freePlay: "Free play" },
   doorsLabel: "Choose where to go",

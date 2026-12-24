@@ -66,6 +66,8 @@ interface PartBase {
 export interface HearPart extends PartBase {
   kind: "hear";
   bpm: number;
+  /** Chords under a tune the learner will play on its own. */
+  backing?: readonly BackingNote[];
 }
 export interface PacePart extends PartBase {
   kind: "pace";
@@ -75,6 +77,8 @@ export interface PacePart extends PartBase {
   passText?: readonly (readonly string[])[];
   /** Each bar is played first and its notes stay hidden until they are played back. */
   byEar?: boolean;
+  /** The part with extra steps, for under 8: one hand after the other, then one held while the other plays. */
+  under8?: { beats: number; targets: readonly Target[]; text?: readonly string[] };
 }
 export interface BeatPart extends PartBase {
   kind: "beat";
@@ -90,12 +94,14 @@ export interface FreePart extends PartBase {
   /** The keys that fit, shown on the keyboard. */
   keys: readonly number[];
   backing: readonly BackingNote[];
+  /** The chords the app plays, for the roll to name as they go by. */
+  chords?: readonly Target[];
 }
 export type Part = HearPart | PacePart | BeatPart | FreePart;
 
 export interface Lesson {
   id: string;
-  /** Its number in the 18-lesson map. */
+  /** Its number in the 24-lesson map. */
   n: number;
   title: string;
   lead: string;
@@ -106,6 +112,8 @@ export interface Lesson {
   theory: { section: string; label: string };
   /** The song in Songs it leads to, and the link's words. */
   song?: { slug: string; label: string };
+  /** Another page of the app it leads to, where it has no song. */
+  onward?: { to: string; label: string };
   /** Which computer keys play it. */
   keysHint: string;
 }

@@ -1,6 +1,6 @@
 // What a Continue control resumes: the song played last, if it can still be
-// opened. Shared by the four-door Home (the Continue pill) and the song
-// picker (the Continue card).
+// opened. Shared by the four-door Home (Resume) and the song picker (the
+// Continue card).
 
 import type { LibraryEntry } from "../data/pd-library.ts";
 import type { Timeline } from "../music/timeline.ts";

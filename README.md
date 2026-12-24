@@ -38,11 +38,11 @@ pictures. Developers: **[the developer guide](docs/developer-guide.md)**.
 
 ### Home
 
-A row of glass piano keys you can play, and four doors under it: Lessons, Theory, Songs and Free play. A Continue pill reopens the
-song you played last at the chord you reached. The Songs door opens the song picker, with search, your songs and the song
+A row of glass piano keys you can play, and four doors under it: Lessons, Theory, Songs and Free play. **Resume**
+takes you back to the lesson, Theory section or song you used last, and a ring on each door shows your progress. The Songs door opens the song picker, with search, your songs and the song
 shelves. The Free play door opens a screen with no song: play any notes and see them on the keys and a staff, with the chord named.
 
-![Home: the glass piano keys, the four doors and the Continue pill](docs/img/home.jpg)
+![Home: the glass piano keys, the Resume button and the four doors](docs/img/home.jpg)
 
 How each part works: [Home in the user guide](docs/user-guide.md#home).
 
@@ -50,8 +50,8 @@ How each part works: [Home in the user guide](docs/user-guide.md#home).
 
 The chord on the screen, written on a four-bar staff, with both hands lit on the keyboards and a row of one-tap chords
 for the key. Songs play all their verses, labelled such as Verse 2 of 4. Step through with Space and the arrow keys, or
-press Play and let the song move on by itself. Twinkle Twinkle Little Star, Amazing Grace and Ode to Joy play their real
-melodies, and a Broken chords switch plays each chord one note at a time.
+press Play and let the song move on by itself. Six songs play their real melodies, Twinkle Twinkle Little Star, Jingle
+Bells and Ode to Joy among them, and a Broken chords switch plays each chord one note at a time.
 
 On a new device Play starts with only the keys, the staff and one button. Each song you finish shows one more feature,
 until the whole screen is there. A Show everything switch shows it all at once.
@@ -63,7 +63,7 @@ The features that appear one at a time: [Play on a new device](docs/user-guide.m
 
 ### Find a song
 
-102 free songs, grouped by genre, with a shelf of classical pieces whose tune a later song used, and a box for any chord
+103 free songs, grouped by genre, with a shelf of classical pieces whose tune a later song used, and a box for any chord
 sheet you already have. Paste it and Alight lights the keys for it.
 
 ![Find a song: the free song library on the left and the chord-sheet paste box on the right](docs/img/find.jpg)
@@ -74,7 +74,7 @@ More: [Find a song](docs/user-guide.md#find-a-song) and [Paste a chord sheet](do
 
 A piano course for beginners of any age, from finding a C to playing a whole song with both hands. Most lessons play you a
 tune, wait while you find the keys, then have you play it with the beat and with no light. Alight checks a MIDI keyboard,
-or single notes on an ordinary piano through the microphone. There are 18 lessons.
+or single notes on an ordinary piano through the microphone. There are 24 lessons.
 
 ![Lessons: the next lesson with its tune at the top, and the course listed by stage under it](docs/img/lessons.jpg)
 

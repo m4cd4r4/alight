@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Note } from "tonal";
-import { decodeMidi } from "./decode.ts";
+import { decodeMidi, decodePedal } from "./decode.ts";
 import { scoreChord } from "./score.ts";
 
 // ---- decoder --------------------------------------------------------------
@@ -25,6 +25,16 @@ test("decodeMidi treats running-status note-on velocity 0 as a note-off", () => 
 test("decodeMidi accepts any channel (low nibble of the status byte)", () => {
   // 0x95 = note-on on channel 6.
   assert.equal(decodeMidi([0x95, 60, 80])?.type, "on");
+});
+
+test("decodePedal reads the sustain pedal on any channel, and nothing else", () => {
+  assert.equal(decodePedal([0xb0, 64, 127]), true);
+  assert.equal(decodePedal([0xb5, 64, 64]), true);
+  assert.equal(decodePedal([0xb0, 64, 63]), false);
+  assert.equal(decodePedal([0xb0, 64, 0]), false);
+  assert.equal(decodePedal([0xb0, 1, 127]), null); // the modulation wheel
+  assert.equal(decodePedal([0x90, 64, 100]), null); // the note E4
+  assert.equal(decodePedal([0xb0, 64]), null);
 });
 
 test("decodeMidi ignores non-note messages and short payloads", () => {

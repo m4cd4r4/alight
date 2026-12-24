@@ -9,7 +9,7 @@
 import type { ReactNode } from "react";
 import { drawBeats } from "../kit/beats-draw.tsx";
 import type { Drawing } from "../kit/Canvas.tsx";
-import { G, LENGTH_ROWS, STEM_LEN, lengthsLayout, type LengthRow } from "./rhythm-models.ts";
+import { DOTTED_ROWS, G, LENGTH_ROWS, STEM_LEN, lengthsLayout, soundingAt, tickAt, type LengthRow } from "./rhythm-models.ts";
 
 const RX = 0.75 * G;
 const RY = 0.5 * G;
@@ -37,15 +37,19 @@ function shape(row: LengthRow, cx: number, y: number): ReactNode {
           strokeWidth={row.open ? 2 : 0}
         />
       ))}
+      {row.dot ? <circle cx={xs[0] + RX + 9} cy={y - 3} r={3.5} fill="#f0f0f0" /> : null}
     </g>
   );
 }
 
-export function rhythmLengths(): Drawing {
-  const layout = lengthsLayout();
-  const node = LENGTH_ROWS.map((row, i) => {
+/** The rows of shapes. `at`: how far the playing has got, a bar to a row. */
+function shapes(lengths: readonly LengthRow[], at: number | null = null): Drawing {
+  const layout = lengthsLayout(lengths);
+  const node = lengths.map((row, i) => {
     const r = layout.rows[i];
-    const beats = drawBeats({ beats: 4, pills: row.pills }, layout.beatsX, r.beatsTop);
+    const here = at !== null && at >= 4 * i && at < 4 * (i + 1) ? at - 4 * i : null;
+    const pills = row.pills.map((p) => ({ ...p, lit: soundingAt(p, here) }));
+    const beats = drawBeats({ beats: 4, pills, ticking: tickAt(here) }, layout.beatsX, r.beatsTop);
     return (
       <g key={row.words}>
         {shape(row, layout.shapeW / 2, r.headY)}
@@ -58,3 +62,6 @@ export function rhythmLengths(): Drawing {
   });
   return { node, width: layout.width, height: layout.height };
 }
+
+export const rhythmLengths = (at: number | null): Drawing => shapes(LENGTH_ROWS, at);
+export const dottedShapes = (): Drawing => shapes(DOTTED_ROWS);

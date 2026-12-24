@@ -8,6 +8,8 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { InstrumentId } from "../audio/instruments.ts";
+import { SUSTAIN_OPTIONS } from "../audio/sustain.ts";
+import { useSustain } from "../audio/usePiano.ts";
 import { KEY_COUNTS, type KeyCount } from "../music/hand-ranges.ts";
 import type { PlayAlong } from "../play/usePlayAlong.ts";
 import type { Voicing } from "../music/types.ts";
@@ -163,6 +165,7 @@ export interface PlayAdvancedPanelProps {
 
 export function PlayAdvancedPanel(props: PlayAdvancedPanelProps) {
   const { pa, shows, intro } = props;
+  const [sustain, setSustain] = useSustain();
   // The intro's one-off highlight goes on the newly revealed feature's controls.
   const g = (f: Feature) => (props.glow === f ? true : undefined);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -292,6 +295,13 @@ export function PlayAdvancedPanel(props: PlayAdvancedPanelProps) {
             <div className="v2-panel-row" data-reveal-new={g("sound-input")}>
               <span className="v2-panel-label">Volume</span>
               <Knob label="Volume" min={0} max={1} step={0.01} value={props.volume} onChange={props.setVolume} format={(v) => `${Math.round(v * 100)}`} />
+            </div>
+          ) : null}
+
+          {props.sound && shows("sound-input") ? (
+            <div className="v2-panel-row" data-reveal-new={g("sound-input")}>
+              <span className="v2-panel-label">Sustain (your keys)</span>
+              <PillSelect label="Sustain" options={SUSTAIN_OPTIONS} value={sustain} onChange={setSustain} />
             </div>
           ) : null}
 

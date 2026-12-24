@@ -105,7 +105,7 @@ export const STAFF: TheoryPage = {
       text: [
         "Lines down the staff split the music into bars.",
         "Play shows four bars at a time.",
-        "Each bar holds one chord, with its name above.",
+        "Each bar holds one chord or more, named above it.",
         "Press a bar to jump to it.",
       ],
       more: "On a phone, the four bars sit in two rows of two.",

@@ -9,9 +9,12 @@
 // (scene.ts, its own chunk) loads on the visitor's first move, touch, scroll or
 // key (ARM_EVENTS) and fades in over the still, so a phone that only looks never
 // pays for it. A tap on the still is replayed on the scene's first frame.
-// Reduced motion gets a still scene; no WebGL, or a scene that fails to start,
-// gets HeroStatic (flat SVG, same palette, still playable). Nothing here may
-// throw into the doors: every failure falls back.
+// Reduced motion gets a still scene; no WebGL, or a scene that fails to start or is
+// lost, gets HeroStatic (the still renders, still playable). Nothing here may throw
+// into the doors: every failure falls back.
+//
+// When a MIDI keyboard connects, the line under the headline fades away and the keys
+// tip towards the player. That is the whole message on screen; screen readers get a line.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMidiConnect } from "../midi/useMidiConnect.ts";
@@ -31,6 +34,8 @@ import {
   type HeroMode,
 } from "./keys.ts";
 import type { HeroScene } from "./scene.ts";
+import { MIDI_SOURCE } from "../audio/sustain.ts";
+import { PlayIcon } from "../v2/icons.tsx";
 import { useHeroSound } from "./useHeroSound.ts";
 
 /** The dark-theme hand colours, used when a CSS colour can't be resolved. */
@@ -78,7 +83,14 @@ function usePhone(): boolean {
 const isField = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-export function Hero() {
+export interface HeroResume {
+  /** Where it goes: "Lesson 3: Au Clair de la Lune". */
+  label: string;
+  onResume: () => void;
+}
+
+/** `resume`: there is something to go back to, so a Resume button stands where the headline was. */
+export function Hero({ resume }: { resume: HeroResume | null }) {
   const bandRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<HeroScene | null>(null);
@@ -86,14 +98,17 @@ export function Hero() {
   const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(false);
   const [width, setWidth] = useState(() => (typeof window === "undefined" ? 1024 : window.innerWidth));
-  /** Notes held now, at their own pitch. The ref feeds the scene, the state the SVG band. */
+  /** Notes held now, at their own pitch. The ref feeds the scene, the state the stills. */
   const heldRef = useRef(new Set<number>());
   const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
   const range = rangeFor(width);
   const lit = useMemo(() => shownKeys(held, range), [held, range]);
-  const { play, warm } = useHeroSound();
+  const { press: strike, release: letGo, warm } = useHeroSound();
   const midiConnect = useMidiConnect();
   const midi = midiConnect.midi;
+  const connected = midiConnect.view.line === "connected";
+  const connectedRef = useRef(connected);
+  connectedRef.current = connected;
   const phone = usePhone();
   /** A tap on the still while the scene loads; replayed on its first frame. */
   const pendingTap = useRef<{ x: number; y: number; pointerId: number; at: number; up: boolean } | null>(null);
@@ -126,6 +141,7 @@ export function Hero() {
     if (!canvas || !band) return;
     let cancelled = false;
     let scene: HeroScene | null = null;
+    let welcomeTimer = 0;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 120));
     const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
     const handle = idle(() => {
@@ -138,9 +154,14 @@ export function Hero() {
             still: mode === "3d-still",
             left: toHex(style.getPropertyValue("--hand-left").trim(), FALLBACK.left),
             right: toHex(style.getPropertyValue("--hand-right").trim(), FALLBACK.right),
+            onLost: () => {
+              if (!cancelled) setMode("static");
+            },
             onFirstFrame: () => {
               if (cancelled) return;
               setShown(true);
+              // Connected before the scene was up: welcome once the still has faded.
+              if (connectedRef.current) welcomeTimer = window.setTimeout(() => scene?.setWelcome(connectedRef.current), 500);
               firstFrameRef.current();
             },
           });
@@ -153,32 +174,42 @@ export function Hero() {
     return () => {
       cancelled = true;
       cancelIdle(handle as number);
+      window.clearTimeout(welcomeTimer);
       scene?.dispose();
       sceneRef.current = null;
       setShown(false);
     };
   }, [mode, range, armed]); // rangeFor returns one of two constant objects
 
-  // The scene keeps its own lit keys; React state is only for the SVG band.
+  // Tip the keys on connect, lay them back on unplug. Connecting also loads the scene.
+  useEffect(() => {
+    if (connected) setArmed(true);
+    if (shown) sceneRef.current?.setWelcome(connected);
+    // `shown` is read, not watched: a connection that beat the scene waits for its first frame.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected]);
+
+  // The scene keeps its own lit keys; React state is only for the stills.
   const isStatic = mode === "static";
   const press = useCallback(
-    (m: number) => {
-      play(noteName(m));
+    (m: number, source = "tap") => {
+      strike(noteName(m), source);
       heldRef.current.add(m);
       sceneRef.current?.setLit(shownKey(m, range), true);
       if (isStatic) setHeld(new Set(heldRef.current));
     },
-    [play, isStatic, range],
+    [strike, isStatic, range],
   );
   const release = useCallback(
-    (m: number) => {
+    (m: number, source = "tap") => {
+      letGo(noteName(m), source);
       heldRef.current.delete(m);
       // Another octave of the same note may still be holding this key down.
       const key = shownKey(m, range);
       if (!shownKeys(heldRef.current, range).has(key)) sceneRef.current?.setLit(key, false);
       if (isStatic) setHeld(new Set(heldRef.current));
     },
-    [isStatic, range],
+    [letGo, isStatic, range],
   );
 
   // Computer keys. A held code remembers its note, so a release lands even if
@@ -230,8 +261,8 @@ export function Hero() {
       onNote((ev) => {
         if (ev.type === "on") {
           setArmed(true);
-          press(ev.midi);
-        } else release(ev.midi);
+          press(ev.midi, MIDI_SOURCE);
+        } else release(ev.midi, MIDI_SOURCE);
       }),
     [onNote, press, release],
   );
@@ -302,7 +333,7 @@ export function Hero() {
   const band = (
     <section className="v2-hero" aria-labelledby="v2-hero-h" ref={bandRef}>
       {mode === "static" ? (
-        <HeroStatic range={range} lit={lit} onPress={press} onRelease={release} />
+        <HeroStatic range={range} lit={lit} welcome={connected} onPress={press} onRelease={release} />
       ) : (
         <img
           className="v2-hero-poster"
@@ -327,11 +358,26 @@ export function Hero() {
         />
       )}
       <div className="v2-hero-copy">
-        <h1 className="v2-hero-h" id="v2-hero-h">
+        <h1 className={resume ? "v2-sr-only" : "v2-hero-h"} id="v2-hero-h">
           {HOME_COPY.hero.title}
         </h1>
-        <p className="v2-hero-line" aria-live="polite">
-          {midiView.line === "connected" ? HOME_COPY.hero.connected : HOME_COPY.hero.line}
+        {resume ? (
+          <button type="button" className="v2-hero-resume" onClick={resume.onResume}>
+            <span className="v2-hero-resume-play" aria-hidden="true">
+              <PlayIcon size={24} />
+            </span>
+            <span className="v2-hero-resume-text">
+              <span className="v2-hero-resume-word">{HOME_COPY.hero.resume}</span>
+              <span className="v2-hero-resume-to">{resume.label}</span>
+            </span>
+          </button>
+        ) : (
+          <p className={connected ? "v2-hero-line is-gone" : "v2-hero-line"} aria-hidden={connected}>
+            {HOME_COPY.hero.line}
+          </p>
+        )}
+        <p className="v2-sr-only" role="status">
+          {connected ? HOME_COPY.hero.connected : ""}
         </p>
         {!phone && midiControls}
       </div>

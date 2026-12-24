@@ -21,6 +21,9 @@ export const STRAY_SHARE = 0.25;
  */
 export const MAX_SPREAD_MS = 80;
 
+/** Clicks before the first note: a bar of four, or two bars of three, which one bar would make too short to catch. */
+export const countInOf = (barLen: number): number => (barLen < 4 ? 2 * barLen : barLen);
+
 /** One press, in ms from the first beat. */
 export interface Press {
   midi: number;

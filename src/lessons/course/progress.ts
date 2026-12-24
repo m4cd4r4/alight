@@ -23,9 +23,9 @@ export function dayOf(ms: number): string {
  * learner who starts at the chords is not sent back to the start. Then any not
  * done, and null when all are.
  */
-export function nextLesson(lessons: readonly Lesson[], places: Places): Lesson | null {
-  const when = (l: Lesson) => places[l.id]?.when ?? 0;
-  const latest = (ls: readonly Lesson[]) => ls.reduce<Lesson | null>((a, b) => (a && when(a) >= when(b) ? a : b), null);
+export function nextLesson<L extends { id: string; n: number }>(lessons: readonly L[], places: Places): L | null {
+  const when = (l: L) => places[l.id]?.when ?? 0;
+  const latest = (ls: readonly L[]) => ls.reduce<L | null>((a, b) => (a && when(a) >= when(b) ? a : b), null);
   const open = latest(lessons.filter((l) => isStarted(places[l.id])));
   if (open) return open;
   const todo = lessons.filter((l) => !places[l.id]?.done);

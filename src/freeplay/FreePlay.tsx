@@ -9,9 +9,12 @@
 // current. Its own lazy chunk (App.tsx); no /api use, so no PUBLIC_ONLY gate.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
-import { BrandMark } from "../components/BrandMark.tsx";
+import { keys } from "../audio/engine.ts";
+import { SUSTAIN_OPTIONS } from "../audio/sustain.ts";
+import { useSustain } from "../audio/usePiano.ts";
 import { ChordLabel } from "../components/ChordLabel.tsx";
 import { FullKeyboard } from "../components/FullKeyboard.tsx";
+import { PageBrand } from "../components/PageBrand.tsx";
 import { midiForCode, noteName, shouldHandleKey, WIDE_RANGE } from "../hero/keys.ts";
 import { useHeroSound } from "../hero/useHeroSound.ts";
 import { useMidiConnect } from "../midi/useMidiConnect.ts";
@@ -19,14 +22,15 @@ import { nameChord, type ChordName } from "../music/chord-name.ts";
 import { KEY_RANGES } from "../music/hand-ranges.ts";
 import { prettify } from "../music/notes.ts";
 import type { VoicedStep } from "../music/types.ts";
-import { navigate } from "../router.ts";
 import { AppShell } from "../v2/AppShell.tsx";
 import { NavTabs } from "../v2/NavTabs.tsx";
+import { Segmented } from "../v2/Segmented.tsx";
 import "../styles/free-play.css";
 import { FREE_PLAY_COPY as COPY } from "./copy.ts";
 import { EMPTY_HELD, press, release, releaseAll, splitHands, type HeldSource, type HeldState } from "./held.ts";
 import { FreePlayStaff } from "./FreePlayStaff.tsx";
 import { keyLabels } from "./staff-notes.ts";
+import { usePageTitle } from "../page-title.ts";
 
 type Action =
   | { type: "press"; note: string; source: HeldSource }
@@ -90,23 +94,29 @@ function labelFor(name: ChordName): { big: string; line: string } {
 }
 
 export function FreePlay() {
+  usePageTitle("Free play");
   const { midi, view, connectClick } = useMidiConnect();
-  const { play, warm } = useHeroSound();
+  const sound = useHeroSound();
+  const { warm } = sound;
+  const [sustain, setSustain] = useSustain();
   const [state, dispatch] = useReducer(reduce, EMPTY_HELD);
   const phone = useMatch(PHONE_QUERY);
   const keysRef = useRef<HTMLDivElement>(null);
   const keysWidth = useWidth(keysRef);
 
-  // `play` changes when the sampler finishes loading; reading it through a ref keeps
+  // `sound` changes when the sampler finishes loading; reading it through a ref keeps
   // `down` stable, so the listeners below are not torn down (and held keys released)
   // in the middle of a chord.
-  const playRef = useRef(play);
-  playRef.current = play;
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
   const down = useCallback((note: string, source: HeldSource) => {
     dispatch({ type: "press", note, source });
-    playRef.current(note);
+    soundRef.current.press(note, source);
   }, []);
-  const up = useCallback((note: string, source: HeldSource) => dispatch({ type: "release", note, source }), []);
+  const up = useCallback((note: string, source: HeldSource) => {
+    dispatch({ type: "release", note, source });
+    soundRef.current.release(note, source);
+  }, []);
 
   // MIDI keyboard.
   const { onNote, activeId } = midi;
@@ -151,8 +161,10 @@ export function FreePlay() {
     };
     const blur = () => {
       held.clear();
-      dispatch({ type: "releaseAll", source: "keys" });
-      dispatch({ type: "releaseAll", source: "pointer" });
+      for (const source of ["keys", "pointer"] as const) {
+        dispatch({ type: "releaseAll", source });
+        keys.releaseAll(source);
+      }
     };
     window.addEventListener("keydown", keyDown);
     window.addEventListener("keyup", keyUp);
@@ -187,18 +199,7 @@ export function FreePlay() {
     <AppShell tabbar={<NavTabs />}>
       <div className="fp-page" data-theme="dark">
         <header className="v2-home-bar">
-          <a
-            className="v2-home-brand"
-            href="/"
-            aria-label="Alight - home"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/");
-            }}
-          >
-            <BrandMark className="v2-home-mark" />
-            <span className="v2-home-name">Alight</span>
-          </a>
+          <PageBrand />
         </header>
 
         <div className="fp-head">
@@ -249,6 +250,10 @@ export function FreePlay() {
           />
         </div>
         {!connected && <p className="fp-ways">{COPY.ways}</p>}
+        <div className="fp-sustain">
+          <span className="fp-sustain-label">{COPY.sustain}</span>
+          <Segmented label={COPY.sustain} segments={SUSTAIN_OPTIONS} value={sustain} onChange={setSustain} />
+        </div>
       </div>
     </AppShell>
   );

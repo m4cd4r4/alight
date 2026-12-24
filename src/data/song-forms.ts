@@ -27,7 +27,7 @@ export interface SongForm {
 
 export const SONG_FORMS: Record<string, SongForm> = {
   "twinkle-twinkle": {metre: "4/4", beatsPerBar: 4, passes: 5, versesUrl: "https://en.wikipedia.org/wiki/Twinkle,_Twinkle,_Little_Star"},
-  "mary-had-a-little-lamb": {metre: "2/4", beatsPerBar: 4, passes: 12, passesPerVerse: 4, versesUrl: "https://en.wikipedia.org/wiki/Mary_Had_a_Little_Lamb"},
+  "mary-had-a-little-lamb": {metre: "2/4", beatsPerBar: 4, passes: 6, versesUrl: "https://en.wikipedia.org/wiki/Mary_Had_a_Little_Lamb"},
   "ode-to-joy": {metre: "4/4", beatsPerBar: 4, passes: 4, versesUrl: "https://en.wikipedia.org/wiki/The_Hymn_of_Joy"},
   "when-the-saints": {metre: "2/4", beatsPerBar: 4, passes: 9, versesUrl: "https://en.wikipedia.org/wiki/When_the_Saints_Go_Marching_In"},
   "auld-lang-syne": {metre: "4/4", beatsPerBar: 4, passes: 5, versesUrl: "https://en.wikisource.org/wiki/Page:The_poetical_works_of_Robert_Burns.djvu/315"},
@@ -37,7 +37,8 @@ export const SONG_FORMS: Record<string, SongForm> = {
   "greensleeves": {metre: "6/8", beatsPerBar: 3, passes: 18, versesUrl: "https://en.wikisource.org/wiki/A_Handful_of_Pleasant_Delights/A_new_Courtly_Sonet,_of_the_Lady_Greensleeues"},
   "house-of-the-rising-sun": {metre: "4/4", beatsPerBar: 4, passes: 1, versesUrl: "https://en.wikipedia.org/wiki/The_House_of_the_Rising_Sun"},
   "silent-night": {metre: "6/8", beatsPerBar: 3, passes: 3, versesUrl: "https://en.wikipedia.org/wiki/Silent_Night"},
-  "jingle-bells": {metre: "4/4", beatsPerBar: 4, passes: 3, sections: ["Chorus","Chorus","Chorus"], versesUrl: "https://en.wikipedia.org/wiki/Jingle_Bells"},
+  "jingle-bells": {metre: "4/4", beatsPerBar: 4, passes: 2, sections: ["Chorus","Chorus"], versesUrl: "https://en.wikipedia.org/wiki/Jingle_Bells"},
+  "jingle-bells-chords": {metre: "4/4", beatsPerBar: 4, passes: 1, versesUrl: "https://en.wikipedia.org/wiki/Jingle_Bells"},
   "joy-to-the-world": {metre: "2/4", beatsPerBar: 4, passes: 4, versesUrl: "https://en.wikipedia.org/wiki/Joy_to_the_World"},
   "deck-the-halls": {metre: null, beatsPerBar: 4, passes: 3, versesUrl: "https://en.wikipedia.org/wiki/Deck_the_Halls"},
   "we-wish-merry-christmas": {metre: null, beatsPerBar: 4, passes: 4, versesUrl: "https://en.wikisource.org/wiki/We_Wish_You_a_Merry_Christmas"},

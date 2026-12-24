@@ -1,4 +1,4 @@
-// Sound for the Home hero: the app's own piano (usePiano -> engine.playNote).
+// Sound for every key played outside Songs: the app's own piano (usePiano -> engine.keys).
 // Browsers allow no audio before a gesture, so the first press unlocks the
 // AudioContext and starts loading the sampler; notes pressed while it loads
 // are held and played the moment it is ready (if it arrives within 2 s, so a
@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { usePiano } from "../audio/usePiano.ts";
+import { notePlayed } from "../components/quiet.ts";
 
 const PENDING_MAX_MS = 2000;
 
@@ -17,28 +18,38 @@ declare global {
 }
 
 export interface HeroSound {
-  play: (note: string) => void;
+  /** A key goes down. `source` is the input it came from; its release names the same one. */
+  press: (note: string, source: string) => void;
+  release: (note: string, source: string) => void;
+  /** A note no key holds: a chord pad, a note on a staff. */
+  ring: (note: string) => void;
   /** Unlock audio inside a gesture that plays nothing yet (a tap on the still). */
   warm: () => void;
 }
 
 export function useHeroSound(): HeroSound {
   const piano = usePiano();
-  const pending = useRef<{ note: string; at: number }[]>([]);
-  const { ready, playNote, prime, arm } = piano;
+  /** `source` null: no key holds it. `up`: its key was let go before it could sound. */
+  const pending = useRef<{ note: string; source: string | null; up: boolean; at: number }[]>([]);
+  const { ready, keys, prime, arm } = piano;
 
   const send = useCallback(
-    (note: string) => {
-      playNote(note);
+    (note: string, source: string | null) => {
+      if (source === null) keys.ring(note);
+      else keys.press(note, source);
       if (import.meta.env.DEV) (window.__alightHeroNotes ??= []).push(note);
     },
-    [playNote],
+    [keys],
   );
 
   useEffect(() => {
     if (!ready || pending.current.length === 0) return;
     const now = performance.now();
-    for (const p of pending.current) if (now - p.at < PENDING_MAX_MS) send(p.note);
+    for (const p of pending.current) {
+      if (now - p.at >= PENDING_MAX_MS) continue;
+      // Already let go: a short ring, as nothing will release it now.
+      send(p.note, p.up ? null : p.source);
+    }
     pending.current = [];
   }, [ready, send]);
 
@@ -48,17 +59,32 @@ export function useHeroSound(): HeroSound {
     prime();
   }, [ready, arm, prime]);
 
-  const play = useCallback(
-    (note: string) => {
+  const strike = useCallback(
+    (note: string, source: string | null) => {
       if (ready) {
-        send(note);
+        send(note, source);
         return;
       }
       warm();
-      pending.current.push({ note, at: performance.now() });
+      pending.current.push({ note, source, up: false, at: performance.now() });
     },
     [ready, send, warm],
   );
+  const release = useCallback(
+    (note: string, source: string) => {
+      for (const p of pending.current) if (p.note === note && p.source === source) p.up = true;
+      keys.release(note, source);
+    },
+    [keys],
+  );
+  const ring = useCallback((note: string) => strike(note, null), [strike]);
+  const press = useCallback(
+    (note: string, source: string) => {
+      notePlayed();
+      strike(note, source);
+    },
+    [strike],
+  );
 
-  return useMemo(() => ({ play, warm }), [play, warm]);
+  return useMemo(() => ({ press, release, ring, warm }), [press, release, ring, warm]);
 }

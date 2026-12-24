@@ -1,5 +1,6 @@
 // Renders the still images the Home hero shows before its 3D scene loads
-// (public/hero/poster-wide.webp and poster-narrow.webp). Rerun after changing
+// (public/hero/poster-wide.webp and poster-narrow.webp), and the two with the keys
+// tipped towards the player (-tipped), for a browser with no 3D. Rerun after changing
 // the scene (src/hero/scene.ts) so the still and the live scene match.
 //
 // Usage: node scripts/hero-poster.mjs <cdpBase> <appBase>
@@ -8,8 +9,9 @@
 //
 // It opens / at a desktop and a phone size with reduced motion (no idle
 // shimmer, so the still is the scene at rest), arms the scene with a pointer
-// move outside the band, waits for its first frame, hides the headline, and
-// captures the band as WebP.
+// move outside the band, waits for its first frame, and saves the canvas as WebP.
+// The pixels come from the canvas itself: a screenshot would be in the colours of
+// the monitor in use. The tipped ones are taken with a pretend MIDI keyboard.
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -45,12 +47,32 @@ const ev = async (expression) => (await send("Runtime.evaluate", { expression, r
 await send("Page.enable");
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 
+const wide = { w: 1440, h: 900, dpr: 1.5, quality: 80 };
+const narrow = { w: 390, h: 844, dpr: 2, quality: 78 };
 const shots = [
-  { name: "poster-wide", w: 1440, h: 900, dpr: 1.5, quality: 80 },
-  { name: "poster-narrow", w: 390, h: 844, dpr: 2, quality: 78 },
+  { name: "poster-wide", ...wide },
+  { name: "poster-narrow", ...narrow },
+  { name: "poster-wide-tipped", ...wide, midi: true },
+  { name: "poster-narrow-tipped", ...narrow, midi: true },
 ];
+/** Keep the drawn frame, so it can be read back. */
+const KEEP_FRAME = `(() => {
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, o) {
+    return get.call(this, type, /webgl/.test(type) ? { ...o, preserveDrawingBuffer: true } : o);
+  };
+})()`;
+/** One MIDI keyboard, already allowed, that never plays. */
+const PRETEND_MIDI = `(() => {
+  const input = { id: "pretend", name: "Pretend", state: "connected", onmidimessage: null };
+  navigator.requestMIDIAccess = async () => ({ inputs: new Map([[input.id, input]]), onstatechange: null });
+  const query = navigator.permissions.query.bind(navigator.permissions);
+  navigator.permissions.query = (d) => (d.name === "midi" ? Promise.resolve({ state: "granted" }) : query(d));
+})()`;
 let failed = false;
+await send("Page.addScriptToEvaluateOnNewDocument", { source: KEEP_FRAME });
 for (const s of shots) {
+  if (s.midi) await send("Page.addScriptToEvaluateOnNewDocument", { source: PRETEND_MIDI });
   await send("Emulation.setDeviceMetricsOverride", { width: s.w, height: s.h, deviceScaleFactor: s.dpr, mobile: s.w < 600 });
   await send("Page.navigate", { url: `${base}/` });
   for (let i = 0; i < 40 && !(await ev("!!document.querySelector('.v2-hero')")); i++) await sleep(250);
@@ -62,18 +84,16 @@ for (const s of shots) {
     failed = true;
     continue;
   }
-  await sleep(1200); // let the 0.6 s fade finish
-  await ev("document.querySelector('.v2-hero-copy').style.visibility = 'hidden'");
-  const r = await ev("JSON.stringify(document.querySelector('.v2-hero').getBoundingClientRect())");
-  const { x, y, width, height } = JSON.parse(r);
-  const shot = await send("Page.captureScreenshot", {
-    format: "webp",
-    quality: s.quality,
-    clip: { x, y, width, height, scale: 1 },
-  });
+  await sleep(1800); // let the 0.6 s fade finish, and the keys tip
+  const still = JSON.parse(
+    await ev(`(() => {
+      const c = document.querySelector(".v2-hero-canvas");
+      return JSON.stringify({ w: c.width, h: c.height, url: c.toDataURL("image/webp", ${s.quality / 100}) });
+    })()`),
+  );
   const file = `${outDir}${s.name}.webp`;
-  writeFileSync(file, Buffer.from(shot.result.data, "base64"));
-  console.log(`${s.name}: ${Math.round(width)}x${Math.round(height)} css px at ${s.dpr}x, ${statSync(file).size} bytes`);
+  writeFileSync(file, Buffer.from(still.url.split(",")[1], "base64"));
+  console.log(`${s.name}: ${still.w}x${still.h} px, ${statSync(file).size} bytes`);
 }
 ws.close();
 await fetch(`${cdp}/json/close/${t.id}`);

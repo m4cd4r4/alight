@@ -1,7 +1,7 @@
 // Pure logic for the Home hero's glass keyboard: which keys are on screen, where
 // each one sits, which hand colour it glows, which computer key plays it, and
 // which render mode the band uses. React-free and three-free, unit-tested under
-// node --test (keys.test.ts). The 3D scene and the static SVG band both draw
+// node --test (keys.test.ts). The 3D scene and the still pictures' overlay both draw
 // from heroKeys(), so the two always show the same keyboard.
 
 export type Hand = "left" | "right";
@@ -141,7 +141,7 @@ export function shouldHandleKey(e: {
 export type HeroMode = "3d" | "3d-still" | "static";
 
 /**
- * How the band renders. No WebGL: a static CSS/SVG band (still playable).
+ * How the band renders. No WebGL: the still pictures (still playable).
  * Reduced motion: the 3D scene without the idle shimmer (a press still lights a
  * key). Otherwise the full animated scene.
  */
@@ -158,9 +158,11 @@ export function chooseHeroMode(env: { webgl: boolean; reducedMotion: boolean }):
 export const ARM_EVENTS = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel", "scroll"] as const;
 
 /** The still render of the scene for this range (public/hero, made by scripts/hero-poster.mjs). */
-export function posterFor(range: HeroRange): string {
-  return range === NARROW_RANGE ? "hero/poster-narrow.webp" : "hero/poster-wide.webp";
+export function posterFor(range: HeroRange, tipped = false): string {
+  return `hero/poster-${range === NARROW_RANGE ? "narrow" : "wide"}${tipped ? "-tipped" : ""}.webp`;
 }
+/** Pixel size of the stills. scripts/hero-poster.mjs prints it. */
+export const POSTER_SIZE = { wide: [1722, 540], narrow: [716, 438] } as const;
 
 /**
  * A tap on the still, before the scene is up, is replayed on the scene's first

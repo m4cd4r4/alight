@@ -166,6 +166,8 @@ test("two octaves of one note share a key, which stays lit until both are let go
 test("each range has its own still render", () => {
   assert.equal(posterFor(WIDE_RANGE), "hero/poster-wide.webp");
   assert.equal(posterFor(NARROW_RANGE), "hero/poster-narrow.webp");
+  assert.equal(posterFor(WIDE_RANGE, true), "hero/poster-wide-tipped.webp");
+  assert.equal(posterFor(NARROW_RANGE, true), "hero/poster-narrow-tipped.webp");
   assert.equal(posterFor(rangeFor(390)), "hero/poster-narrow.webp");
   assert.equal(posterFor(rangeFor(1392)), "hero/poster-wide.webp");
 });

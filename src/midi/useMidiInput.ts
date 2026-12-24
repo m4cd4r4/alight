@@ -5,7 +5,9 @@
 // per-input listener; it never re-requests access.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { decodeMidi, type MidiNote } from "./decode.ts";
+import { keys } from "../audio/engine.ts";
+import { MIDI_SOURCE } from "../audio/sustain.ts";
+import { decodeMidi, decodePedal, type MidiNote } from "./decode.ts";
 
 export type MidiStatus = "unsupported" | "idle" | "requesting" | "ready" | "denied";
 
@@ -37,6 +39,12 @@ export interface MidiInput {
 }
 
 const STORAGE_KEY = "alight:midi-input";
+
+/** The keyboard is gone, so its key and pedal releases will never come. */
+function letGo() {
+  keys.releaseAll(MIDI_SOURCE);
+  keys.pedal(false);
+}
 
 const isSupported = () =>
   typeof navigator !== "undefined" && typeof navigator.requestMIDIAccess === "function";
@@ -82,6 +90,8 @@ export function useMidiInput(): MidiInput {
 
   const handleMessage = useCallback((e: MIDIMessageEvent) => {
     if (!e.data) return;
+    const pedal = decodePedal(e.data);
+    if (pedal !== null) keys.pedal(pedal);
     const note = decodeMidi(e.data);
     if (!note) return;
     setHeldNotes((prev) => {
@@ -95,8 +105,10 @@ export function useMidiInput(): MidiInput {
   }, []);
 
   const unbind = useCallback(() => {
-    if (boundRef.current) boundRef.current.onmidimessage = null;
+    if (!boundRef.current) return;
+    boundRef.current.onmidimessage = null;
     boundRef.current = null;
+    letGo();
   }, []);
 
   const bind = useCallback(

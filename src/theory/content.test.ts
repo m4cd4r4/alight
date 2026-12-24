@@ -30,8 +30,8 @@ test("the five pages, in reading order", () => {
   );
 });
 
-test("43 sections across the five pages", () => {
-  assert.equal(allSections.length, 43);
+test("44 sections across the five pages", () => {
+  assert.equal(allSections.length, 44);
 });
 
 test("section ids are unique and of the form <page>.<section>", () => {

@@ -18,6 +18,8 @@ export const FREE_PLAY_COPY = {
   connecting: "Connecting",
   noKeyboard: "No keyboard found. Plug one in and try again.",
   blocked: "MIDI was blocked. Allow it in the site settings.",
+  /** How long a note goes on: the choices are SUSTAIN_OPTIONS (src/audio/sustain.ts). */
+  sustain: "Sustain",
   /** Accessible names for the three pictures. */
   keysLabel: "Piano keys",
   staffLabel: "The notes you are playing, on a staff",

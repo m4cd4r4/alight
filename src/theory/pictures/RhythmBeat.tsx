@@ -9,6 +9,7 @@ import { click } from "../../audio/engine.ts";
 import { PauseIcon, PlayIcon } from "../../v2/icons.tsx";
 import { drawBeats } from "../kit/beats-draw.tsx";
 import { Canvas } from "../kit/Canvas.tsx";
+import { takeTurn } from "./turns.ts";
 
 const BPM = 100;
 const BEAT_MS = 60000 / BPM;
@@ -32,6 +33,7 @@ export function RhythmBeat({ alt }: { alt: string }) {
   useEffect(() => stop, [stop]);
 
   const start = () => {
+    takeTurn(stop);
     unlock();
     let n = 0;
     const beat = () => {

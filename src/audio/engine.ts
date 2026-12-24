@@ -12,6 +12,7 @@
 import type { SplendidGrandPiano, Soundfont } from "smplr";
 import { getGraph, hasGraph, setVolume, unlock } from "./context.ts";
 import { DEFAULT_INSTRUMENT, GRAND_NOTES_TO_LOAD, INSTRUMENTS, STRIKE_VELOCITY, type InstrumentId } from "./instruments.ts";
+import { createHeldKeys, readSustain, saveSustain, type Sustain } from "./sustain.ts";
 
 const { chord: CHORD_VELOCITY, melody: MELODY_VELOCITY, note: NOTE_VELOCITY } = STRIKE_VELOCITY;
 
@@ -167,8 +168,8 @@ export interface PlayNoteOptions {
   duration?: number;
 }
 
-/** Strike a single note, ringing alongside anything already sounding (a real
- *  piano). Used for figure melody notes and for keys the user taps. */
+/** Strike a single note the app plays, ringing alongside anything already sounding.
+ *  Keys a person plays go through `keys` below. */
 export function playNote(note: string, opts?: PlayNoteOptions): void {
   const inst = loaded.get(current);
   if (!inst) return;
@@ -176,6 +177,42 @@ export function playNote(note: string, opts?: PlayNoteOptions): void {
   const t = opts?.time ?? getGraph().ctx.currentTime + LOOKAHEAD;
   inst.start({ note, velocity: opts?.melody ? MELODY_VELOCITY : NOTE_VELOCITY, time: t, duration: opts?.duration });
 }
+
+let sustain: Sustain | null = null;
+export function getSustain(): Sustain {
+  return (sustain ??= readSustain());
+}
+export function setSustain(value: Sustain): void {
+  sustain = value;
+  saveSustain(value);
+}
+
+let strikes = 0;
+/** The keys a person plays, on any input: each note lasts as the sustain setting says. */
+export const keys = createHeldKeys(
+  {
+    now: () => (hasGraph() ? getGraph().ctx.currentTime : 0),
+    strike: (note, duration) => {
+      const inst = loaded.get(current);
+      if (!inst) return null;
+      unlock();
+      const time = getGraph().ctx.currentTime + LOOKAHEAD;
+      // Stopping a voice stops all that share its stopId, by default the note, so
+      // without its own a key let go would also cut the same note in the app's tune.
+      const stopId = `key-${++strikes}`;
+      const stop = inst.start({ note, stopId, velocity: NOTE_VELOCITY, time, duration });
+      return (at) => {
+        try {
+          // Never before its own onset.
+          stop(Math.max(at, time + LOOKAHEAD));
+        } catch {
+          /* already ended */
+        }
+      };
+    },
+  },
+  getSustain,
+);
 
 /**
  * A short synthesised metronome click - zero asset - scheduled dry through the
@@ -212,6 +249,7 @@ export function stopAll(): void {
     /* nothing playing */
   }
   activeVoices = [];
+  keys.clear();
 }
 
 export { setVolume };

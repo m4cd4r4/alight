@@ -7,15 +7,19 @@ import { useCallback, useEffect, useState } from "react";
 import { unlock } from "./context.ts";
 import {
   click,
+  getSustain,
   isReady,
+  keys,
   playChord,
   playNote,
   setInstrument as engineSetInstrument,
+  setSustain as engineSetSustain,
   setVolume,
   stopAll,
   type PlayNoteOptions,
 } from "./engine.ts";
 import { DEFAULT_INSTRUMENT, INSTRUMENTS, type InstrumentId } from "./instruments.ts";
+import type { HeldKeys, Sustain } from "./sustain.ts";
 
 const STORE_KEY = "alight:instrument";
 
@@ -44,6 +48,8 @@ export interface Piano {
   playChord: (notes: string[], opts?: { manual?: boolean }) => void;
   /** Strike a single note (rings alongside); `melody` softens it, `time` and `duration` schedule it. */
   playNote: (note: string, opts?: PlayNoteOptions) => void;
+  /** The keys a person plays: press and release, so a note can stop with its key. */
+  keys: HeldKeys;
   /** A metronome / count-in click; `accent` marks the downbeat, `time` an absolute ctx time. */
   click: (accent?: boolean, time?: number) => void;
   /** Create + resume the AudioContext without loading samples - for the metronome / count-in when Sound is off. */
@@ -127,6 +133,7 @@ export function usePiano(use: "grand" | "chosen" = "grand"): Piano {
     loadError,
     playChord,
     playNote,
+    keys,
     click,
     arm: unlock,
     setVolume,
@@ -134,4 +141,14 @@ export function usePiano(use: "grand" | "chosen" = "grand"): Piano {
     setInstrument,
     loadingInstrument,
   };
+}
+
+/** How long the notes a person plays go on: one setting for the whole app, kept in the browser. */
+export function useSustain(): [Sustain, (value: Sustain) => void] {
+  const [value, setValue] = useState(getSustain);
+  const set = useCallback((next: Sustain) => {
+    engineSetSustain(next);
+    setValue(next);
+  }, []);
+  return [value, set];
 }

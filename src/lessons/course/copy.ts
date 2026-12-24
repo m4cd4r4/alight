@@ -14,20 +14,23 @@ export const COPY = {
   startLesson: "Start",
   carryOn: "Carry on",
   next: "Next",
-  open: "Open",
   notReady: "Not ready yet",
   lastTime: "Last time:",
   fromMemory: "Play it from memory",
   age: "Age of the learner",
   under8: "Under 8",
   over8: "8 and over",
-  ageLine: "Changes when help comes back and when to stop. Same lessons.",
+  ageLine: "The lessons are the same. Under 8 gives help sooner and suggests a break sooner.",
   reading: "Who reads the instructions",
   readToMe: "Read to me",
   illRead: "I'll read",
   helper: "For the person helping:",
   wake: "Click the page once to turn the sound on.",
   parts: "Parts of this lesson",
+  here: "You are here",
+  close: "Close",
+  theory: "Theory",
+  usedIn: "Play it in",
   play: "Play",
   stop: "Stop",
   start: "Start",
@@ -39,12 +42,12 @@ export const COPY = {
   turn: "Turn your phone sideways for wider keys.",
   turnForBar: "Turn your phone sideways to see the next bar.",
   whole: "Play all of it",
+  /** Marks the line above the keys that says what to do. */
+  now: "Now",
+  hearFirst: "Listen to it first.",
   earFirst: "Press Play to hear the first bar.",
   yourTurn: "Your turn. Play it back.",
-  freeKeys: "Or press any black key to start.",
-  freePlaying: "Play any black keys.",
   freeDone: "That was your own tune. Play another, or finish.",
-  freeSilent: "Alight heard no notes. Press any black key.",
   speed: "Speed",
   speeds: { slow: "Slow", steady: "Steady", quick: "Quick" },
   loading: "Loading the piano sound.",
@@ -65,10 +68,9 @@ export const COPY = {
   noCableOn: "You check your own playing.",
   noCableChords: "Alight cannot hear chords, so you check your own playing.",
   iPlayed: "I played it",
-  micBeat: "Four clicks, then Alight listens. Follow the picture.",
-  micBacking: "Alight plays along here, so it does not check you.",
-  micLow: "Alight does not check low notes with the beat. Follow the clicks.",
-  selfBeat: "Stay with the clicks. You check your own playing.",
+  micBacking: "Press Start. Alight plays along here, so it does not check you.",
+  micLow: "Press Start and follow the clicks. Alight does not check low notes here.",
+  selfBeat: "Press Start and stay with the clicks. You check your own playing.",
   notChecked: "That is all of it. Play it again, or go on.",
   notCheckedShort: "Play that again, or play all of it.",
   freeOn: "Play another tune, or finish.",
@@ -96,15 +98,33 @@ export const nextPart = (label: string) => `Next: ${label}`;
 export const practiseBar = (bar: number) => `Practise bar ${bar + 1}`;
 /** Self-check: the bar to play before pressing "I played it". */
 export const playBar = (bar: number) => `Play bar ${bar + 1} on your piano.`;
-export const barAlone = (bar: number) => `Bar ${bar + 1} on its own. Press Start and count four clicks.`;
+/** The count-in in words: four clicks, or a bar of three counted twice (countInOf in timing.ts). */
+const countIn = (barLen: number) => (barLen === 3 ? "count 1, 2, 3 twice" : "count four clicks");
+export const barAlone = (bar: number, barLen = 4) => `Bar ${bar + 1} on its own. Press Start and ${countIn(barLen)}.`;
+export const micBeat = (barLen = 4) => `Press Start. After ${barLen === 3 ? "six" : "four"} clicks, Alight listens.`;
+/** A tune of the learner's own, on the black keys or the white ones. */
+export const freeCopy = (colour: "black" | "white") => ({
+  keys: `Press Start, or any ${colour} key.`,
+  playing: `Play any ${colour} keys.`,
+  silent: `Alight heard no notes. Press any ${colour} key.`,
+});
 /** Starting from the keys, so hands can stay on them. */
-export const orPress = (target: Target) => `Or press ${letterOf(target.notes[0])} to start.`;
+export const orPress = (target: Target) => `Press Start, or play ${letterOf(target.notes[0])}.`;
 /** What the first key does next, from a MIDI keyboard. */
 export const pressTo = (midi: number, what: string) => `Press ${letterOf(midi)} to ${what}.`;
 export const otherLesson = (title: string) => `Go to ${title}`;
 
-/** A pressed key as the lessons name it. Sharps are not taught yet, so a black key has no letter. */
-const pressedName = (midi: number): string => (isBlack(midi) ? "a black key" : letterOf(midi));
+/** What to play when naming it would give it away: there is no light. */
+export const playUnlit = (target: Target, first: boolean): string => {
+  const which = first ? "first" : "next";
+  if (target.notes.length === 1) return `Play the ${which} note.`;
+  return target.chord && !isMixed(target) && !target.bass ? `Play the ${which} chord.` : `Play the ${which} notes together.`;
+};
+export const lessonIn = (n: number, title: string) => `Lesson ${n}: ${title}`;
+export const moreOn = (title: string) => `More in Theory: ${title}`;
+
+/** A pressed key as the lessons name it. Until sharps are taught (`sharps`), a black key has no letter. */
+const pressedName = (midi: number, sharps: boolean): string => (isBlack(midi) && !sharps ? "a black key" : letterOf(midi));
 
 /** "C", "C and E", "C, E and G". */
 export function namesOf(midis: readonly number[], name: (midi: number) => string = letterOf): string {
@@ -141,21 +161,21 @@ export const keepDown = (from: Target, midis: readonly number[]): string => {
   return `Keep ${what} down while you play.`;
 };
 
-export const lookFor = (pressed: number, target: Target): string => `That was ${pressedName(pressed)}. Look for ${namesIn(target, target.notes)}.`;
+export const lookFor = (pressed: number, target: Target, sharps = false): string => `That was ${pressedName(pressed, sharps)}. Look for ${namesIn(target, target.notes)}.`;
 
 /** A miss where the target has its own words, or is played by ear: the name of the note would give it away. */
-export const thatWasThen = (pressed: number, then: string): string => `That was ${pressedName(pressed)}. ${then}`;
+export const thatWasThen = (pressed: number, then: string, sharps = false): string => `That was ${pressedName(pressed, sharps)}. ${then}`;
 export const sameKey = (pressed: number): string => `That is the same ${letterOf(pressed)}. Find another one.`;
-export const goHigher = (pressed: number, target: Target): string => thatWasThen(pressed, target.notes[0] > pressed ? "Go higher." : "Go lower.");
+export const goHigher = (pressed: number, target: Target, sharps = false): string => thatWasThen(pressed, target.notes[0] > pressed ? "Go higher." : "Go lower.", sharps);
 
 /** The right letter in another octave. */
-export function otherOctave(pressed: number, target: Target): string {
+export function otherOctave(pressed: number, target: Target, sharps = false): string {
   const same = target.notes.filter((n) => (n - pressed) % 12 === 0).sort((a, b) => Math.abs(a - pressed) - Math.abs(b - pressed));
   const want = same[0] ?? target.notes[0];
   const octaves = Math.abs(want - pressed) / 12;
   const far = octaves === 1 ? "one octave" : `${octaves} octaves`;
   const above = pressed > want;
-  return `That is ${isBlack(pressed) ? "" : `${letterOf(pressed)}, `}${far} too ${above ? "high" : "low"}. Move ${above ? "down" : "up"}.`;
+  return `That is ${isBlack(pressed) && !sharps ? "" : `${letterOf(pressed)}, `}${far} too ${above ? "high" : "low"}. Move ${above ? "down" : "up"}.`;
 }
 
 /**

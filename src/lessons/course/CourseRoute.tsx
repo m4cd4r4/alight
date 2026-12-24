@@ -1,7 +1,7 @@
 // /lessons and /lessons/<id>: the course home and one lesson, framed like a
 // Theory page.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { noteName } from "../../hero/keys.ts";
 import { MIC_COPY } from "../../mic/copy.ts";
 import { SINGLE_NOTE } from "../../mic/match.ts";
@@ -9,20 +9,22 @@ import { useMicInput } from "../../mic/useMicInput.ts";
 import { useMidiConnect } from "../../midi/useMidiConnect.ts";
 import { navigate } from "../../router.ts";
 import "../../styles/lessons-course.css";
-import { theoryPath } from "../../theory/content/index.ts";
 import { TheoryInputProvider } from "../../theory/kit/TheoryInput.tsx";
 import { TheoryShell } from "../../theory/TheoryShell.tsx";
 import { CourseHome, ReadingSwitch } from "./CourseHome.tsx";
-import { LESSONS, findLesson } from "./content.ts";
-import { COPY, HELPER, otherLesson, partOf, playedFor } from "./copy.ts";
+import { LESSONS, findLesson, forAge } from "./content.ts";
+import { COPY, HELPER, lessonOf, otherLesson, partOf, playedFor } from "./copy.ts";
 import { keysShown } from "./keys-shown.ts";
+import { LessonListPanel, TheoryPanel } from "./panels.tsx";
+import { MAP_LESSONS } from "./map.ts";
 import { PartView, type Ear } from "./PartView.tsx";
 import { HOME, lessonIdIn, movedTo, pathOf } from "./address.ts";
 import { Link } from "./paths.tsx";
 import { STOP_AFTER, dayOf, nextLesson, sitting } from "./progress.ts";
 import { markDay, readPlace, readPlaces, readSettings, savePlace, saveSettings } from "./store.ts";
 import type { Lesson } from "./types.ts";
-import { canHear, missesForHelp } from "./walk.ts";
+import { SHARPS_FROM, canHear, missesForHelp } from "./walk.ts";
+import { usePageTitle } from "../../page-title.ts";
 
 export function CourseRoute({ path }: { path: string }) {
   const moved = movedTo(path, (id) => findLesson(id) !== undefined);
@@ -33,11 +35,9 @@ export function CourseRoute({ path }: { path: string }) {
   const lesson = findLesson(lessonIdIn(path));
   if (!lesson) return <CourseHome />;
   return (
-    <TheoryShell key={lesson.id} back={{ label: COPY.index, to: HOME }} focused>
-      <TheoryInputProvider>
-        <LessonPage lesson={lesson} />
-      </TheoryInputProvider>
-    </TheoryShell>
+    <TheoryInputProvider key={lesson.id}>
+      <LessonPage lesson={lesson} />
+    </TheoryInputProvider>
   );
 }
 
@@ -62,11 +62,13 @@ let noCable = false;
 const focusOnShow = (el: HTMLElement | null) => el?.focus({ preventScroll: true });
 
 function LessonPage({ lesson }: { lesson: Lesson }) {
+  usePageTitle(lesson.title);
   const { midi, view, connectClick } = useMidiConnect();
-  const { parts, song } = lesson;
+  const [settings, setSettings] = useState(readSettings);
+  const onward = lesson.song ? { to: `/song/${lesson.song.slug}`, label: lesson.song.label } : lesson.onward;
+  const parts = useMemo(() => forAge(lesson, settings.age).parts, [lesson, settings.age]);
   const [keys] = useState(() => keysShown(lesson));
   const [start] = useState(() => readPlace(lesson.id));
-  const [settings, setSettings] = useState(readSettings);
   const [n, setN] = useState(Math.min(start.part, parts.length - 1));
   /** The saved bar counts only for the part it was saved in, on arrival. */
   const [resume, setResume] = useState({ pass: start.pass, at: start.at });
@@ -76,6 +78,8 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
   /** A stop to suggest, shown with the next part or at the end. */
   const [stopNote, setStopNote] = useState<string | null>(null);
   const [after, setAfter] = useState<Lesson | null>(null);
+  const [open, setOpen] = useState<"lessons" | "theory" | null>(null);
+  const close = useCallback(() => setOpen(null), []);
   const saved = useRef({ done: start.done, able: start.able, when: start.when });
   const moved = useRef(false);
   /** A part was played on the beat, for a last part that nothing could check. */
@@ -153,134 +157,150 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
   const part = parts[n];
   const helper = settings.age === "under8" && !finished ? HELPER[part.id] : undefined;
   const earLine = ear.mode === "mic" ? MIC_COPY.lessonOn : ear.mode === "self" && !finished ? (hears ? COPY.noCableOn : COPY.noCableChords) : null;
+  /** Where this lesson is in the course. It opens the lesson list. */
+  const place = (
+    <button type="button" className="lt-map" aria-haspopup="dialog" onClick={() => setOpen("lessons")}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" focusable="false">
+        <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+      </svg>
+      {lessonOf(lesson.n, MAP_LESSONS.length)}
+    </button>
+  );
   return (
-    <article className="lt-lesson">
-      <header>
-        <h1 className="th-h1 lt-h1">{lesson.title}</h1>
-        <p className="th-lead lt-lead">{lesson.lead}</p>
-        <nav aria-label={COPY.parts}>
-          <ol className="lt-parts">
-            {parts.map((p, i) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  className="lt-step"
-                  data-past={finished || i < n || undefined}
-                  aria-current={!finished && i === n ? "step" : undefined}
-                  aria-label={`${partOf(i + 1, parts.length)}: ${p.label}`}
-                  onClick={() => jump(i)}
-                >
-                  <span className="lt-step-bar" />
-                  <span className="lt-step-label">{p.label}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </header>
+    <TheoryShell back={{ label: COPY.index, to: HOME }} aside={place} focused>
+      <article className="lt-lesson">
+        <header>
+          <h1 className="th-h1 lt-h1">{lesson.title}</h1>
+          <p className="th-lead lt-lead">{lesson.lead}</p>
+          <nav aria-label={COPY.parts}>
+            <ol className="lt-parts">
+              {parts.map((p, i) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    className="lt-step"
+                    data-past={finished || i < n || undefined}
+                    aria-current={!finished && i === n ? "step" : undefined}
+                    aria-label={`${partOf(i + 1, parts.length)}: ${p.label}`}
+                    onClick={() => jump(i)}
+                  >
+                    <span className="lt-step-bar" />
+                    <span className="lt-step-label">{p.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </header>
 
-      {finished ? (
-        <section className="lt-done" aria-labelledby="lt-done-h">
-          <h2 className="th-h2 lt-ability" id="lt-done-h" ref={focusOnShow} tabIndex={-1}>
-            {able ? lesson.ability : COPY.end}
-          </h2>
-          {stopNote ? <p className="th-text">{stopNote}</p> : null}
-          <div className="lt-controls">
-            {song ? (
-              <Link className="lt-btn is-primary" to={`/song/${song.slug}`}>
-                {song.label}
+        {finished ? (
+          <section className="lt-done" aria-labelledby="lt-done-h">
+            <h2 className="th-h2 lt-ability" id="lt-done-h" ref={focusOnShow} tabIndex={-1}>
+              {able ? lesson.ability : COPY.end}
+            </h2>
+            {stopNote ? <p className="th-text">{stopNote}</p> : null}
+            <div className="lt-controls">
+              {onward ? (
+                <Link className="lt-btn is-primary" to={onward.to}>
+                  {onward.label}
+                </Link>
+              ) : null}
+              <Link className={onward ? "lt-btn" : "lt-btn is-primary"} to={after ? pathOf(after.id) : HOME}>
+                {after ? otherLesson(after.title) : COPY.allLessons}
               </Link>
-            ) : null}
-            <Link className={song ? "lt-btn" : "lt-btn is-primary"} to={after ? pathOf(after.id) : HOME}>
-              {after ? otherLesson(after.title) : COPY.allLessons}
-            </Link>
-            <button type="button" className="lt-btn" onClick={() => jump(parts.length - 1)}>
-              {COPY.playAgain}
-            </button>
-          </div>
-        </section>
-      ) : (
-        <PartView
-          key={part.id}
-          lessonId={lesson.id}
-          part={part}
-          keys={keys}
-          pass={resume.pass}
-          at={resume.at}
-          next={parts[n + 1] ?? null}
-          midi={midi}
-          ear={ear}
-          focus={moved.current}
-          helpAfter={missesForHelp(settings.age)}
-          aloud={settings.reading === "aloud"}
-          note={stopNote}
-          onPlace={onPlace}
-          onNext={onNext}
-        />
-      )}
+              <button type="button" className="lt-btn" onClick={() => jump(parts.length - 1)}>
+                {COPY.playAgain}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <PartView
+            key={part.id}
+            lessonId={lesson.id}
+            part={part}
+            keys={keys}
+            sharps={lesson.n >= SHARPS_FROM}
+            pass={resume.pass}
+            at={resume.at}
+            next={parts[n + 1] ?? null}
+            midi={midi}
+            ear={ear}
+            focus={moved.current}
+            helpAfter={missesForHelp(settings.age)}
+            aloud={settings.reading === "aloud"}
+            paused={open !== null}
+            silent={open === "theory"}
+            note={stopNote}
+            onPlace={onPlace}
+            onNext={onNext}
+          />
+        )}
 
-      <footer className="lt-foot">
-        {helper ? (
-          <p className="lt-ways lt-helper">
-            <strong>{COPY.helper}</strong> {helper}
-          </p>
-        ) : null}
-        <Link className="lt-link" to={theoryPath(lesson.theory.section)}>
-          {lesson.theory.label}
-        </Link>
-        {connected || earLine ? <p className="lt-ways">{connected ? COPY.connected : earLine}</p> : <p className="lt-ways lt-hint">{lesson.keysHint}</p>}
-        {view.showButton ? (
-          <button type="button" className="v2-hero-midi lt-connect" onClick={connectClick} disabled={view.busy}>
-            {view.busy ? COPY.connecting : COPY.connect}
+        <footer className="lt-foot">
+          {helper ? (
+            <p className="lt-ways lt-helper">
+              <strong>{COPY.helper}</strong> {helper}
+            </p>
+          ) : null}
+          <button type="button" className="lt-link" aria-haspopup="dialog" onClick={() => setOpen("theory")}>
+            {lesson.theory.label}
           </button>
-        ) : null}
-        {!connected && !alone && (micOn || !finished) ? (
-          <button
-            type="button"
-            className="v2-hero-midi lt-connect"
-            onClick={() => {
-              if (micOn) micOff();
-              else {
-                noCable = true;
-                setSelfCheck(true);
-                mic.connect();
-              }
+          {connected || earLine ? <p className="lt-ways">{connected ? COPY.connected : earLine}</p> : <p className="lt-ways lt-hint">{lesson.keysHint}</p>}
+          {view.showButton ? (
+            <button type="button" className="v2-hero-midi lt-connect" onClick={connectClick} disabled={view.busy}>
+              {view.busy ? COPY.connecting : COPY.connect}
+            </button>
+          ) : null}
+          {!connected && !alone && (micOn || !finished) ? (
+            <button
+              type="button"
+              className="v2-hero-midi lt-connect"
+              onClick={() => {
+                if (micOn) micOff();
+                else {
+                  noCable = true;
+                  setSelfCheck(true);
+                  mic.connect();
+                }
+              }}
+            >
+              {micOn ? MIC_COPY.lessonStop : MIC_COPY.lessonConnect}
+            </button>
+          ) : null}
+          {!connected && alone && !finished ? (
+            <button
+              type="button"
+              className="v2-hero-midi lt-connect"
+              onClick={() => {
+                noCable = !selfCheck;
+                setSelfCheck(noCable);
+              }}
+            >
+              {selfCheck ? COPY.noCableOff : COPY.noCable}
+            </button>
+          ) : null}
+          {micStatus === "denied" ? (
+            <p className="lt-ways" role="status">
+              {MIC_COPY.denied}
+            </p>
+          ) : null}
+          {view.note ? (
+            <p className="lt-ways" role="status">
+              {view.note === "blocked" ? COPY.blocked : COPY.noKeyboard}
+            </p>
+          ) : null}
+          <ReadingSwitch
+            value={settings.reading}
+            onChange={(reading) => {
+              const s = { ...settings, reading };
+              saveSettings(s);
+              setSettings(s);
             }}
-          >
-            {micOn ? MIC_COPY.lessonStop : MIC_COPY.lessonConnect}
-          </button>
-        ) : null}
-        {!connected && alone && !finished ? (
-          <button
-            type="button"
-            className="v2-hero-midi lt-connect"
-            onClick={() => {
-              noCable = !selfCheck;
-              setSelfCheck(noCable);
-            }}
-          >
-            {selfCheck ? COPY.noCableOff : COPY.noCable}
-          </button>
-        ) : null}
-        {micStatus === "denied" ? (
-          <p className="lt-ways" role="status">
-            {MIC_COPY.denied}
-          </p>
-        ) : null}
-        {view.note ? (
-          <p className="lt-ways" role="status">
-            {view.note === "blocked" ? COPY.blocked : COPY.noKeyboard}
-          </p>
-        ) : null}
-        <ReadingSwitch
-          value={settings.reading}
-          onChange={(reading) => {
-            const s = { ...settings, reading };
-            saveSettings(s);
-            setSettings(s);
-          }}
-        />
-      </footer>
-    </article>
+          />
+        </footer>
+        {open === "lessons" ? <LessonListPanel here={lesson.id} onClose={close} /> : null}
+        {open === "theory" ? <TheoryPanel section={lesson.theory.section} midi={midi} onClose={close} /> : null}
+      </article>
+    </TheoryShell>
   );
 }

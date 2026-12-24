@@ -354,7 +354,7 @@ export const STAGE_4: readonly Lesson[] = [
     keysHint: "On a computer keyboard, hold Z, V or B for the low note.",
     ability: "You can play a song from its chord names.",
     theory: { section: "chords.two-hands", label: "Chords with two hands, in Theory" },
-    song: { slug: "jingle-bells", label: "Play Jingle Bells in Songs" },
+    song: { slug: "jingle-bells-chords", label: "Play Jingle Bells in Songs" },
     parts: [
       {
         id: "hear",

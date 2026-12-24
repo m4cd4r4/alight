@@ -37,9 +37,10 @@ export const CHORDS: TheoryPage = {
       id: "chords.names",
       heading: "Chord names",
       text: [
-        "A chord is named after the note it starts on.",
-        "Start on C and the chord is C.",
-        "Start on F and the chord is F.",
+        "Every chord is built up from one note.",
+        "The chord takes its name from that note.",
+        "Build from C and the chord is C.",
+        "Build from F and the chord is F.",
         "Play shows the name above the keys and above each bar.",
       ],
       more: "With Voicing set to Simple or Full, you may see names like G7. The extra number adds a note.",

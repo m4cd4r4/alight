@@ -1,23 +1,26 @@
 // Home: the glass-keys hero band (src/hero), then four doors - Lessons,
-// Theory, Songs, Free play - and, under them, a Continue pill
-// that reopens the song played last in one tap. Wordless enough for a child: big
-// drawn doors, one word each. Songs opens the song picker (/songs); Theory opens
+// Theory, Songs, Free play. Wordless enough for a child: big
+// drawn doors, one word each. Once there is progress, a Resume button stands in the band
+// in place of the headline, and each door carries a ring and a short count (progress.ts). Songs opens the song picker (/songs); Theory opens
 // the guide (/theory); Free play opens the no-song keyboard (/free-play). Routes
 // and labels live in doors-list.ts, strings in home-copy.ts, styles in v2-home.css.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark } from "../components/BrandMark.tsx";
 import { useLibrary } from "../data/library-async.ts";
 import { Hero } from "../hero/Hero.tsx";
+import { readPlaces } from "../lessons/course/store.ts";
 import type { Timeline } from "../music/timeline.ts";
 import type { Song } from "../music/types.ts";
 import { navigate } from "../router.ts";
+import { readTheory } from "../theory/read.ts";
 import { HOME_COPY } from "./home-copy.ts";
 import { DOORS_LIST } from "./doors-list.ts";
 import { AppShell } from "./AppShell.tsx";
-import { PlayIcon } from "./icons.tsx";
+import { doorProgress, resumeTarget, type DoorProgress } from "./progress.ts";
 import { readRecent, requestResume } from "./recent.ts";
 import { resumable } from "./resume.ts";
+import { usePageTitle } from "../page-title.ts";
 
 type LoadHandler = (song: Song, timeline?: Timeline | null) => void;
 
@@ -171,11 +174,46 @@ const DOOR_ART: Record<string, () => React.ReactElement> = {
 
 const DOORS = DOORS_LIST.map((door) => ({ ...door, Art: DOOR_ART[door.to] }));
 
+/** The door's arrow, inside a ring that fills with progress. */
+function DoorGo({ share }: { share: number | null | undefined }) {
+  return (
+    <span className="v2-door-go" aria-hidden="true">
+      {share == null ? null : (
+        <svg className="v2-door-ring" viewBox="0 0 100 100" focusable="false">
+          <circle cx="50" cy="50" r="46" />
+          {share > 0 ? <circle className="v2-door-ring-on" cx="50" cy="50" r="46" pathLength={100} strokeDasharray={`${Math.max(2, share * 100)} 100`} /> : null}
+        </svg>
+      )}
+      <Chevron />
+    </span>
+  );
+}
+
 export function Doors({ onLoad }: { onLoad: LoadHandler }) {
+  usePageTitle(null);
   // Read once per visit; the write happens on the way out (a song opens).
   const [recent] = useState(readRecent);
   const library = useLibrary(Boolean(recent.last?.libraryId));
-  const resume = resumable(recent, library);
+  const song = resumable(recent, library);
+  // A library song is known by name before the library has loaded.
+  const waiting = song === null && library === null && Boolean(recent.last?.libraryId);
+  const [stored] = useState(() => ({ places: readPlaces(), theory: readTheory() }));
+  const all = { ...stored, song: song || waiting ? recent.last : null };
+  const progress: Readonly<Record<string, DoorProgress | null>> = doorProgress(all);
+  const target = resumeTarget(all);
+
+  const playSong = () => {
+    if (!song) return;
+    const [s, timeline] = song.play();
+    requestResume();
+    onLoad(s, timeline);
+  };
+  // Resume pressed before the library was ready: play as soon as it is.
+  const [wanted, setWanted] = useState(false);
+  useEffect(() => {
+    if (wanted && song) playSong();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, song !== null]);
 
   return (
     <AppShell>
@@ -187,7 +225,14 @@ export function Doors({ onLoad }: { onLoad: LoadHandler }) {
         </span>
       </header>
 
-      <Hero />
+      <Hero
+        resume={
+          target && {
+            label: target.label,
+            onResume: () => (target.kind === "page" ? navigate(target.to) : song ? playSong() : setWanted(true)),
+          }
+        }
+      />
 
       <nav className="v2-doors" aria-label={HOME_COPY.doorsLabel}>
         {DOORS.map(({ to, label, Art }) => (
@@ -196,38 +241,15 @@ export function Doors({ onLoad }: { onLoad: LoadHandler }) {
               <Art />
             </span>
             <span className="v2-door-foot">
-              <span className="v2-door-name">{label}</span>
-              <span className="v2-door-go" aria-hidden="true">
-                <Chevron />
+              <span className="v2-door-words">
+                <span className="v2-door-name">{label}</span>
+                {progress[to] ? <span className="v2-door-count">{progress[to]?.text}</span> : null}
               </span>
+              <DoorGo share={progress[to]?.share} />
             </span>
           </a>
         ))}
       </nav>
-
-      {resume ? (
-        <button
-          type="button"
-          className="v2-doors-continue"
-          aria-label={`${HOME_COPY.continue}: ${resume.title}`}
-          onClick={() => {
-            const [song, timeline] = resume.play();
-            requestResume();
-            onLoad(song, timeline);
-          }}
-        >
-          <span className="v2-doors-continue-play" aria-hidden="true">
-            <PlayIcon size={22} />
-          </span>
-          <span className="v2-doors-continue-text">
-            <span className="v2-doors-continue-title">{resume.title}</span>
-            <span className="v2-doors-continue-sub">
-              {resume.artist}
-              {resume.progress ? ` · ${resume.progress}` : ""}
-            </span>
-          </span>
-        </button>
-      ) : null}
 
       <footer className="v2-doors-foot">
         <a className="v2-source-link" href={HOME_COPY.sourceUrl} target="_blank" rel="noopener noreferrer">

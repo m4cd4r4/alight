@@ -152,7 +152,7 @@ export function Keys({
   const press = useCallback((midi: number, source: string) => {
     heldRef.current = { ...heldRef.current, [source]: midi };
     setHeld(heldRef.current);
-    live.current.input?.play(midi);
+    live.current.input?.press(midi, source);
     live.current.onPress?.(midi);
   }, []);
   const release = useCallback((source: string) => {
@@ -162,6 +162,7 @@ export function Keys({
     delete next[source];
     heldRef.current = next;
     setHeld(next);
+    live.current.input?.release(midi, source);
     live.current.onRelease?.(midi);
   }, []);
 

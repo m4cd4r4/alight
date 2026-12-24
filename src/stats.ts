@@ -53,10 +53,11 @@ export interface Visit {
   [key: string]: unknown;
 }
 
-/** What is really sent: page opens only, with both addresses cut down to a section. */
+/** What is really sent: page opens only, with both addresses cut down to a section, and no title, which can name a song. */
 export function trimVisit(type: string, visit: Visit, origin: string): Visit | null {
   if (type !== "event" || visit.name) return null;
-  return { ...visit, url: sectionOf(visit.url ?? "", origin), referrer: sectionOf(visit.referrer ?? "", origin) };
+  const { title: _title, ...rest } = visit;
+  return { ...rest, url: sectionOf(visit.url ?? "", origin), referrer: sectionOf(visit.referrer ?? "", origin) };
 }
 
 /** Add the counting script to the page, if this build has one. */

@@ -1,12 +1,15 @@
 // Every lesson that is ready, in order. Lessons 1 and 3 to 7 are in
 // stages-1-3.ts, the chords in stage-4.ts,
-// the left hand in stage-5.ts, both hands in stage-6.ts, and lesson 2 here. Words follow docs/theory/STYLE.md.
+// the left hand in stage-5.ts, both hands in stage-6.ts, new chords and places
+// in stage-7.ts, and lesson 2 here. Words follow docs/theory/STYLE.md.
 
 import { STAGE_4 } from "./stage-4.ts";
 import { STAGE_5 } from "./stage-5.ts";
 import { STAGE_6 } from "./stage-6.ts";
+import { STAGE_7 } from "./stage-7.ts";
 import { STAGES_1_TO_3 } from "./stages-1-3.ts";
 import { BUNS_CHORDS, C4, D4, E4, HOT_CROSS_BUNS, line } from "./tunes.ts";
+import type { Age } from "./store.ts";
 import type { Lesson } from "./types.ts";
 
 const BUNS = {
@@ -101,6 +104,10 @@ const STAGE_1_TUNE: readonly Lesson[] = [
   },
 ];
 
-export const LESSONS: readonly Lesson[] = [...STAGES_1_TO_3, ...STAGE_1_TUNE, ...STAGE_4, ...STAGE_5, ...STAGE_6].sort((a, b) => a.n - b.n);
+export const LESSONS: readonly Lesson[] = [...STAGES_1_TO_3, ...STAGE_1_TUNE, ...STAGE_4, ...STAGE_5, ...STAGE_6, ...STAGE_7].sort((a, b) => a.n - b.n);
 
 export const findLesson = (id: string | undefined): Lesson | undefined => LESSONS.find((l) => l.id === id);
+
+/** The lesson as this learner gets it: under 8, some parts have extra steps. The songs, the order and the words stay the same. */
+export const forAge = (lesson: Lesson, age: Age): Lesson =>
+  age === "under8" ? { ...lesson, parts: lesson.parts.map((p) => (p.kind === "pace" && p.under8 ? { ...p, ...p.under8 } : p)) } : lesson;

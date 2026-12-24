@@ -103,10 +103,10 @@ test("parse never throws and keeps only well-formed parts", () => {
 
 test("recordLoad: a library song is only last played, a lookup also joins the list", () => {
   const store = fakeStore();
-  recordLoad(song("Amazing Grace"), null, "amazing-grace", store);
+  recordLoad(song("Amazing Grace"), null, "amazing-grace", store, 7);
   let s = readRecent(store);
   assert.equal(s.songs.length, 0);
-  assert.deepEqual(s.last, { title: "Amazing Grace", artist: "Someone", libraryId: "amazing-grace" });
+  assert.deepEqual(s.last, { title: "Amazing Grace", artist: "Someone", libraryId: "amazing-grace", when: 7 });
 
   recordLoad(song("Wild Horses", "The Rolling Stones"), timeline, null, store);
   s = readRecent(store);

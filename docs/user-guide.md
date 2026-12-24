@@ -42,7 +42,7 @@ need the full app behind them to work (see [If something does not work](#if-some
 
 Home is the front door. It has a row of glass piano keys, and under it four doors: **Lessons**, **Theory**, **Songs** and **Free play**.
 
-![Home: the glass piano keys, the four doors and the Continue pill](img/home.jpg)
+![Home: the glass piano keys, the Resume button and the four doors](img/home.jpg)
 
 From the top:
 
@@ -51,16 +51,18 @@ From the top:
   pick a door." They are frosted glass, teal on the left and amber on the right. Press a key with the mouse or a finger, or use
   the computer keyboard: the bottom row of letters (Z, X, C and on) plays the lower octave and the top row (Q, W, E and on)
   plays the octave above. A MIDI keyboard plays them too: press **Connect keyboard** under the headline (it shows in browsers that support MIDI),
-  allow MIDI when the browser asks, and the line changes to "Keyboard connected. Play!". A wide
+  and allow MIDI when the browser asks. When it connects, the line fades and the keys tip towards you. A wide
   screen shows two octaves (C3 to C5) and a phone shows one (C4 to C5). A note past either end of the keys on screen
-  sounds at its real pitch and lights the same note in the nearest octave shown. If the browser cannot draw the 3D keys, a flat drawing of the same keys
-  takes their place and plays the same way.
+  sounds at its real pitch and lights the same note in the nearest octave shown. If the browser cannot draw the 3D keys, pictures of the same keys
+  take their place and play the same way.
 - **The four doors** are big cards, each with a drawing and a short name. **Lessons** opens [the course](#lessons).
   **Theory** opens [the Theory guide](#theory). **Songs** opens [the song picker](#the-song-picker). **Free play** opens
   [Free play](#free-play).
-- **The Continue pill** sits under the doors once you have played a song. It has a round play button, the song's title and,
-  under it, the artist and how far you got, for example "Traditional · Chord 5 of 9". Press it to carry on from that
-  chord.
+- **Resume** takes the headline's place once you have started something. Under the word is where it goes: the lesson, Theory
+  section or song you used last, for example "Lesson 3: Au Clair de la Lune". A finished lesson takes you to the next one.
+- **The ring round a door's arrow** fills as you go, with a short count under the name. **Lessons** counts the lessons you have
+  finished and the parts of one you are in. **Theory** counts the sections you have read: a section counts once its text has been
+  on screen for a few seconds. **Songs** shows how far you got in the song you played last. **Free play** has no ring.
 - **The Source code link** sits at the foot of Home and opens Alight's public repository on GitHub in a new tab.
 
 On a phone the doors stack as rows, each with its drawing on the left.
@@ -82,7 +84,7 @@ From the top:
 - **Bring a song** is a small link under the search. It opens [Find a song](#find-a-song).
 - **Continue** shows the song you played last and how far you got, for example "Chord 5 of 9". Press the card to carry on
   from that chord.
-- **Lessons** shows the lesson you are up to, for example "Lesson 3 of 18", and its name. Press it to open it.
+- **Lessons** shows the lesson you are up to, for example "Lesson 3 of 24", and its name. Press it to open it.
 - **Your songs** is a row of the songs you looked up, brought in or pasted before, newest first. It shows four;
   Alight remembers eight.
 - **The song shelves**: **Tunes you already know**, **Just for kids**, **Popular in games & film**, then the rest of the
@@ -101,6 +103,8 @@ appear on a staff, and the chord gets a name. Open it from the **Free play** doo
 
 From the top:
 
+- **The Alight logo** goes Home. It hides while you play, here and in Theory and Lessons, and comes back when you move the
+  mouse, touch the screen away from the keys or press Tab.
 - **The heading** says Free play. Under it a line says "Play any notes. They light up, show on the staff, and get a name."
 - **The name** shows above the staff once you play: a chord such as **C**, **Am7** or **C/E**, with a plain line under it,
   such as "C major". Two notes show as a pair with their interval, one note shows as "One note", and a cluster of notes
@@ -120,6 +124,16 @@ Ways to play:
 - **The computer keys.** They play C3 to C5, the same notes as Home's glass keys on a wide screen: the bottom row of letters
   (Z, X, C and on) plays the lower octave and the top row (Q, W, E and on) plays the octave above.
 
+**Sustain**, under the keys, sets how long a note goes on after you let go:
+
+- **Like a piano** (the default): the note stops when you let go of the key. A sustain pedal on a MIDI keyboard holds the
+  notes until it comes up. A quick click or tap still sounds for a moment.
+- **Short**: the note goes on a little after you let go. The pedal holds it here too.
+- **Long**: every note rings until it dies away.
+
+It is one setting for the keys you play everywhere in Alight: Home, Lessons, Theory, Songs and Free play. It does not change
+what Alight plays by itself.
+
 When you let go of the keys, the last chord stays on screen, dimmed, with the words "Last played". Play again and it
 clears and starts over. Lifting your fingers one at a time keeps the whole chord shown. Nothing in Free play is marked
 right or wrong.
@@ -132,7 +146,7 @@ Press **Bring a song** (in the song picker, in the Play menu, or on the phone ta
 
 - **Free songs to learn** is the built-in library. It starts with **Tunes you already know**, then goes by genre:
   Children's, Classical, Folk & traditional, Carols and Hymns & spirituals. Each row shows the title, the artist and the
-  key; on a wide screen the list scrolls inside its box. Press a row to open the song in Play. The library has 102 songs, all public domain, free to play with no account.
+  key; on a wide screen the list scrolls inside its box. Press a row to open the song in Play. The library has 103 songs, all public domain, free to play with no account.
   Where each one comes from: [the library sources](library/SOURCES.md).
 - **Search YouTube** and **Play along with a recording** (full app) are described in
   [Bring a song from YouTube or a file](#bring-a-song-from-youtube-or-a-file).
@@ -179,9 +193,9 @@ from YouTube. A song you looked up is added to **Your songs** in the song picker
 ## Theory
 
 Theory is a short picture guide to reading and playing music. It has five pages. Open it from the **Theory** door on
-Home, from the book icon in Play, or from the link at the foot of a lesson.
+Home, from the book icon in Play, or from the link in a lesson's Theory panel.
 
-![Theory: a guide page with its title, the buttons for its sections and the first picture](img/theory.jpg)
+![Theory: a guide page with its title and a picture card for each section](img/theory.jpg)
 
 The Theory screen lists the five pages as cards, each with a title and one line:
 
@@ -195,16 +209,19 @@ The Theory screen lists the five pages as cards, each with a title and one line:
 
 Press a card to open its page. A page has:
 
-- **The title and one line**, then a row of buttons, one for each section. Press one to jump to that section.
+- **The title and one line**, then a picture card for each section. Press one to jump to that section.
 - **The sections**, one after another. Each has a heading, a picture, a few short sentences and often a **Try it** line.
-  Some have a **More** line that stays closed until you press it.
-- **The pictures** are playable where they show keys. Press a key to hear it, or use the computer keys. The computer keys
-  are the same as on Home. They play the keyboard you pressed last, or the first one in view.
-- **Next:** and the title of the next page, at the foot of a page, goes to that page. **All pages** goes back to the list. It
-  is also in the top bar.
+  Three dots at the end of a section open a little more about it. Press them again to close it.
+- **The pictures** are playable where they show keys. Press a key to hear it, or use the computer keys or a
+  connected MIDI keyboard. The computer keys are the same as on Home. They play the keyboard you pressed last, or the first
+  one in view. **Connect keyboard** is in the top bar on a wide screen until a MIDI keyboard is connected.
+- **Listen**, or a button with a tune's name, plays a picture on the Notes and rhythm page. Press it again to stop.
+- **Next:** and the title of the next page, at the foot of a page, goes to that page. The last
+  page has **Go to Lessons**. **All pages** goes back to the list. It is also in the top bar.
+- **Play it in** under a section names the lessons that use it. Press one to open it.
 
 The book icon in Play sits beside the More button and opens the list of pages. A lesson has a
-link at its foot that opens the section that goes with it.
+link at its foot that opens the section that goes with it, in a panel over the lesson.
 
 ## Play
 
@@ -238,7 +255,7 @@ To see every chord of the song at once, switch on **All chords** in the More pan
 
 ### The staff
 
-The staff sits above the keys and shows four bars of music, as in printed music. Each bar is one chord. The right hand is on
+The staff sits above the keys and shows four bars of music, as in printed music. Each bar holds one chord or more. The right hand is on
 the top staff and the left hand on the bottom staff. A triangle marks the right hand and a square marks the left hand,
 the same markers as on the keyboards.
 
@@ -289,7 +306,7 @@ Each song you finish shows one more feature, in this order:
 | 6 | **Broken chords** in the More panel |
 | 7 | **All chords** in the More panel, with its **Lyrics** switch |
 | 8 | **Count-in**, **Metronome**, **Tap tempo** and **Loop** in the More panel |
-| 9 | **Sound**, the instrument, **Volume**, **MIDI** and **Mic** in the More panel |
+| 9 | **Sound**, the instrument, **Volume**, **Sustain**, **MIDI** and **Mic** in the More panel |
 | 10 | The rest of the More panel (**Voicing**, **Key**, **Keyboard**, **Fingering**, **Melody only**, **Share**), **Not this version?** (full app) and the harder voicing on the end card |
 
 - A song counts as finished when you reach its last chord: press **Play** and let it run, or step to the last chord with
@@ -348,6 +365,8 @@ From the top:
   piano is the default. The others load the first time you pick them. Your choice is used in songs; Home, Lessons, Theory and
   Free play always use the Grand. This row is shown only while Sound is on.
 - **Volume** is a dial from 0 to 100. Drag it up or down, or focus it and use the arrow keys (hold Shift for bigger steps).
+- **Sustain (your keys)** sets how long the notes you play go on: Like a piano, Short or Long. It is the same setting as in
+  [Free play](#free-play). This row is shown only while Sound is on.
 - **Loop** repeats part of the song. Go to the first chord and press **Set A**, go to the last and press **Set B**.
   **Clear** removes it. The looped bars are underlined on the staff and the looped chords are marked in the All chords grid.
 
@@ -403,8 +422,10 @@ of 25, 32 or 37 keys shows only its own span, so a lit note that falls outside i
 Most songs light a chord at a time. A note-sequence song is written as single notes, one after another. Each step is one
 note struck.
 
-- **Twinkle Twinkle Little Star**, **Amazing Grace** and **Ode to Joy** play their real melodies: the tune in the right
-  hand, with the chords in the left hand under it. A song with verses plays the tune once for each verse, with the words on its notes.
+- **Twinkle Twinkle Little Star**, **Amazing Grace**, **Ode to Joy**, **Mary Had a Little Lamb**, **London Bridge Is
+  Falling Down** and **Jingle Bells** play their real melodies: the tune in the right hand, with the chords in the left
+  hand under it. A song with verses plays the tune once for each verse, with the words on its notes.
+- **Jingle Bells (chords only)** has no tune: it is the chorus as one chord a bar, for both hands.
 - Some classical pieces play their opening melody the same way, for example Fur Elise.
 - The opening of the Moonlight Sonata is one too: each step is one note struck, with the bass note still ringing, shown
   fainter.
@@ -421,7 +442,7 @@ Alight can mark the keys you play, in two ways. Both have a switch in the More p
 - **MIDI** is for a keyboard connected by USB or Bluetooth, in a browser that supports Web MIDI. The first time,
   press the **MIDI** switch and allow access. After that, songs connect to your keyboard by themselves. The panel says if no device is found. Each key you play rings
   green if it is in the chord and red if it is not, and the panel counts them, for example "2/3 notes". With Sound on,
-  Alight also plays your notes through the piano sound.
+  Alight also plays your notes through the piano sound, and a sustain pedal works.
 - **Mic** is for an ordinary piano or keyboard. Press the **Mic** switch and allow the microphone. Alight listens to the
   room for a second, then marks which notes of the chord it hears. It checks note names, not exact pitches. Alight's own sound and clicks are turned off while the mic listens, so it only hears you.
 
@@ -444,13 +465,13 @@ neither asked of you nor counted as extra notes.
 
 ## Lessons
 
-Lessons is a piano course for beginners of any age. It starts with finding a C and ends with a whole song, tune and
-chords, from its chord names. Open it from the **Lessons** door on Home, the **Lessons** link, the menu or the tab bar.
+Lessons is a piano course for beginners of any age. It starts with finding a C. By lesson 18 you play a
+whole song, tune and chords, and the last six lessons add new chords and new places on the keys. Open it from the **Lessons** door on Home, the **Lessons** link, the menu or the tab bar.
 
 ![Lessons: the next lesson with its tune at the top, and the course listed by stage under it](img/lessons.jpg)
 
-The lesson to play next is at the top, with **Start**, or **Carry on** when you left it part-way. Under it is the whole
-course. You can open any lesson, in any order. From the day after you finish a lesson, **Play it from memory** offers its
+The lesson to play next is at the top, with **Start**, or **Carry on** when you left it part-way. When you scroll past it,
+a bar at the foot of the screen keeps it in view. Under it is the whole course. You can open any lesson, in any order. From the day after you finish a lesson, **Play it from memory** offers its
 tune again with no light.
 
 | Lesson | What it teaches |
@@ -473,47 +494,70 @@ tune again with no light.
 | 16. Three chords under a tune | C, F and G with the right hand on top |
 | 17. Broken chords | A chord played one note at a time |
 | 18. A whole song | Twinkle Twinkle, from chord names |
+| 19. Dotted notes | A beat and a half, then a half |
+| 20. A minor | A minor chord, one key away from C |
+| 21. A black key in a chord | The E chord, with G♯ in it |
+| 22. G position | The same tune from a new place |
+| 23. Count in three | Three beats in every bar |
+| 24. Your own tune | Make up a tune over four chords |
 
 **Age of the learner** has two settings, **Under 8** and **8 and over**. The lessons are the same. Under 8 brings help
 back after one miss (two for 8 and over), suggests a stop after 8 minutes (15 for 8 and over) and shows a line for the
-person helping.
+person helping. In lessons 14 to 21 it also adds a few steps to **Find the keys**: one hand after the other, then one
+hand held while the other plays.
 
 ### Inside a lesson
 
-![A lesson part way through: the tune as coloured bars, with the next key lit on the keyboard under it](img/lesson.jpg)
+![A lesson part way through: a line that says which note to play now, the tune as coloured bars, and the next key lit on the keyboard](img/lesson.jpg)
 
 A lesson has six parts, shown along the top. Press one to go to it. Leave at any point and you come back to the same bar.
+
+The line marked **Now**, right above the keys, says what to do, and its button is the one to press next. Other choices are
+under the keys. **Lesson 2 of 24** at the top opens the list of lessons with your place marked.
+
 Most lessons follow this order:
 
 - **Hear it** plays the tune.
 - **Find the keys** and **At my pace** wait for each note. A wrong key does not stop you: the lesson says which key you
   played and what to look for. Later rounds show less light. After a miss or two in one place the light comes back.
-- **With the beat** gives four clicks, then you play along. It says how many notes landed on the beat, and offers the bar
+- **With the beat** gives four clicks (six in lesson 23, which counts in threes), then you play along. It says how many notes landed on the beat, and offers the bar
   that slipped on its own. Choose **Slow**, **Steady** or **Quick**. You can always go on.
 - **No light** asks for the notes with no keys lit.
 - **Use it** is the tune with Alight playing the other part.
 
-Lesson 1 ends with a tune of your own on the black keys, and nothing in that part is judged. Lesson 11 ends with a button
-to Jingle Bells in Songs, and lesson 18 with one to Twinkle Twinkle.
+Lesson 1 ends with a tune of your own on the black keys, and lesson 24 with one on the white keys. Nothing in those parts
+is judged. Some lessons end with a button to a song in Songs:
 
-From lesson 14 the left hand holds notes under the tune. A key to keep down stays tinted. If you let one go early while
+| Lesson | Song |
+|---|---|
+| 11 | Jingle Bells (chords only) |
+| 16 | Jingle Bells |
+| 18 | Twinkle Twinkle |
+| 19 | London Bridge |
+| 21 | Ode to Joy |
+| 23 | Minuet in G |
+
+Lesson 24 ends with a button to Free play.
+
+In lessons 14 to 21 the left hand holds notes under the tune. A key to keep down stays tinted. If you let one go early while
 the lesson waits for you, it says so and carries on. On a phone, turn it sideways for these lessons: the keys are wider
 and the next bar shows.
 
-The link under a lesson opens the [Theory](#theory) section that goes with it.
+The link under a lesson opens the [Theory](#theory) section that goes with it, in a panel over the lesson. The lesson waits.
+Press **Close** or Escape to go back to the same bar.
 
 ### Your own piano in a lesson
 
 - **A MIDI keyboard** connects by itself once you have allowed MIDI in the browser, or with **Connect keyboard**. You can
-  run the whole lesson from the keys: the line above the buttons says which key goes on, for example "Press E to go on".
+  run the whole lesson from the keys: the line above the keys says which key goes on, for example "Press E to go on".
 - **The computer keys** work too. The line under the lesson says which ones to use. In Lessons, **A** plays the B below low C.
-- **A piano with no cable, lessons 1 to 7 and 12:** press **Listen to my piano** and allow the microphone. Stay quiet for a
+- **A piano with no cable, lessons 1 to 7, 12 and 22 to 24:** press **Listen to my piano** and allow the microphone. Stay quiet for a
   second while it listens to the room. It hears the name of a note, not which octave. If it misses a note, play the note
-  again. With the beat, only the four count-in clicks sound. Where Alight plays along, it does not check you. In lesson 12
+  again. With the beat, only the count-in clicks sound. Where Alight plays along, it does not check you. In lesson 12
   it checks your notes at your own pace, and not with the beat.
 - **A piano with no cable, every other lesson:** the microphone cannot check chords, so you check your own playing. Press
-  **My piano has no cable**, then **I played it** after each bar. Lessons 1 to 7 and 12 offer this too if the microphone
-  is blocked.
+  **My piano has no cable**, then **I played it** after each bar. The lessons above offer this too if the
+  microphone is blocked.
 
 At the end, a lesson played on the beat says what you can now do. The Lessons page shows it beside the lesson, with the
 number of days you have played this month.
@@ -525,7 +569,7 @@ number of days you have played this month.
 | **Space** or **right arrow** (Play) | The next chord |
 | **Left arrow** (Play) | The chord before |
 | **Enter** on a bar of the staff | Jumps to that chord |
-| **Escape** (More panel) | Closes the panel |
+| **Escape** (More panel, and the panels in a lesson) | Closes the panel |
 | **Tab** | Moves between the controls; the More panel keeps focus inside it |
 | **Enter** or **Space** on a smart chord | Plays that chord |
 | **Arrow keys, Home, End** on the Volume dial | Changes the volume |
@@ -540,10 +584,11 @@ Alight keeps a few small things in your browser, on that device. There is no acc
 them.
 
 - For Lessons: where you are in each lesson, which ones you finished, the days you played and the age setting.
-- The song you played last and the chord you reached (the Continue pill and card), the songs you looked up, brought in or
+- For Theory: the sections you have read and the one you read last.
+- The song you played last, when, and the chord you reached (for Resume and the Continue card), the songs you looked up, brought in or
   pasted (Your songs) and your last five searches. Only titles, artists and chords are kept, never audio, lyrics or video
   links.
-- Play settings: Sound on or off, the instrument, the metronome, Broken chords on or off, Melody only on or off, the
+- Play settings: Sound on or off, the instrument, the sustain, the metronome, Broken chords on or off, Melody only on or off, the
   keyboard layout and key count, and the MIDI input you used last. Whether you have closed the first-time keys card.
 - Which Play features this device has been shown, and whether Show everything is on (see
   [Play on a new device](#play-on-a-new-device)).

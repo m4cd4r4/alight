@@ -8,10 +8,9 @@
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Note } from "tonal";
 import { LEFT_HAND, RIGHT_HAND } from "../music/hand-ranges.ts";
-import { pitchClassOf, prettify } from "../music/notes.ts";
+import { pitchClassOf, prettify, spokenNote } from "../music/notes.ts";
 import type { Hand, KeyState, VoicedNote } from "../music/types.ts";
 import { HandMarker } from "./HandMarker.tsx";
-import { spokenNote } from "./Keyboard.tsx";
 import { blackKeysFor, type KeyboardSize, WHITE_WIDTH, whiteKeysInRange } from "./keyboard-geometry.ts";
 
 type StyleWithVars = CSSProperties & Record<`--${string}`, string>;
@@ -93,7 +92,7 @@ export function FullKeyboard({
       ? {
           role: "button",
           tabIndex: 0,
-          "aria-label": `Play ${spokenNote(name)}`,
+          "aria-label": `Play ${spokenNote(name, keyLabels?.get(name))}`,
           onKeyDown: (e: ReactKeyboardEvent) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();

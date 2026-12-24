@@ -2,7 +2,29 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { grid, pillBox } from "../kit/beats-model.ts";
 import { labelFits, labelSpan, minGap, textWidth } from "../kit/text-model.ts";
-import { BUNS, HEAD_BOX, LENGTH_ROWS, LONG_SHORT_PAD, STEM_LEN, TUNES, TWINKLE, lengthsLayout, longShortWidth, tuneLabels } from "./rhythm-models.ts";
+import {
+  BUNS,
+  COUNT_IN_SCORE,
+  DOTTED_ROWS,
+  FAST_SCORE,
+  HEAD_BOX,
+  LENGTHS_SCORE,
+  LENGTH_ROWS,
+  LONDON,
+  LONG_SHORT_PAD,
+  SLOW_SCORE,
+  STEM_LEN,
+  TUNES,
+  TWINKLE,
+  lengthsLayout,
+  longShortWidth,
+  scoreOf,
+  soundingAt,
+  tickAt,
+  tuneLabels,
+} from "./rhythm-models.ts";
+import { LONDON_MELODY } from "../../lessons/course/tunes.ts";
+import { takeTurn } from "./turns.ts";
 
 // ---- rhythm.lengths -----------------------------------------------------------------
 
@@ -76,4 +98,49 @@ test("long-short has the pills and letters of the spec", () => {
   assert.deepEqual(TWINKLE.map((p) => p.len), [1, 1, 1, 1, 1, 1, 2]);
   assert.deepEqual(BUNS.map((p) => p.text), ["C", "C", "C", "C", "D", "D", "D", "D"]);
   assert.ok(BUNS.every((p) => p.len === 0.5));
+});
+
+// ---- rhythm.dotted ------------------------------------------------------------------
+
+test("dotted: every word stays inside its picture and clear of the next", () => {
+  const w = LONDON.width + 2 * LONG_SHORT_PAD;
+  const { above, below } = tuneLabels(LONDON);
+  for (const l of [...above, ...below]) assert.ok(labelFits({ ...l, x: l.x + LONG_SHORT_PAD }, 0, w), `"${l.text}" fits`);
+  assert.ok(minGap(below) >= 8, `syllables ${minGap(below)}px apart`);
+  assert.ok(minGap(above) >= 6, `words above ${minGap(above)}px apart`);
+  const l = lengthsLayout(DOTTED_ROWS);
+  for (const r of l.rows) assert.ok(labelFits(r.words, 0, l.width), `"${r.words.text}" fits`);
+});
+
+test("dotted: London Bridge is the tune lesson 19 teaches", () => {
+  const first = LONDON_MELODY.filter((t) => t.start < 8).map((t) => ({ start: t.start, len: t.len, midi: t.notes[0] }));
+  assert.deepEqual(scoreOf(LONDON).notes, first);
+});
+
+// ---- What is heard ------------------------------------------------------------------
+
+test("a picture plays the notes it draws", () => {
+  assert.deepEqual(scoreOf(TUNES[0]).notes.map((n) => n.midi), [60, 60, 67, 67, 69, 69, 67]);
+  assert.deepEqual(scoreOf(TUNES[1]).notes.map((n) => n.midi), [60, 60, 60, 60, 62, 62, 62, 62]);
+  assert.deepEqual(LENGTHS_SCORE.notes.map((n) => [n.start, n.len]), [[0, 4], [4, 2], [8, 1], [12, 0.5], [12.5, 0.5]]);
+  assert.equal(COUNT_IN_SCORE.countIn, 4);
+  assert.equal(COUNT_IN_SCORE.clicks, false, "the clicks stop where the learner starts");
+  assert.equal(SLOW_SCORE.to / SLOW_SCORE.bpm, FAST_SCORE.to / FAST_SCORE.bpm, "slow and fast last as long as each other");
+});
+
+test("a beat ticks at its start, and a note is lit while it sounds", () => {
+  assert.deepEqual([null, -1, 0, 0.2, 0.5, 3.1].map(tickAt), [null, null, 0, 0, null, 3]);
+  const note = { start: 1, len: 1.5 };
+  assert.deepEqual([null, 0.9, 1, 2.3, 2.45].map((at) => soundingAt(note, at)), [false, false, true, true, false]);
+});
+
+test("one picture plays at a time", () => {
+  const stopped: string[] = [];
+  const a = () => void stopped.push("a");
+  const b = () => void stopped.push("b");
+  takeTurn(a);
+  takeTurn(a);
+  assert.deepEqual(stopped, []);
+  takeTurn(b);
+  assert.deepEqual(stopped, ["a"]);
 });

@@ -1,28 +1,31 @@
-// One part of a lesson: one task, its picture, the keys, one line of
-// feedback and the buttons. The rules are in walk.ts (at my pace) and timing.ts
+// One part of a lesson: one task, the line that says what to do now with its
+// button, the picture and the keys, then the buttons nobody has to press. The rules are in walk.ts (at my pace) and timing.ts
 // (with the beat); this file joins them to the keys, the MIDI keyboard and the clock.
 //
 // Mounted with a key per part, so every part starts from its own state.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getGraph, hasGraph } from "../../audio/context.ts";
+import { MIDI_SOURCE } from "../../audio/sustain.ts";
+import { notePlayed } from "../../components/quiet.ts";
 import type { MidiInput } from "../../midi/useMidiInput.ts";
 import { Keys } from "../../theory/kit/Keys.tsx";
 import { MIDDLE_C, letterOf, midiOf, type KeyState } from "../../theory/kit/keys-model.ts";
+import { MIDDLE_C_ROOM, middleC } from "../../theory/kit/marks.tsx";
 import { isBlack, noteName, type Hand } from "../../hero/keys.ts";
 import type { MicNoteEvent } from "../../mic/useMicInput.ts";
 import { useTheoryInput } from "../../theory/kit/TheoryInput.tsx";
 import { Segmented } from "../../v2/Segmented.tsx";
-import { COPY, askFor, barAlone, goHigher, keepDown, keepHolding, lookFor, nextPart, orPress, otherOctave, playBar, practiseBar, pressTo, resultOf, sameKey, thatWasThen } from "./copy.ts";
+import { COPY, askFor, barAlone, freeCopy, goHigher, keepDown, keepHolding, lookFor, micBeat, nextPart, orPress, otherOctave, playBar, playUnlit, practiseBar, pressTo, resultOf, sameKey, thatWasThen } from "./copy.ts";
 import { say, speaking, stopVoice } from "../voice-player.ts";
 import { partLine, partText } from "./lines.ts";
 import type { LessonKeys } from "./keys-shown.ts";
 import { NoteStaff, TuneRoll, type Mark } from "./pictures.tsx";
-import { judgeRun, targetAt, toleranceAt, weakestBar, type Judged, type Press } from "./timing.ts";
+import { countInOf, judgeRun, targetAt, toleranceAt, weakestBar, type Judged, type Press } from "./timing.ts";
 import type { BackingNote, Help, Part, Target } from "./types.ts";
 import { useRun } from "./useRun.ts";
 import { useShort, useSideways } from "./useShort.ts";
-import { MIC_REST_MS, afterPlayed, asHeard, asLowNote, barOf, barStart, canTime, handAt, heldUnder, isLit, lenOf, pressKey, showsLetters, stillToAdd, usesBothHands, walkFrom, type HeldNote, type Walk } from "./walk.ts";
+import { MIC_REST_MS, afterPlayed, asHeard, asLowNote, barOf, barStart, canTime, handAt, heldUnder, isLeftOnly, isLit, lenOf, pressKey, showsLetters, stillToAdd, usesBothHands, walkFrom, type HeldNote, type Walk } from "./walk.ts";
 
 type Speed = "slow" | "steady" | "quick";
 const SPEEDS: Record<Speed, number> = { slow: 0.75, steady: 1, quick: 1.25 };
@@ -83,6 +86,8 @@ interface PartViewProps {
   part: Part;
   /** The keys on screen, the same for every part of a lesson. */
   keys: LessonKeys;
+  /** Black keys have their names. */
+  sharps: boolean;
   /** Where to pick up: the pass, and the target its bar starts on. */
   pass: number;
   at: number;
@@ -96,6 +101,10 @@ interface PartViewProps {
   helpAfter: number;
   /** Speak the instructions. */
   aloud: boolean;
+  /** Something is open over the lesson: it is silent, and no key counts. */
+  paused: boolean;
+  /** What is open over the lesson sounds the MIDI keyboard itself. */
+  silent: boolean;
   /** Said first, until a key is pressed. */
   note: string | null;
   onPlace: (pass: number, at: number) => void;
@@ -104,7 +113,7 @@ interface PartViewProps {
 }
 
 export function PartView(props: PartViewProps) {
-  const { lessonId, part, keys, pass: firstPass, at: firstAt, next, midi, ear, focus, helpAfter, aloud, note, onPlace, onNext } = props;
+  const { lessonId, part, keys, sharps, pass: firstPass, at: firstAt, next, midi, ear, focus, helpAfter, aloud, paused, silent, note, onPlace, onNext } = props;
   const input = useTheoryInput();
   const run = useRun();
   const short = useShort();
@@ -154,7 +163,7 @@ export function PartView(props: PartViewProps) {
     if (focus) heading.current?.focus({ preventScroll: true });
   }, [focus]);
 
-  // On its side a phone has room for the picture and the buttons, so the page starts there.
+  // On its side a phone has room for the keys and the line above them, so the page starts there.
   useEffect(() => {
     if (sideways) picture.current?.scrollIntoView({ block: "end" });
   }, [sideways]);
@@ -175,6 +184,7 @@ export function PartView(props: PartViewProps) {
   );
 
   const byEar = part.kind === "pace" && !!part.byEar;
+  const free = part.kind === "free" ? freeCopy(part.keys.some(isBlack) ? "black" : "white") : null;
   const running = run.state === "running";
   const bpm = part.kind === "beat" ? part.bpm * SPEEDS[speed] : part.kind === "hear" || part.kind === "free" ? part.bpm : 84;
   const help: Help = part.kind === "beat" ? part.help : part.kind === "pace" ? passes[pass] : "lit";
@@ -204,7 +214,7 @@ export function PartView(props: PartViewProps) {
       barLen,
       countIn: 0,
       clicks: false,
-      notes: asNotes(targets),
+      notes: [...asNotes(targets), ...(part.kind === "hear" ? (part.backing ?? []) : [])],
       onDone: () => {
         setShowing(false);
         if (part.kind !== "hear") return;
@@ -235,7 +245,7 @@ export function PartView(props: PartViewProps) {
       from,
       to,
       barLen,
-      countIn: 4,
+      countIn: countInOf(barLen),
       // While the microphone listens only the count-in sounds.
       clicks: !byMic,
       notes: part.backing ?? [],
@@ -277,7 +287,7 @@ export function PartView(props: PartViewProps) {
         const unheard = !played && ear.mode !== "off";
         keptBeat.current = unheard ? null : played;
         setDone(played || unheard);
-        setSaid(played ? COPY.freeDone : unheard ? COPY.freeOn : COPY.freeSilent);
+        setSaid(played ? COPY.freeDone : unheard ? COPY.freeOn : (free?.silent ?? null));
       },
     });
   };
@@ -333,9 +343,9 @@ export function PartView(props: PartViewProps) {
     setWalk(r.walk);
     if (r.result === "miss") {
       const lit = isLit(help, asked, barLen, r.walk.misses, helpAfter);
-      setSaid(asked.ask ? thatWasThen(m, asked.ask) : byEar && !lit ? goHigher(m, asked) : lookFor(m, asked));
+      setSaid(asked.ask ? thatWasThen(m, asked.ask, sharps) : byEar && !lit ? goHigher(m, asked, sharps) : lookFor(m, asked, sharps));
     } else if (r.result === "same") setSaid(sameKey(m));
-    else if (r.result === "octave") setSaid(otherOctave(m, asked));
+    else if (r.result === "octave") setSaid(otherOctave(m, asked, sharps));
     else if (r.result === "part") setSaid(keepHolding(stillToAdd(r.walk, asked), asked));
     else setSaid(r.result === "hit" ? letGoEarly(place) : null);
     if (r.result === "done" || r.result === "hit") reached(r.walk.at);
@@ -372,7 +382,7 @@ export function PartView(props: PartViewProps) {
   };
   /** A note from the microphone. It counts only while the learner is asked to play and the app is silent. */
   const hear = (key: number, time: number) => {
-    if (!byMic || showing || time < quietUntil.current || speaking()) return;
+    if (paused || !byMic || showing || time < quietUntil.current || speaking()) return;
     let i = walkNow.current.at;
     if (part.kind === "beat") {
       const zero = run.zero();
@@ -396,8 +406,8 @@ export function PartView(props: PartViewProps) {
   };
 
   // The listeners below stay subscribed while the handlers change every render.
-  const live = useRef({ down, up, hear, stop, input, showBar });
-  live.current = { down, up, hear, stop, input, showBar };
+  const live = useRef({ down, up, hear, stop, input, showBar, paused, silent, busy: run.state !== "idle" });
+  live.current = { down, up, hear, stop, input, showBar, paused, silent, busy: run.state !== "idle" };
 
   const { onNote, activeId } = midi;
   useEffect(
@@ -412,10 +422,14 @@ export function PartView(props: PartViewProps) {
           return n;
         });
         if (on) {
-          live.current.input?.play(m);
+          if (!live.current.silent) live.current.input?.press(m, MIDI_SOURCE);
+          if (live.current.paused) return;
           if (canSound()) live.current.down(m, ev.time, true);
           else setSaid(COPY.wake);
-        } else live.current.up(m);
+        } else {
+          live.current.input?.release(m, MIDI_SOURCE);
+          live.current.up(m);
+        }
       }),
     [onNote],
   );
@@ -427,7 +441,14 @@ export function PartView(props: PartViewProps) {
   }, [activeId]);
 
   const { onNote: onHeard, ask: askEar, mode } = ear;
-  useEffect(() => onHeard((ev) => live.current.hear(midiOf(ev.note), ev.time)), [onHeard]);
+  useEffect(
+    () =>
+      onHeard((ev) => {
+        notePlayed();
+        live.current.hear(midiOf(ev.note), ev.time);
+      }),
+    [onHeard],
+  );
   // Switched on or off part-way: what was playing stops, so the room is quiet to listen to.
   const modeWas = useRef(mode);
   useEffect(() => {
@@ -437,6 +458,14 @@ export function PartView(props: PartViewProps) {
     stopVoice();
     live.current.stop();
   }, [mode]);
+
+  // The bar in hand is kept, so closing what was open carries on from it.
+  useEffect(() => {
+    if (!paused) return;
+    window.clearTimeout(nextBar.current);
+    stopVoice();
+    if (live.current.busy) live.current.stop();
+  }, [paused]);
 
   const keyDown = useCallback((m: number) => {
     const now = performance.now();
@@ -476,15 +505,23 @@ export function PartView(props: PartViewProps) {
   const finger = (t: Target) => t.notes.forEach((m, i) => (chips[m] = t.fingers[i]));
   // In a part with chords, a finger that moves between keys is numbered on the lit keys only, or it would show in two places.
   const spot: Record<string, number> = {};
-  const moves = targets.some((t) => t.chord) && targets.some((t) => t.notes.some((m, i) => (spot[`${handAt(t, i)}${t.fingers[i]}`] ??= m) !== m));
+  // So is a key that two fingers play in turn, as when the hand moves up in the Minuet.
+  const by: Record<number, string> = {};
+  const moves =
+    targets.some((t) => t.notes.some((m, i) => (by[m] ??= `${handAt(t, i)}${t.fingers[i]}`) !== `${handAt(t, i)}${t.fingers[i]}`)) ||
+    (targets.some((t) => t.chord) && targets.some((t) => t.notes.some((m, i) => (spot[`${handAt(t, i)}${t.fingers[i]}`] ??= m) !== m)));
   // B, under Middle C, belongs to the right hand in the G chord.
   const hands: Record<number, Hand> = {};
-  targets.forEach((t) => t.notes.forEach((m, i) => (hands[m] = handAt(t, i))));
+  const playedBy = (t: Target | undefined) => t?.notes.forEach((m, i) => (hands[m] = handAt(t, i)));
+  targets.forEach(playedBy);
+  // One key can belong to each hand in turn: the notes held, then the ones to play now, have the last word.
+  holding.forEach(({ target, note }) => (hands[targets[target].notes[note]] = handAt(targets[target], note)));
+  playedBy(targets[showing ? sounding : asked]);
   if (help === "lit") {
     targets.forEach((t) => {
       if (!moves) finger(t);
       // Black keys go by their place in the group until sharps are taught.
-      t.notes.filter((m) => !isBlack(m)).forEach((m) => (names[m] = letterOf(m)));
+      t.notes.filter((m) => sharps || !isBlack(m)).forEach((m) => (names[m] = letterOf(m)));
     });
   }
   const lit = targets[asked];
@@ -498,10 +535,17 @@ export function PartView(props: PartViewProps) {
     finger(lit);
     lit.notes.forEach((m) => {
       states[m] = "mark";
+      if (sharps || !isBlack(m)) names[m] = letterOf(m);
+    });
+  }
+  if (part.kind === "free") {
+    part.keys.forEach((m) => {
+      states[m] = "mark";
       if (!isBlack(m)) names[m] = letterOf(m);
     });
   }
-  if (part.kind === "free") part.keys.forEach((m) => (states[m] = "mark"));
+  // Where the left hand first finds its place, Middle C is the landmark.
+  const landmark = part.picture === "keys" && isLeftOnly(targets);
   const pressed = new Set(midiDown);
   if (heardKey !== null) pressed.add(heardKey);
   // By ear, the keys do not show what is being played.
@@ -512,7 +556,7 @@ export function PartView(props: PartViewProps) {
 
   /* ---- Words and buttons ---- */
 
-  const text = bar !== null ? [barAlone(bar)] : partText(part, pass, warm);
+  const text = bar !== null ? [barAlone(bar, barLen)] : partText(part, pass, warm);
   const morePasses = part.kind === "pace" && pass + 1 < passes.length;
   const stuck = part.kind === "pace" && !done && walk.misses >= helpAfter;
 
@@ -521,20 +565,21 @@ export function PartView(props: PartViewProps) {
     if (run.loadError) return COPY.loadError;
     if (run.state === "loading") return COPY.loading;
     if (showing) return COPY.listening;
-    if (part.kind === "free" && running) return COPY.freePlaying;
+    if (free && running) return free.playing;
     if (running) return run.pos < from ? COPY.countIn : COPY.playing;
     if (said) return said;
-    if (part.kind === "hear") return done ? COPY.heard : "";
+    if (part.kind === "hear") return done ? COPY.heard : COPY.hearFirst;
     if (part.kind === "pace") {
       if (done) return COPY.passDone;
       // With no light, naming the note would give it away; the picture asks instead.
       if (target?.ask) return target.ask;
       if (target && ear.mode === "self" && (!byEar || heard)) return playBar(barOf(target, barLen));
       if (target && isLit(help, target, barLen, walk.misses, helpAfter)) return askFor(target);
-      return byEar ? (heard ? COPY.yourTurn : COPY.earFirst) : "";
+      if (byEar) return heard ? COPY.yourTurn : COPY.earFirst;
+      return target ? playUnlit(target, walk.at === 0) : "";
     }
-    if (part.kind === "free") return COPY.freeKeys;
-    if (ear.mode === "mic") return !unchecked ? COPY.micBeat : part.kind === "beat" && part.backing ? COPY.micBacking : COPY.micLow;
+    if (free) return free.keys;
+    if (ear.mode === "mic") return !unchecked ? micBeat(barLen) : part.kind === "beat" && part.backing ? COPY.micBacking : COPY.micLow;
     if (ear.mode === "self") return COPY.selfBeat;
     return orPress(stretch[0]);
   })();
@@ -609,10 +654,27 @@ export function PartView(props: PartViewProps) {
     if (mine.length) return [...mine, hearAll];
     return stuck ? [hearAll, { id: "bar", label: COPY.hearBar, run: () => showBar() }] : [hearAll];
   })();
+  /** The first button goes beside the line that says what to do; the others are there if wanted. */
+  const [main, ...others] = actions;
+  /** The line asks for something. After a run or a pass it says how that went, and the button is what comes next. */
+  const asks = !done && !run.loadError && run.state !== "loading";
+  const button = (a: Action) => (
+    <button key={a.id} type="button" className={a.primary ? "lt-btn is-primary" : "lt-btn"} onClick={a.run} disabled={ear.calibrating}>
+      {a.label}
+    </button>
+  );
+  const speeds = part.kind === "beat" && run.state === "idle";
   /** What the first key does now, from a MIDI keyboard. */
   const cued = actions.find((a) => a.primary && a.cue);
   const cueText = midi.activeId !== null && cued?.cue ? pressTo(cued.cue.midi, cued.cue.what) : null;
 
+  // A free part has no targets: its roll names the chords going by, the one sounding lit.
+  const chords = part.kind === "free" ? (part.chords ?? []) : [];
+  const chordNow = running ? chords.findIndex((t) => run.pos < t.start + t.len - 1e-9) : -1;
+  const roll =
+    chords.length > 0
+      ? { part: { ...part, targets: chords }, marks: chords.map((_, i): Mark => (i === chordNow ? "now" : running && i < chordNow ? "done" : "todo")), at: Math.max(0, chordNow) }
+      : { part, marks, at };
   const beat = running && (showing || run.pos >= from) ? Math.floor(run.pos) : null;
   return (
     <section className="lt-part" aria-labelledby="lt-part-h">
@@ -627,9 +689,23 @@ export function PartView(props: PartViewProps) {
         ))}
       </p>
       {usesBothHands(targets) && midi.activeId === null ? <p className="th-text lt-text lt-turn">{part.picture === "roll" && part.names === "tune" ? COPY.turnForBar : COPY.turn}</p> : null}
+      <div className="lt-now">
+        <p className="lt-status" role="status">
+          {asks ? (
+            <span className="lt-tag" aria-hidden="true">
+              {COPY.now}
+            </span>
+          ) : null}
+          <span>
+            {status}
+            {cueText ? <span className="lt-cue"> {cueText}</span> : null}
+          </span>
+        </p>
+        {button(main)}
+      </div>
       <div className="th-picture lt-picture" ref={picture}>
         {part.picture === "roll" ? (
-          <TuneRoll part={part} marks={marks} at={at} held={holding} beat={beat} short={short} ahead={sideways ? "bar" : "row"} letters={showsLetters(part.names, help)} />
+          <TuneRoll {...roll} held={holding} beat={beat} short={short} ahead={sideways ? "bar" : "row"} letters={showsLetters(part.names, help)} />
         ) : null}
         {part.picture === "staff" ? <NoteStaff part={part} marks={marks} struck={walk.struck} at={at} /> : null}
         <Keys
@@ -640,6 +716,8 @@ export function PartView(props: PartViewProps) {
           hands={hands}
           names={names}
           chips={chips}
+          bottom={landmark ? MIDDLE_C_ROOM : 0}
+          overlay={landmark ? middleC : undefined}
           namesOnPress
           playable
           legible
@@ -648,22 +726,12 @@ export function PartView(props: PartViewProps) {
           onRelease={keyUp}
         />
       </div>
-      <div className="lt-act">
-        <p className="lt-status" role="status">
-          {status}
-          {cueText ? <span className="lt-cue"> {cueText}</span> : null}
-        </p>
-        <div className="lt-controls">
-          {actions.map((a) => (
-            <button key={a.id} type="button" className={a.primary ? "lt-btn is-primary" : "lt-btn"} onClick={a.run} disabled={ear.calibrating}>
-              {a.label}
-            </button>
-          ))}
-          {part.kind === "beat" && run.state === "idle" ? (
-            <Segmented segments={SPEED_SEGMENTS} value={speed} onChange={setSpeed} label={COPY.speed} />
-          ) : null}
+      {others.length > 0 || speeds ? (
+        <div className="lt-controls" data-done={done || undefined}>
+          {others.map(button)}
+          {speeds ? <Segmented segments={SPEED_SEGMENTS} value={speed} onChange={setSpeed} label={COPY.speed} /> : null}
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }

@@ -30,6 +30,8 @@ export interface LastPlayed {
   /** Chord index reached last time (0-based) and how many chords the song has. */
   position?: number;
   total?: number;
+  /** When it was last played, in ms. Missing on a song stored before times were kept. */
+  when?: number;
 }
 
 export interface RecentState {
@@ -90,9 +92,9 @@ export function setLast(state: RecentState, last: LastPlayed): RecentState {
 }
 
 /** Note how far into the last-played song the player got. Ignored if another song is current. */
-export function withPosition(state: RecentState, song: { title: string; artist: string }, index: number, total: number): RecentState {
+export function withPosition(state: RecentState, song: { title: string; artist: string }, index: number, total: number, when = state.last?.when): RecentState {
   if (!state.last || !sameSong(state.last, song)) return state;
-  return { ...state, last: { ...state.last, position: index, total } };
+  return { ...state, last: { ...state.last, position: index, total, ...(when === undefined ? {} : { when }) } };
 }
 
 const isStr = (v: unknown): v is string => typeof v === "string";
@@ -135,6 +137,7 @@ export function parse(raw: string | null): RecentState {
           artist: l.artist,
           libraryId: l.libraryId,
           ...(typeof l.position === "number" && typeof l.total === "number" ? { position: l.position, total: l.total } : {}),
+          ...(typeof l.when === "number" ? { when: l.when } : {}),
         }
       : null;
   return { songs, searches, last };
@@ -193,10 +196,11 @@ export function recordLoad(
   timeline: Timeline | null | undefined,
   libraryId: string | null,
   store: KV | null = defaultStore(),
+  now: number = Date.now(),
 ): RecentState {
   return update((s) => {
     const withSong = libraryId ? s : addSong(s, toRecentSong(song, timeline));
-    return setLast(withSong, { title: song.title, artist: song.artist, libraryId });
+    return setLast(withSong, { title: song.title, artist: song.artist, libraryId, when: now });
   }, store);
 }
 
@@ -209,8 +213,9 @@ export function savePosition(
   index: number,
   total: number,
   store: KV | null = defaultStore(),
+  now: number = Date.now(),
 ): void {
-  update((s) => withPosition(s, song, index, total), store);
+  update((s) => withPosition(s, song, index, total, now), store);
 }
 
 // The Continue card asks to resume; the Play view honours it if it mounts within a

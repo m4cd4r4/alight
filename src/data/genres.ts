@@ -100,6 +100,7 @@ const GENRE_BY_ID: Record<string, Genre> = {
   // Carols
   "silent-night": "Carols",
   "jingle-bells": "Carols",
+  "jingle-bells-chords": "Carols",
   "joy-to-the-world": "Carols",
   "deck-the-halls": "Carols",
   "we-wish-merry-christmas": "Carols",

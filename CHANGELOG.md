@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.5.0
+
+- **Lessons 19 to 24**: dotted notes in London Bridge, the A minor and E chords in Ode to Joy, a tune moved to G, three
+  beats to a bar in Minuet in G, and a tune of your own over four chords. The course now has 24 lessons.
+- **Black keys have names in Lessons** from lesson 21 on.
+- **The microphone** also checks lessons 22, 23 and 24.
+- **Three more songs play their real melodies**: Mary Had a Little Lamb, London Bridge Is Falling Down and Jingle Bells,
+  with the tune in the right hand and chords in the left.
+- **Mary Had a Little Lamb** now has the six verses sung to this tune, with their repeated words.
+- **Jingle Bells (chords only)** is a new song: one chord a bar for both hands. The library now has 103 public-domain songs:
+  52 have lyrics and 51 are chords or notes only. Lesson 11 ends with Jingle Bells (chords only), and lesson 16 ends
+  with Jingle Bells.
+- **Under 8 in lessons 14 to 21**: extra steps before the tune, one hand after the other, then one hand held while the
+  other plays.
+- **Sustain**: a note you play now stops when you let go of the key, like a piano, and a sustain pedal on a MIDI keyboard
+  works. Before, every note rang until it died away. **Short** and **Long** (as before) are under the keys in Free play and
+  in the More panel in Songs. The choice is used everywhere you play.
+- **The Alight logo hides while you play** in Free play, Theory and Lessons. Move the mouse, touch the screen or press Tab
+  to bring it back.
+- **Middle C is named** under the keys where the left hand starts, in lessons 12 and 13.
+- **Screen readers** in Free play now say a lit key's name as it is drawn, such as E flat in an E flat chord.
+- **Song credits corrected**: the tunes of Mary Had a Little Lamb, Jingle Bells and London Bridge Is Falling Down.
+- **Lessons say what to do now** in one line right above the keys, with the button for it beside the line. The keys stay
+  where they are while the words change. **Speed**, **Again** and the other choices are under the keys.
+- **The next lesson stays in view** on the Lessons page: once you scroll past it, a bar at the foot of the screen names it
+  and opens it.
+- **Lesson 9 of 24**, at the top of a lesson, opens the list of lessons with your place marked.
+- **Theory opens over the lesson.** Close it and you are back at the same bar. Each Theory section that a lesson uses now
+  links to that lesson.
+- **Theory pages open with a picture of every section**: press one to jump to it.
+- **Home greets your keyboard**: when a MIDI keyboard connects, the line under the headline fades and the glass keys tip
+  towards you. A browser that cannot draw the 3D keys now shows pictures of them, not a flat drawing.
+- **Resume on Home** takes you back to the lesson, Theory section or song you used last. It stands where the headline was
+  and replaces the song button under the doors.
+- **Progress on Home**: a ring round each door's arrow, with a count under its name, for Lessons, Theory and your last song.
+- **Your MIDI keyboard plays the Theory pages** and the Theory panel in a lesson. Before, only a click, a touch or the
+  computer keys did.
+- **The rhythm page can be heard**: counting, long and short notes, note shapes, the count-in, and fast and slow. The beat
+  ticks and the note sounding brightens.
+- **Dotted notes** is a new Theory section, and lesson 19 links to it.
+- **More on a Theory page** is now three dots at the end of a section, in place of a line of its own.
+- **Two Theory explanations corrected**: a bar can hold more than one chord, and a chord takes its name from the note it is
+  built from, in whatever order its notes are played.
+- **All pages is at the top of a Theory page on phones** too, and the last page leads on to Lessons.
+- **Each screen has its own browser tab title.** Visit counts on the hosted site leave the title out.
+
 ## 1.4.0
 
 - **Lessons 12 to 18**: the course is complete. Lessons 12 and 13 are for the left hand alone. Lessons 14 to 18 put both

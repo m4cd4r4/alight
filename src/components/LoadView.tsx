@@ -14,6 +14,7 @@ import { AnalyzeInput } from "./AnalyzeInput.tsx";
 import { BrandMark } from "./BrandMark.tsx";
 import { SongLibrary } from "./SongLibrary.tsx";
 import { YoutubeSearch } from "./YoutubeSearch.tsx";
+import { usePageTitle } from "../page-title.ts";
 
 type LoadHandler = (song: Song, timeline?: Timeline | null) => void;
 
@@ -94,6 +95,7 @@ function PasteFallback({ onLoad }: { onLoad: LoadHandler }) {
 // Rendered in the V2 shell, which is always dark like Home, Play and Lessons;
 // data-theme="dark" themes the kept V1 children.
 export function LoadView({ onLoad }: { onLoad: LoadHandler }) {
+  usePageTitle("Bring a song");
   return (
     <AppShell tabbar={<NavTabs current="bring" />}>
       <div className="load-page load-page--v2" data-theme="dark">

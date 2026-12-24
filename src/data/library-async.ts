@@ -32,7 +32,7 @@ export function useLibrary(needed: boolean): readonly LibraryEntry[] | null {
       .then((l) => {
         if (live) setEntries(l);
       })
-      .catch(() => {}); // a failed load leaves the Continue pill or song waiting; nothing breaks
+      .catch(() => {}); // a failed load leaves Resume or the song waiting; nothing breaks
     return () => {
       live = false;
     };

@@ -3,6 +3,7 @@
 import { navigate } from "../router.ts";
 import { INDEX_HEADING, PAGES, theoryPath } from "./content/index.ts";
 import { TheoryShell } from "./TheoryShell.tsx";
+import { usePageTitle } from "../page-title.ts";
 
 function Chevron() {
   return (
@@ -13,6 +14,7 @@ function Chevron() {
 }
 
 export function TheoryIndex() {
+  usePageTitle(INDEX_HEADING);
   return (
     <TheoryShell>
       <section className="th-index" aria-labelledby="th-index-h">

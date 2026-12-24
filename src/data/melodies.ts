@@ -69,6 +69,21 @@ export interface MelodySpec {
 //    the bar line and the hymn starts it on the beat; the hymn's rhythm is used. The harmony is
 //    the hymn's chord on beats 1 and 3, without sevenths; the last line keeps the second line's
 //    chords, as its tune does (the hymn varies them). Sixteen bars, two printed lines to four.
+//  - london-bridge: Wikipedia's score block for "London Bridge Is Falling Down"
+//    (https://en.wikipedia.org/w/index.php?title=London_Bridge_Is_Falling_Down&action=raw),
+//    moved from F to C, every length doubled so a bar has four beats. That page dates the
+//    tune to A. H. Rosewig's Illustrated National Songs and Games (1879). The harmony is
+//    ours, a chord a bar, as lessons 9 and 13 play it. Eight bars.
+//  - jingle-bells: the refrain on the song's Wikipedia page
+//    (https://commons.wikimedia.org/wiki/File:Jingle_Bells_refrain_vector.svg, notes read
+//    from the MIDI file beside it), moved from G to C, every length doubled. The harmony is
+//    the lessons' (10, 11 and 16), three chords only: the score has a D7 where bar 7 keeps C.
+//    Sixteen bars, the four printed lines sung twice.
+//  - mary-had-a-little-lamb: The Child's Own Music Book, ed. A. E. Wier (New York: Mumil,
+//    1918), p. 49 (https://archive.org/details/childsownmusicbo00wier), moved from F to C,
+//    every length doubled. The notes are the book's. The rhythm is lesson 5's, even beats: the
+//    book holds the first note of "Mary had a" for a beat and a half and gives "its" a short
+//    pick-up. The harmony is the lesson's, a chord a bar. Eight bars.
 export const MELODIES: Record<string, MelodySpec> = {
   "twinkle-twinkle": {
     bars: [
@@ -115,6 +130,63 @@ export const MELODIES: Record<string, MelodySpec> = {
     // "clouds~ of", "dark~ of": the two eighth notes in bars 10 and 11 carry one syllable.
     melisma: [0, 0, 0, 0, 1, 1, 0, 0],
     longLines: [[2, 2]], // "heaven" on one note
+  },
+  "london-bridge": {
+    bars: [
+      "@C G4:1.5:4 A4:0.5:5 G4:1:4 F4:1:3",
+      "@C E4:1:2 F4:1:3 G4:2:4",
+      "@G D4:1:1 E4:1:2 F4:2:3",
+      "@C E4:1:2 F4:1:3 G4:2:4",
+      "@C G4:1.5:4 A4:0.5:5 G4:1:4 F4:1:3",
+      "@C E4:1:2 F4:1:3 G4:2:4",
+      "@G D4:2:2 G4:2:5",
+      "@C E4:1:3 C4:3:1",
+    ],
+    bpm: 100,
+    lineNotes: [13, 7, 4],
+  },
+  "jingle-bells": {
+    bars: [
+      "@C E4:1:3 E4:1:3 E4:2:3",
+      "@C E4:1:3 E4:1:3 E4:2:3",
+      "@C E4:1:3 G4:1:5 C4:1.5:1 D4:0.5:2",
+      "@C E4:4:3",
+      "@F F4:1:4 F4:1:4 F4:1.5:4 F4:0.5:4",
+      "@C F4:1:4 E4:1:3 E4:1:3 E4:0.5:3 E4:0.5:3",
+      "@C E4:1:3 D4:1:2 D4:1:2 E4:1:3",
+      "@G D4:2:2 G4:2:5",
+      "@C E4:1:3 E4:1:3 E4:2:3",
+      "@C E4:1:3 E4:1:3 E4:2:3",
+      "@C E4:1:3 G4:1:5 C4:1.5:1 D4:0.5:2",
+      "@C E4:4:3",
+      "@F F4:1:4 F4:1:4 F4:1.5:4 F4:0.5:4",
+      "@C F4:1:4 E4:1:3 E4:1:3 E4:0.5:3 E4:0.5:3",
+      "@G G4:1:5 G4:1:5 F4:1:4 D4:1:2",
+      "@C C4:4:1",
+    ],
+    bpm: 100,
+    lineNotes: [6, 5, 7, 8, 6, 5, 7, 7],
+    // "sleigh~": the first time, one syllable over the two notes of bar 8.
+    melisma: [0, 0, 0, 1, 0, 0, 0, 0],
+    lineText: [0, 1, 2, 3, 0, 1, 2, 3],
+  },
+  "mary-had-a-little-lamb": {
+    bars: [
+      "@C E4:1:3 D4:1:2 C4:1:1 D4:1:2",
+      "@C E4:1:3 E4:1:3 E4:2:3",
+      "@G D4:1:2 D4:1:2 D4:2:2",
+      "@C E4:1:3 G4:1:5 G4:2:5",
+      "@C E4:1:3 D4:1:2 C4:1:1 D4:1:2",
+      "@C E4:1:3 E4:1:3 E4:1:3 E4:1:3",
+      "@G D4:1:2 D4:1:2 E4:1:3 D4:1:2",
+      "@C C4:4:1",
+    ],
+    bpm: 100,
+    lineNotes: [7, 6, 7, 6],
+    // The first line, its last words twice more, the first line again, the second line.
+    lineText: [0, 1, 0, 2],
+    // Verses 2 to 6 start a syllable early ("And everywhere", "He followed").
+    longLines: [[2, 1], [2, 3], [3, 1], [3, 3], [4, 1], [4, 3], [5, 1], [5, 3], [6, 1], [6, 3]],
   },
   "amazing-grace": {
     bars: [

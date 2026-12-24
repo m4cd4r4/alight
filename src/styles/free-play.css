@@ -119,6 +119,17 @@
   text-align: center;
 }
 
+.fp-sustain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+.fp-sustain-label {
+  font-size: 15px;
+}
+
 /* ---- Phone: stacked, the keys edge to edge ------------------ */
 
 @media (max-width: 760px) {

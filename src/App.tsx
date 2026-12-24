@@ -76,7 +76,7 @@ function shareUrlFor(pathname: string): string | undefined {
 }
 
 // Routes:
-//   /             Home: four doors (Lessons, Theory, Songs, Free play) + a Continue pill
+//   /             Home: four doors (Lessons, Theory, Songs, Free play) + Resume
 //                 (the single front door for every player)
 //   /songs        the Songs door's song picker - title search, continue, shelves
 //   /free-play    the Free play door: no song, whatever is played lights up

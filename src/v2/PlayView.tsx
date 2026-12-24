@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { InstrumentId } from "../audio/instruments.ts";
+import { MIDI_SOURCE } from "../audio/sustain.ts";
 import { beatsPerBarFromSig, extendBeats } from "../audio/scheduler.ts";
 import { usePiano } from "../audio/usePiano.ts";
 import { useMetronome } from "../audio/useMetronome.ts";
@@ -63,6 +64,7 @@ import {
 import { DotsIcon, PrevIcon, NextIcon } from "./icons.tsx";
 import { isShown, type Feature } from "./reveal.ts";
 import { useIntroReveal, useRevealState } from "./useIntroReveal.ts";
+import { usePageTitle } from "../page-title.ts";
 
 const BROKEN_JUDGING_COPY = "Broken chords is off while the mic or a MIDI keyboard checks your chords.";
 
@@ -82,6 +84,7 @@ export function PlayView({
   onSwap?: (song: Song, timeline?: Timeline | null) => void;
   shareUrl?: string;
 }) {
+  usePageTitle(song.title);
   const authoredFigure = song.figure && song.figure.length ? song.figure : null;
 
   const [voicing, setVoicing] = useState<Voicing>(song.lockVoicing ?? "beginner");
@@ -425,10 +428,11 @@ export function PlayView({
     (note: string) => {
       dismissCoach();
       piano.prime();
-      piano.playNote(note);
+      piano.keys.press(note, "pointer");
     },
     [piano, dismissCoach],
   );
+  const releaseNote = useCallback((note: string) => piano.keys.release(note, "pointer"), [piano.keys]);
 
   // Tap a Smart-Chord pad: prime from the gesture, then sound the voiced triad
   // (mirrors pressNote - engine no-ops until the sampler is loaded).
@@ -552,11 +556,15 @@ export function PlayView({
   useEffect(
     () =>
       midi.onNote((ev) => {
-        if (!sound || ev.type !== "on") return;
+        if (ev.type === "off") {
+          piano.keys.release(ev.note, MIDI_SOURCE);
+          return;
+        }
+        if (!sound) return;
         piano.prime();
-        piano.playNote(ev.note);
+        piano.keys.press(ev.note, MIDI_SOURCE);
       }),
-    [midi.onNote, sound, piano.prime, piano.playNote],
+    [midi.onNote, sound, piano.prime, piano.keys],
   );
 
   // Audible count-in: a click on each pre-roll beat (accent the first).
@@ -795,7 +803,7 @@ export function PlayView({
                     <span>Left hand</span>
                   </div>
                   <HandScroll notesKey={`${compact}:${shown.left.map((n) => n.note).join()}:${nextStep.left.map((n) => n.note).join()}`}>
-                    <Keyboard hand="left" startNote={leftRange.start} endNote={leftRange.end} nowNotes={shown.left} nextNotes={nextStep.left} heldNotes={shown.heldLeft} size={handSize} showFingering={fingering} onPressNote={sound ? pressNote : undefined} playedNotes={playedNotes} />
+                    <Keyboard hand="left" startNote={leftRange.start} endNote={leftRange.end} nowNotes={shown.left} nextNotes={nextStep.left} heldNotes={shown.heldLeft} size={handSize} showFingering={fingering} onPressNote={sound ? pressNote : undefined} onReleaseNote={sound ? releaseNote : undefined} playedNotes={playedNotes} />
                   </HandScroll>
                 </div>
                 <div className="v2-hand">
@@ -804,7 +812,7 @@ export function PlayView({
                     <span>Right hand</span>
                   </div>
                   <HandScroll notesKey={`${compact}:${shown.right.map((n) => n.note).join()}:${nextStep.right.map((n) => n.note).join()}`}>
-                    <Keyboard hand="right" startNote={rightRange.start} endNote={rightRange.end} nowNotes={shown.right} nextNotes={nextStep.right} heldNotes={shown.heldRight} size={handSize} showFingering={fingering} onPressNote={sound ? pressNote : undefined} playedNotes={playedNotes} />
+                    <Keyboard hand="right" startNote={rightRange.start} endNote={rightRange.end} nowNotes={shown.right} nextNotes={nextStep.right} heldNotes={shown.heldRight} size={handSize} showFingering={fingering} onPressNote={sound ? pressNote : undefined} onReleaseNote={sound ? releaseNote : undefined} playedNotes={playedNotes} />
                   </HandScroll>
                 </div>
               </div>

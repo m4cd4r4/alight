@@ -23,3 +23,18 @@ export function octaveOf(note: string): number {
   const m = note.match(/-?\d+$/);
   return m ? parseInt(m[0], 10) : 0;
 }
+
+/**
+ * A key's name for a screen reader, e.g. "C sharp 4" (the raw "C#4" reads
+ * unpredictably). `shown` is the name drawn on the key when it is not the plain
+ * one: the key D#4 with "E♭" on it is "E flat 4".
+ */
+export function spokenNote(name: string, shown?: string): string {
+  const plain = pitchClassOf(name);
+  const [letter, ...signs] = shown ?? plain;
+  const flat = signs.some((x) => x === "♭" || x === "b");
+  const accidental = signs.length === 0 ? "" : ` ${signs.length > 1 ? "double " : ""}${flat ? "flat" : "sharp"}`;
+  // The octave number changes at C, so C flat is an octave up from its key's own name, and B sharp one down.
+  const octave = octaveOf(name) + (letter === "C" && flat ? 1 : letter === "B" && plain[0] === "C" ? -1 : 0);
+  return `${letter}${accidental} ${octave}`;
+}

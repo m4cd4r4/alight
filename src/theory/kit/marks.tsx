@@ -6,6 +6,8 @@
 
 import type { ReactNode } from "react";
 import type { Hand } from "../../hero/keys.ts";
+import type { KeysGeometry } from "./Keys.tsx";
+import { KEY_H, MIDDLE_C } from "./keys-model.ts";
 import { textWidth } from "./text-model.ts";
 
 const HEAD = 8;
@@ -82,6 +84,19 @@ export function word(
     </text>
   );
 }
+
+/** Middle C named under its key, for a picture of the keys below it. Needs a `bottom` of MIDDLE_C_ROOM. */
+export function middleC(g: KeysGeometry): ReactNode {
+  const key = g.keyOf(MIDDLE_C);
+  if (!key) return null;
+  return (
+    <>
+      <line className="th-guide" x1={key.cx} x2={key.cx} y1={KEY_H + 4} y2={KEY_H + 12} />
+      {word("mc", key.cx, KEY_H + 26, "Middle C", { bounds: g.bounds })}
+    </>
+  );
+}
+export const MIDDLE_C_ROOM = 30;
 
 /**
  * A bracket under a span of keys: a line at `y` with 6-long ticks reaching up

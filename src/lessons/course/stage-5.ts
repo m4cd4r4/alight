@@ -47,7 +47,7 @@ export const STAGE_5: readonly Lesson[] = [
         picture: "keys",
         heading: "Your left pinky starts on C",
         text: ["Find the C below Middle C.", "Rest one finger on each key, up to G."],
-        alt: "A keyboard with C, D, E, F and G below Middle C marked for fingers 5 to 1 of the left hand.",
+        alt: "A keyboard with C, D, E, F and G below Middle C marked for fingers 5 to 1 of the left hand. Middle C is named to their right.",
         targets: [
           one(0, C3, 5, "Left pinky. Play C."),
           one(1, D3, 4, "Ring finger. Play D."),
@@ -151,7 +151,7 @@ export const STAGE_5: readonly Lesson[] = [
         picture: "keys",
         heading: "Your pinky has the lowest note",
         text: ["Your left hand mirrors your right.", "The pinky is at the bottom, the thumb on top."],
-        alt: "A keyboard with C, E and G below Middle C marked for fingers 5, 3 and 1 of the left hand.",
+        alt: "A keyboard with C, E and G below Middle C marked for fingers 5, 3 and 1 of the left hand. Middle C is named to their right.",
         targets: [
           chord(0, "C", 2, "Pinky on C, middle finger on E, thumb on G."),
           one(2, F3, 2, "Keep your pinky on C. Pointer finger plays F."),

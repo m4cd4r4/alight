@@ -1,6 +1,5 @@
 // Kit K (keys): the pure geometry and naming behind Theory's keyboard pictures.
-// Sizes are those of the Home hero's flat keys (src/hero/HeroStatic.tsx), kept
-// in white-key units by src/hero/keys.ts. Unlike the hero, a key's hand is set
+// Key positions are kept in white-key units by src/hero/keys.ts. Unlike the hero, a key's hand is set
 // by its pitch here: below Middle C is left, Middle C and above is right.
 // React-free, so it runs under node --test (keys-model.test.ts).
 

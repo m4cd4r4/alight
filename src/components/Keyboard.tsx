@@ -3,21 +3,12 @@
 // Keys are styled divs (see piano.css); the hand marker is the only SVG.
 
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
-import { octaveOf, pitchClassOf, prettify } from "../music/notes.ts";
+import { pitchClassOf, prettify, spokenNote } from "../music/notes.ts";
 import type { Hand, KeyState, VoicedNote } from "../music/types.ts";
 import { HandMarker } from "./HandMarker.tsx";
 import { blackKeysFor, type KeyboardSize, whiteKeysInRange } from "./keyboard-geometry.ts";
 
 type StyleWithVars = CSSProperties & Record<`--${string}`, string>;
-
-// A screen-reader-friendly key name, e.g. "C sharp 4" (the raw "C#4" reads
-// unpredictably). Keys are the primary interactive surface of a kids' app, so a
-// playable key must announce what pressing it does (V1 review 5).
-export function spokenNote(name: string): string {
-  const letter = pitchClassOf(name);
-  const spelled = letter.includes("#") ? `${letter[0]} sharp` : letter;
-  return `${spelled} ${octaveOf(name)}`;
-}
 
 interface KeyboardProps {
   hand: Hand;

@@ -49,6 +49,8 @@ const CLOSER = { wide: 2, narrow: 1 };
 /** A tune over the left hand: neighbouring notes overlap in height, so it stays low, and the left hand's row sits under it. */
 const TUNE_LANE = { wide: 13, narrow: 10 };
 const TUNE_PILL = { wide: 22, narrow: 18 };
+/** A tune over more keys than this is drawn with the same overlap, or it would push the keys off the screen. */
+const MAX_LANES = 5;
 const HAND_GAP = 7;
 const DOT = 6;
 const ROW_GAP = { tall: 18, short: 8 };
@@ -59,8 +61,8 @@ export function TuneRoll({ part, marks, at, held = [], beat, letters, short, ahe
   const wrap = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(wrap);
   const { barLen, beats, targets, foot, names } = part;
-  const rowBeats = narrow ? 4 : 8;
-  const bars = rowBeats / barLen;
+  const bars = narrow ? 1 : 2;
+  const rowBeats = bars * barLen;
   const width = narrow ? NARROW : WIDE;
   const g = grid(barLen, (width - (bars - 1) * GAP) / rowBeats, GAP);
 
@@ -69,11 +71,12 @@ export function TuneRoll({ part, marks, at, held = [], beat, letters, short, ahe
   const lanes = names === "letter" ? 1 : names === "hands" ? 2 : pitches.length;
   const size = narrow ? "narrow" : "wide";
   const closer = lanes >= MANY_LANES ? CLOSER[size] : 0;
-  const laneH = overLeft ? TUNE_LANE[size] : LANE[size] - closer;
-  const pillH = overLeft ? TUNE_PILL[size] : PILL[size] - closer;
+  const overlap = overLeft || lanes > MAX_LANES;
+  const laneH = overlap ? TUNE_LANE[size] : LANE[size] - closer;
+  const pillH = overlap ? TUNE_PILL[size] : PILL[size] - closer;
   /** The top of the left hand's row, under the tune. */
   const leftY = (lanes - 1) * laneH + pillH + HAND_GAP;
-  const lanesH = overLeft ? leftY + pillH : lanes * laneH;
+  const lanesH = overLeft ? leftY + pillH : overlap ? (lanes - 1) * laneH + pillH : lanes * laneH;
   const rowH = lanesH + 10 + 2 * DOT + 22;
   const rows = Math.ceil(beats / rowBeats);
   const current = targets[Math.min(at, targets.length - 1)];
@@ -102,7 +105,7 @@ export function TuneRoll({ part, marks, at, held = [], beat, letters, short, ahe
               ...(t.bass ? [{ lane: 0, text: letterOf(t.notes[0]), hand: "left" as const }] : []),
               ...(t.bass && t.notes.length === 1 ? [] : [{ lane: 1, text: name, hand: "right" as const }]),
             ]
-          : t.notes.map((n, i) => ({ lane: pitches.indexOf(n), text: letterOf(n), hand: handAt(t, i) }));
+          : t.notes.map((n, k) => ({ lane: pitches.indexOf(n), text: letterOf(n), hand: handAt(t, k), note: k }));
     return (
       <g key={i} className="lt-note" data-mark={mark}>
         {(mark === "hidden" ? [] : bodies).map(({ lane, text, hand, note }) => {

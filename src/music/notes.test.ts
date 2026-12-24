@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { prettify } from "./notes.ts";
+import { prettify, spokenNote } from "./notes.ts";
 
 test("sharps become the sharp sign", () => {
   assert.equal(prettify("C#"), "C♯");
@@ -43,4 +43,17 @@ test("a lowercase b inside a word is left alone", () => {
 test("a flat name inside a plain line", () => {
   assert.equal(prettify("Eb minor"), "E♭ minor");
   assert.equal(prettify("E-flat and Bb: a fifth"), "E-flat and B♭: a fifth");
+});
+
+test("spokenNote says the name drawn on the key", () => {
+  assert.equal(spokenNote("C4"), "C 4");
+  assert.equal(spokenNote("C#4"), "C sharp 4");
+  assert.equal(spokenNote("D#4", "E♭"), "E flat 4");
+  assert.equal(spokenNote("G4", "G"), "G 4");
+  assert.equal(spokenNote("A4", "B♭♭"), "B double flat 4");
+});
+
+test("spokenNote keeps the right octave across C", () => {
+  assert.equal(spokenNote("B3", "C♭"), "C flat 4");
+  assert.equal(spokenNote("C4", "B♯"), "B sharp 3");
 });

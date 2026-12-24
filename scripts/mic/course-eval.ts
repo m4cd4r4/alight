@@ -3,7 +3,7 @@
 // rules PartView uses, and compares what the mic reported with what was played.
 //
 //   node scripts/mic/course-eval.ts [--what pace,beat] [--source splendid,vcsl] [--seed 1,2]
-//     [--speed 1.25] [--rest 360] [--match targetOn=0.4,attackPos=0.3] [--workers 8]
+//     [--lesson g-position,count-in-three] [--speed 1.25] [--rest 360] [--match targetOn=0.4,attackPos=0.3] [--workers 8]
 //
 // "pace": the app waits for each note. The player strikes it when asked, and
 // one time in four strikes a neighbour first.
@@ -61,8 +61,11 @@ interface Result extends Job {
   steadyKeys: boolean;
 }
 
-/** The lessons the microphone checks. */
-const heardParts = LESSONS.filter((l) => l.parts.every((p) => canHear(p.targets))).flatMap((l) => l.parts.map((part) => ({ lesson: l.id, part })));
+const arg = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const only = arg("--lesson")?.split(",");
+
+/** The lessons the microphone can check, or the ones named. */
+const heardParts = LESSONS.filter((l) => (only ? only.includes(l.id) : true) && l.parts.every((p) => canHear(p.targets))).flatMap((l) => l.parts.map((part) => ({ lesson: l.id, part })));
 const beatParts = heardParts.filter((p): p is { lesson: string; part: BeatPart } => p.part.kind === "beat" && !p.part.backing && canTime(p.part.targets));
 const paceParts = heardParts.filter((p): p is { lesson: string; part: PacePart } => p.part.kind === "pace");
 const find = <T extends Part>(list: readonly { lesson: string; part: T }[], job: Job): T => list.find((p) => p.lesson === job.lesson && p.part.id === job.part)!.part;
@@ -190,8 +193,6 @@ function runBeat(job: Job, source: PianoSource): Result {
   });
   return { ...job, fresh, repeat, steadyMic: mic.steady, steadyKeys: keys.steady };
 }
-
-const arg = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 
 if (isMainThread) {
   const seeds = (arg("--seed") ?? "1").split(",").map(Number);

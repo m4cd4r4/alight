@@ -1,4 +1,4 @@
-// Every drawn picture, by picture id. All 43 sections have one; a section whose
+// Every drawn picture, by picture id. All 44 sections have one; a section whose
 // id is not here would show a labelled placeholder card, so the reader renders
 // any page from content data.
 

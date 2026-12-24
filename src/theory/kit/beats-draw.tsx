@@ -83,8 +83,8 @@ export function drawBeats(spec: BeatsSpec, x0 = 0, y0 = 0): BeatsDrawn {
     if (outlined.includes(i)) {
       return (
         <g key={`b${i}`}>
-          <circle cx={cx} cy={cy} r={BEAT_R} fill="none" stroke="#9a9a9a" strokeWidth={2} />
-          <text className="th-text th-mono" x={cx} y={cy + 5} textAnchor="middle" fontSize={14}>
+          <circle cx={cx} cy={cy} r={BEAT_R} fill={on ? "var(--accent)" : "none"} stroke={on ? "var(--accent)" : "#9a9a9a"} strokeWidth={2} />
+          <text className="th-text th-mono" x={cx} y={cy + 5} textAnchor="middle" fontSize={14} style={on ? { fill: "var(--accent-ink)" } : undefined}>
             {n}
           </text>
         </g>

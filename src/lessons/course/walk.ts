@@ -10,6 +10,9 @@ import type { Hand } from "../../hero/keys.ts";
 import type { Age } from "./store.ts";
 import type { Help, Part, Target } from "./types.ts";
 
+/** The first lesson that names black keys. Before it they go by their place in the group. */
+export const SHARPS_FROM = 21;
+
 /** Misses in one place before its light comes back and the bar is offered alone. */
 export const missesForHelp = (age: Age): number => (age === "under8" ? 1 : 2);
 
