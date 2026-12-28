@@ -22,8 +22,7 @@ In development since May 2026. It is free software under the AGPL-3.0 licence.
 **[Download the latest release](https://github.com/m4cd4r4/alight/releases/latest)**, or clone the repository, and
 follow [Run it](#run-it).
 
-Parents and beginners: **[the user guide](docs/user-guide.md)** shows every screen and what each control does, with
-pictures. Developers: **[the developer guide](docs/developer-guide.md)**.
+Parents and beginners: **[the user guide](docs/user-guide.md)** shows how it works, in pictures. Developers: **[the developer guide](docs/developer-guide.md)**.
 
 ## Contents
 
@@ -44,7 +43,7 @@ shelves. The Free play door opens a screen with no song: play any notes and see 
 
 ![Home: the glass piano keys, the Resume button and the four doors](docs/img/home.jpg)
 
-How each part works: [Home in the user guide](docs/user-guide.md#home).
+More: [Home in the user guide](docs/user-guide.md#home).
 
 ### Play
 
@@ -58,7 +57,7 @@ until the whole screen is there. A Show everything switch shows it all at once.
 
 ![Play: the chord, the four-bar staff, the lyric line and both hands lit on the keyboards](docs/img/play.jpg)
 
-How it works, with the More panel, the full keyboard and the all-chords grid: [Play in the user guide](docs/user-guide.md#play).
+How it works: [Play](docs/user-guide.md#play) and [the More panel](docs/user-guide.md#the-more-panel).
 The features that appear one at a time: [Play on a new device](docs/user-guide.md#play-on-a-new-device).
 
 ### Find a song
@@ -85,7 +84,7 @@ More: [Lessons in the user guide](docs/user-guide.md#lessons).
 Five short pages with pictures: the keyboard, the staff, notes and rhythm, chords and finger numbers. Many pictures
 play when you press a key. A book icon in Play opens them, and a link in each lesson opens the section that fits.
 
-![Theory: a guide page with its title, the buttons for its sections and the first picture](docs/img/theory.jpg)
+![Theory: a guide page with its title and a picture card for each section](docs/img/theory.jpg)
 
 More: [Theory in the user guide](docs/user-guide.md#theory).
 
@@ -132,7 +131,7 @@ such as the country. Browsers that send Do Not Track are not counted. A copy you
 ## Saved in your browser
 
 Lesson progress, the song you played last, your recent searches, your Play settings and which Play features you have
-been shown are saved in the browser on that device. None of it is sent to a server. The full list of what is saved:
+been shown are saved in the browser on that device. None of it is sent to a server. More:
 [Saved in your browser](docs/user-guide.md#saved-in-your-browser).
 
 ## Contributing and security
