@@ -2,9 +2,11 @@
 
 Open [alightpiano.com](https://alightpiano.com) and pick a song. Alight lights up the keys for you to press. You don't need to read music, and you don't need a piano: you can play on the screen.
 
-![The lit keys: blue for the left hand, orange for the right, each with its note name and finger number. A paler key belongs to the next chord. A green ring means you played the right note, and a red ring means a wrong one.](img/guide-keys.svg)
+![The lit keys: blue for the left hand, orange for the right, each with its note name and finger number. A dark brown key belongs to the next chord. A green ring means you played the right note, and a red ring means a wrong one.](img/guide-keys.svg)
 
-The green and red rings appear when you [connect your own piano](#playing-a-real-piano).
+Dark blue and dark brown keys are for the next chord, so you can see where your fingers go next.
+
+If you play on a real piano or keyboard, Alight can also check your notes. It puts a green ring round a right note and a red ring round a wrong one. You need to [connect your piano](#playing-a-real-piano) first. Keys you press on the screen aren't checked.
 
 ## Contents
 
